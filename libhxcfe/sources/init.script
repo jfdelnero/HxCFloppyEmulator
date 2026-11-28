@@ -377,6 +377,12 @@ set STXEXPORT_VARIABLE_TIMING_THRESHOLD 3            # STX/Pasti writer : Intra-
                                                      # than the sector average by more than this value (Macrodos/Speedlock like protections).
                                                      # 0 -> Disabled.
 
+set CPCFS_SYSTEM_TRACKS_IMAGE ""                     # Amstrad CPC AMSDOS SYSTEM format disk generator (*.cpcsysfs folders) :
+                                                     # Default system (boot / CP/M) tracks image written to the 2 reserved tracks.
+                                                     # Raw 9216 bytes image (tracks 0-1, sectors 0x41-0x49) or disk image (*.dsk...).
+                                                     # A "cpc_system_tracks.bin" / "cpc_system_tracks.dsk" file in the host folder
+                                                     # takes priority. "" -> Blank system tracks.
+
 #
 # IPF Loader flags/parameters
 #
