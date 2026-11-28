@@ -45,6 +45,7 @@
 #include "fs_cpm/fs_cpm.h"
 #include "fs_cpc/fs_cpc.h"
 #include "fs_flex/fs_flex.h"
+#include "fs_lif/fs_lif.h"
 
 const fn_fsmng_getplugininfos staticfsplugins[]=
 {
@@ -53,6 +54,7 @@ const fn_fsmng_getplugininfos staticfsplugins[]=
 	(fn_fsmng_getplugininfos)cpm_libGetPluginInfo,
 	(fn_fsmng_getplugininfos)cpc_libGetPluginInfo,
 	(fn_fsmng_getplugininfos)flex_libGetPluginInfo,
+	(fn_fsmng_getplugininfos)lif_libGetPluginInfo,
 	0
 };
 

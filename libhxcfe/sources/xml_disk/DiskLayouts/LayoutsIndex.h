@@ -32,6 +32,7 @@
 #include "data_DiskLayout_LIF_3_50_264KB_xml.h"
 #include "data_DiskLayout_LIF_3_50_616KB_xml.h"
 #include "data_DiskLayout_LIF_3_50_1232KB_xml.h"
+#include "data_DiskLayout_LIF_3_50_770KB_xml.h"
 #include "data_DiskLayout_LIF_5_25_264KB_xml.h"
 #include "data_DiskLayout_AED6200P_xml.h"
 #include "data_DiskLayout_Microtan_65_TANDOS_xml.h"
@@ -134,6 +135,7 @@ datatype * disklayout_list[]=
 	data_DiskLayout_LIF_3_50_264KB_xml,
 	data_DiskLayout_LIF_3_50_616KB_xml,
 	data_DiskLayout_LIF_3_50_1232KB_xml,
+	data_DiskLayout_LIF_3_50_770KB_xml,
 	data_DiskLayout_LIF_5_25_264KB_xml,
 	data_DiskLayout_LinnForat9K_720KB_xml,
 	data_DiskLayout_Memotech_80T_xml,

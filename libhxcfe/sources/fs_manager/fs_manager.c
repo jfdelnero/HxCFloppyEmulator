@@ -62,6 +62,7 @@
 #include "fs_cpm/fs_cpm.h"
 #include "fs_cpc/fs_cpc.h"
 #include "fs_flex/fs_flex.h"
+#include "fs_lif/fs_lif.h"
 
 fs_config fs_config_table[]=
 {
@@ -131,6 +132,13 @@ fs_config fs_config_table[]=
 	{"flex40dssd",  "5\"25       200KB DSSD FLEX (40 tracks)",FS_FLEX_40T_DSSD,0,                  (fn_fsmng_getplugininfos)flex_libGetPluginInfo},
 	{"flex40dsdd",  "5\"25       360KB DSDD FLEX (40 tracks)",FS_FLEX_40T_DSDD,0,                  (fn_fsmng_getplugininfos)flex_libGetPluginInfo},
 	{"flex80dsdd",  "5\"25 & 3\"5 720KB DSDD FLEX (80 tracks)",FS_FLEX_80T_DSDD,0,                 (fn_fsmng_getplugininfos)flex_libGetPluginInfo},
+
+	{"lif",         "",FS_LIF,0,                                                                      (fn_fsmng_getplugininfos)lif_libGetPluginInfo},
+	{"lif525_264",  "5\"25       264KB DSDD HP LIF",FS_LIF_5P25_264KB,0,                         (fn_fsmng_getplugininfos)lif_libGetPluginInfo},
+	{"lif35_264",   "3\"5        264KB SSDD HP LIF",FS_LIF_3P5_264KB,0,                          (fn_fsmng_getplugininfos)lif_libGetPluginInfo},
+	{"lif35_616",   "3\"5        616KB DSDD HP LIF",FS_LIF_3P5_616KB,0,                          (fn_fsmng_getplugininfos)lif_libGetPluginInfo},
+	{"lif35_1232",  "3\"5        1232KB DSHD HP LIF",FS_LIF_3P5_1232KB,0,                        (fn_fsmng_getplugininfos)lif_libGetPluginInfo},
+	{"lif35_770",   "3\"5        770KB DSDD HP LIF (HP 16500)",FS_LIF_3P5_770KB,0,               (fn_fsmng_getplugininfos)lif_libGetPluginInfo},
 
 	{0,0,0,0, NULL}
 };
@@ -307,7 +315,7 @@ int32_t hxcfe_mountImage(HXCFE_FSMNG * fsmng, HXCFE_FLOPPY *floppy)
 {
 	int i;
 	int32_t ret;
-	int fs_list[]={FS_720KB_MSDOS_FAT12,FS_880KB_AMIGADOS,FS_1760KB_AMIGADOS,FS_CPC_AMSDOS,FS_FLEX, -1};
+	int fs_list[]={FS_LIF,FS_720KB_MSDOS_FAT12,FS_880KB_AMIGADOS,FS_1760KB_AMIGADOS,FS_CPC_AMSDOS,FS_FLEX, -1};
 
 	fsmng->hxcfe->hxc_printf(MSG_DEBUG,"hxcfe_mountImage");
 
