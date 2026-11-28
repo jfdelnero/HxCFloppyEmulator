@@ -187,6 +187,7 @@ Fl_Menu_Item format_choices[]=
 	{ "FDX - FDX68 raw file image (ProDos)",0,format_choice_cb,(void*)PLUGIN_FDX68_FDX},
 	{ "A2R - AppleSauce A2R",0,format_choice_cb,(void*)PLUGIN_APPLESAUCE_A2R},
 	{ "86F - 86Box 86F",0,format_choice_cb,(void*)PLUGIN_86BOX_86F},
+	{ "DSK - FLEX (6800/6809) raw file image",0,format_choice_cb,(void*)PLUGIN_FLEX_DSK},
 	{0}
 };
 
@@ -250,6 +251,12 @@ Fl_Menu_Item fs_choices[]=
 
 	{ "3\"         178KB SSDD Amstrad CPC AMSDOS",0,fs_choice_cb,(void*)FS_CPC_AMSDOS},
 	{ "3\"         169KB SSDD Amstrad CPC AMSDOS (System)",0,fs_choice_cb,(void*)FS_CPC_AMSDOS_SYSTEM},
+
+	{ "5\"25       87KB SSSD FLEX (35 tracks)",0,fs_choice_cb,(void*)FS_FLEX_35T_SSSD},
+	{ "5\"25       100KB SSSD FLEX (40 tracks)",0,fs_choice_cb,(void*)FS_FLEX_40T_SSSD},
+	{ "5\"25       200KB DSSD FLEX (40 tracks)",0,fs_choice_cb,(void*)FS_FLEX_40T_DSSD},
+	{ "5\"25       360KB DSDD FLEX (40 tracks)",0,fs_choice_cb,(void*)FS_FLEX_40T_DSDD},
+	{ "5\"25 & 3\"5 720KB DSDD FLEX (80 tracks)",0,fs_choice_cb,(void*)FS_FLEX_80T_DSDD},
 
 	{0}
 };

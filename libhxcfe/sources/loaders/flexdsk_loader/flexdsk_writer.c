@@ -85,8 +85,10 @@ static int read_phys(HXCFE_FDCCTRL * fdc, int32_t track, int32_t side, int32_t i
 	return 0;
 }
 
-static int read_logical(HXCFE_FDCCTRL * fdc, HXCFE_FLOPPY * floppy, int32_t track, int32_t sector, int32_t sectors_per_side, uint8_t * buffer)
+static int read_logical(HXCFE_FDCCTRL * fdc, HXCFE_FLOPPY * floppy, int32_t track, int32_t sector, uint8_t * buffer)
 {
+	int32_t n;
+
 	if( read_phys(fdc, track, 0, sector, buffer) )
 		return 1;
 
@@ -95,8 +97,16 @@ static int read_logical(HXCFE_FDCCTRL * fdc, HXCFE_FLOPPY * floppy, int32_t trac
 		if( read_phys(fdc, track, 1, sector, buffer) )
 			return 1;
 
-		if( sector > sectors_per_side && read_phys(fdc, track, 1, sector - sectors_per_side, buffer) )
-			return 1;
+		// Side 1 sectors numbered from 1 ? (only if the side 1 has a sector 1)
+		if( read_phys(fdc, track, 1, 1, buffer) )
+		{
+			n = 0;
+			while( n < 255 && read_phys(fdc, track, 0, n + 1, buffer) )
+				n++;
+
+			if( n && sector > n && read_phys(fdc, track, 1, sector - n, buffer) )
+				return 1;
+		}
 	}
 
 	return 0;
@@ -109,7 +119,6 @@ int FLEXDSK_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,cha
 	uint8_t sir[FLEXDSK_SECTOR_SIZE];
 	uint8_t buffer[FLEXDSK_SECTOR_SIZE];
 	int32_t last_track,last_sector,track,sector,missing;
-	flexdsk_geo geo;
 	int ret;
 
 	if( !imgldr_ctx || !floppy || !filename )
@@ -141,8 +150,6 @@ int FLEXDSK_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,cha
 
 	last_track = sir[FLEXDSK_SIR_LAST_TRACK];
 	last_sector = sir[FLEXDSK_SIR_LAST_SECTOR];
-	flexdsk_geometry(last_sector, &geo);
-
 	outfile = hxc_fopen(filename,"wb");
 	if( !outfile )
 	{
@@ -160,7 +167,7 @@ int FLEXDSK_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,cha
 
 		for(sector=1;sector<=last_sector;sector++)
 		{
-			if( !read_logical(fdc, floppy, track, sector, geo.sectors_per_side, buffer) )
+			if( !read_logical(fdc, floppy, track, sector, buffer) )
 			{
 				// Track 0 can have less sectors than the other tracks.
 				if( track )

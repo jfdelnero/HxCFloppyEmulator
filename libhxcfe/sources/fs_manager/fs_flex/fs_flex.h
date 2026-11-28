@@ -19,3 +19,4 @@ int32_t flex_openDir(HXCFE_FSMNG * fsmng, char * path);
 int32_t flex_readDir(HXCFE_FSMNG * fsmng,int32_t dirhandle,HXCFE_FSENTRY * dirent);
 int32_t flex_closeDir(HXCFE_FSMNG * fsmng, int32_t dirhandle);
 int flex_libGetPluginInfo(HXCFE_FSMNG * fsmng_ctx, uint32_t infotype, void * returnvalue);
+int flexfs_format(uint8_t * image, int32_t tracks, int32_t sectors_per_track, int32_t track0_sectors, const char * label, int32_t volume_number);

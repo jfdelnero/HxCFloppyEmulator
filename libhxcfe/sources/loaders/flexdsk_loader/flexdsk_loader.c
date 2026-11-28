@@ -60,6 +60,11 @@
 // The sectors are numbered from 1, the side 1 sectors numbering continues the
 // side 0 one (e.g. 1-18 : side 0, 19-36 : side 1), as on the FLEX disks.
 //
+// Double density FLEX disks have a single density track 0 (10 sectors per
+// side) : the raw images pad this track to the other tracks size with zeros.
+// If the track 0 sectors beyond 10 per side are all zeros, the track 0 is
+// generated in single density with 10 sectors per side.
+//
 ///////////////////////////////////////////////////////////////////////////////////
 
 #include <string.h>
@@ -100,8 +105,11 @@ int flexdsk_geometry( int32_t sectors_per_track, flexdsk_geo * geo )
 		geo->sectors_per_side = sectors_per_track / 2;
 	}
 
+	geo->t0_sectors_per_side = 10;
+
 	if( geo->sectors_per_side <= 10 )
 	{
+		geo->t0_sectors_per_side = geo->sectors_per_side;
 		geo->fm = 1;
 		geo->bitrate = 250000;
 		geo->gap3 = 15;
@@ -204,15 +212,115 @@ int FLEXDSK_libIsValidDiskFile( HXCFE_IMGLDR * imgldr_ctx, HXCFE_IMGLDR_FILEINFO
 	return HXCFE_VALIDFILE;
 }
 
-int FLEXDSK_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,char * imgfile,void * parameters)
+// Build the floppy tracks from a raw FLEX image (logical sectors order).
+// The image size must match the System Information Record geometry.
+int flexdsk_build_floppy(HXCFE_IMGLDR * imgldr_ctx, HXCFE_FLOPPY * floppydisk, uint8_t * image, int32_t size)
 {
-	FILE * f;
-	int32_t filesize,last_track,last_sector;
-	int i,j,k;
-	uint8_t * image;
+	int32_t last_track,last_sector,nb_sectors,id;
+	int i,j,k,sd_track0,fm;
 	flexdsk_geo geo;
 	HXCFE_SECTCFG* sectorconfig;
 	HXCFE_CYLINDER* currentcylinder;
+
+	if( size < 6 * FLEXDSK_SECTOR_SIZE || !flexdsk_check_sir(&image[2 * FLEXDSK_SECTOR_SIZE], &image[4 * FLEXDSK_SECTOR_SIZE], size) )
+		return HXCFE_BADFILE;
+
+	last_track = image[2 * FLEXDSK_SECTOR_SIZE + FLEXDSK_SIR_LAST_TRACK];
+	last_sector = image[2 * FLEXDSK_SECTOR_SIZE + FLEXDSK_SIR_LAST_SECTOR];
+
+	flexdsk_geometry(last_sector, &geo);
+
+	floppydisk->floppyNumberOfTrack = last_track + 1;
+	floppydisk->floppyNumberOfSide = geo.sides;
+	floppydisk->floppySectorPerTrack = geo.sectors_per_side;
+	floppydisk->floppyBitRate = geo.bitrate;
+	floppydisk->floppyiftype = GENERIC_SHUGART_DD_FLOPPYMODE;
+
+	// Double density disk : single density track 0 if its extra sectors are unused.
+	sd_track0 = 0;
+	if( !geo.fm )
+	{
+		sd_track0 = 1;
+		for(k=(geo.sides * geo.t0_sectors_per_side) * FLEXDSK_SECTOR_SIZE;k<last_sector * FLEXDSK_SECTOR_SIZE;k++)
+		{
+			if( image[k] )
+			{
+				sd_track0 = 0;
+				break;
+			}
+		}
+	}
+
+	imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"FLEX disk : %d tracks, %d side(s), %d sectors per side, %s%s",
+									floppydisk->floppyNumberOfTrack,geo.sides,geo.sectors_per_side,geo.fm?"FM (single density)":"MFM (double density)",
+									sd_track0?", single density track 0":"");
+
+	floppydisk->tracks = (HXCFE_CYLINDER**)calloc( 1, sizeof(HXCFE_CYLINDER*) * floppydisk->floppyNumberOfTrack );
+	sectorconfig = (HXCFE_SECTCFG*)calloc( 1, sizeof(HXCFE_SECTCFG) * geo.sectors_per_side );
+	if( !floppydisk->tracks || !sectorconfig )
+	{
+		free(floppydisk->tracks);
+		floppydisk->tracks = NULL;
+		free(sectorconfig);
+		return HXCFE_INTERNALERROR;
+	}
+
+	for(j=0;j<floppydisk->floppyNumberOfTrack;j++)
+	{
+		floppydisk->tracks[j] = allocCylinderEntry(300,floppydisk->floppyNumberOfSide);
+		currentcylinder = floppydisk->tracks[j];
+
+		for(i=0;i<floppydisk->floppyNumberOfSide;i++)
+		{
+			hxcfe_imgCallProgressCallback(imgldr_ctx,(j<<1) + (i&1),floppydisk->floppyNumberOfTrack*2 );
+
+			memset(sectorconfig,0,sizeof(HXCFE_SECTCFG) * geo.sectors_per_side);
+
+			if( !j && sd_track0 )
+			{
+				nb_sectors = geo.t0_sectors_per_side;
+				fm = 1;
+			}
+			else
+			{
+				nb_sectors = geo.sectors_per_side;
+				fm = geo.fm;
+			}
+
+			for(k=0;k<nb_sectors;k++)
+			{
+				id = (i * nb_sectors) + k + 1;   // Logical FLEX sector number
+
+				sectorconfig[k].cylinder = j;
+				sectorconfig[k].head = i;
+				sectorconfig[k].sector = id;
+				sectorconfig[k].bitrate = fm ? 250000 : floppydisk->floppyBitRate;
+				sectorconfig[k].gap3 = fm ? 15 : geo.gap3;
+				sectorconfig[k].sectorsize = FLEXDSK_SECTOR_SIZE;
+				sectorconfig[k].input_data = &image[ ( (j * last_sector) + id - 1 ) * FLEXDSK_SECTOR_SIZE ];
+				sectorconfig[k].trackencoding = fm ? IBMFORMAT_SD : IBMFORMAT_DD;
+			}
+
+			if(currentcylinder)
+			{
+				currentcylinder->sides[i] = tg_generateTrackEx(nb_sectors,sectorconfig,1,0,fm ? 250000 : floppydisk->floppyBitRate,300,fm ? IBMFORMAT_SD : IBMFORMAT_DD,0,2500,-2500);
+			}
+		}
+	}
+
+	free(sectorconfig);
+
+	imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"track file successfully loaded and encoded!");
+
+	return HXCFE_NOERROR;
+}
+
+int FLEXDSK_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,char * imgfile,void * parameters)
+{
+	FILE * f;
+	int32_t filesize;
+	int ret;
+	uint8_t * image;
 
 	imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"FLEXDSK_libLoad_DiskFile %s",imgfile);
 
@@ -255,67 +363,11 @@ int FLEXDSK_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk
 		return HXCFE_BADFILE;
 	}
 
-	last_track = image[2 * FLEXDSK_SECTOR_SIZE + FLEXDSK_SIR_LAST_TRACK];
-	last_sector = image[2 * FLEXDSK_SECTOR_SIZE + FLEXDSK_SIR_LAST_SECTOR];
+	ret = flexdsk_build_floppy(imgldr_ctx, floppydisk, image, filesize);
 
-	flexdsk_geometry(last_sector, &geo);
-
-	floppydisk->floppyNumberOfTrack = last_track + 1;
-	floppydisk->floppyNumberOfSide = geo.sides;
-	floppydisk->floppySectorPerTrack = geo.sectors_per_side;
-	floppydisk->floppyBitRate = geo.bitrate;
-	floppydisk->floppyiftype = GENERIC_SHUGART_DD_FLOPPYMODE;
-
-	imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"FLEX disk : %d tracks, %d side(s), %d sectors per side, %s",
-									floppydisk->floppyNumberOfTrack,geo.sides,geo.sectors_per_side,geo.fm?"FM (single density)":"MFM (double density)");
-
-	floppydisk->tracks = (HXCFE_CYLINDER**)calloc( 1, sizeof(HXCFE_CYLINDER*) * floppydisk->floppyNumberOfTrack );
-	sectorconfig = (HXCFE_SECTCFG*)calloc( 1, sizeof(HXCFE_SECTCFG) * geo.sectors_per_side );
-	if( !floppydisk->tracks || !sectorconfig )
-	{
-		free(floppydisk->tracks);
-		floppydisk->tracks = NULL;
-		free(sectorconfig);
-		free(image);
-		return HXCFE_INTERNALERROR;
-	}
-
-	for(j=0;j<floppydisk->floppyNumberOfTrack;j++)
-	{
-		floppydisk->tracks[j] = allocCylinderEntry(300,floppydisk->floppyNumberOfSide);
-		currentcylinder = floppydisk->tracks[j];
-
-		for(i=0;i<floppydisk->floppyNumberOfSide;i++)
-		{
-			hxcfe_imgCallProgressCallback(imgldr_ctx,(j<<1) + (i&1),floppydisk->floppyNumberOfTrack*2 );
-
-			memset(sectorconfig,0,sizeof(HXCFE_SECTCFG) * geo.sectors_per_side);
-
-			for(k=0;k<geo.sectors_per_side;k++)
-			{
-				sectorconfig[k].cylinder = j;
-				sectorconfig[k].head = i;
-				sectorconfig[k].sector = (i * geo.sectors_per_side) + k + 1;
-				sectorconfig[k].bitrate = floppydisk->floppyBitRate;
-				sectorconfig[k].gap3 = geo.gap3;
-				sectorconfig[k].sectorsize = FLEXDSK_SECTOR_SIZE;
-				sectorconfig[k].input_data = &image[ ( (j * last_sector) + (i * geo.sectors_per_side) + k ) * FLEXDSK_SECTOR_SIZE ];
-				sectorconfig[k].trackencoding = geo.fm ? IBMFORMAT_SD : IBMFORMAT_DD;
-			}
-
-			if(currentcylinder)
-			{
-				currentcylinder->sides[i] = tg_generateTrackEx(geo.sectors_per_side,sectorconfig,1,0,floppydisk->floppyBitRate,300,geo.fm ? IBMFORMAT_SD : IBMFORMAT_DD,0,2500,-2500);
-			}
-		}
-	}
-
-	free(sectorconfig);
 	free(image);
 
-	imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"track file successfully loaded and encoded!");
-
-	return HXCFE_NOERROR;
+	return ret;
 }
 
 int FLEXDSK_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,void * returnvalue)

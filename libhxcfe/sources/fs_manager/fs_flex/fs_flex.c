@@ -227,13 +227,14 @@ static int find_sector(HXCFE_FSMNG * fsmng, flexfs_ctx * ctx, int32_t track, int
 		}
 	}
 
-	// Side 1 sectors numbered from 1 ?
+	// Side 1 sectors numbered from 1 ? (only if the side 1 has a sector 1 : on
+	// the other tracks the side 1 numbering continues the side 0 one)
 	if( ctx->nb_sides > 1 )
 	{
 		for(fm=0;fm<2;fm++)
 		{
 			n = side0_count(fsmng, ctx, track, fm);
-			if( n && sector > n && phys_read(fsmng, track, 1, sector - n, fm, buffer) )
+			if( n && sector > n && phys_read(fsmng, track, 1, 1, fm, buffer) && phys_read(fsmng, track, 1, sector - n, fm, buffer) )
 			{
 				ctx->hint[track][sector] = HINT_VALID | HINT_SIDE1 | HINT_ALT_NUMBERING | (fm?HINT_FM:0);
 				return 1;
@@ -1377,6 +1378,92 @@ int32_t flex_fseek( HXCFE_FSMNG * fsmng,int32_t filehandle,int32_t offset,int32_
 	file->pos = newpos;
 
 	return HXCFE_NOERROR;
+}
+
+// Format a blank FLEX disk image (FLEX NEWDISK layout) :
+//  - track 0 : sectors 1-2 boot (blank), sector 3 SIR, sector 4 SIR copy,
+//              sectors 5 to track0_sectors : directory sectors chain.
+//              (double density disks : single density track 0 with less
+//              sectors than the other tracks, the remaining track 0 sectors
+//              of the image are unused).
+//  - tracks 1 to the last track : free sectors chain.
+// image : (tracks * sectors_per_track * 256) bytes, logical sectors order.
+int flexfs_format(uint8_t * image, int32_t tracks, int32_t sectors_per_track, int32_t track0_sectors, const char * label, int32_t volume_number)
+{
+	int32_t track,sector,next_track,next_sector,i;
+	uint8_t * sir;
+	uint8_t * p;
+	time_t now;
+	struct tm * date;
+
+	if( !image || tracks < 2 || tracks > 256 || sectors_per_track <= FLEX_DIR_SECTOR || sectors_per_track > 255 ||
+		track0_sectors <= FLEX_DIR_SECTOR || track0_sectors > sectors_per_track )
+		return 0;
+
+	memset(image, 0, tracks * sectors_per_track * FLEX_SECTOR_SIZE);
+
+	// Directory sectors chain
+	for(sector=FLEX_DIR_SECTOR;sector<track0_sectors;sector++)
+	{
+		p = &image[(sector - 1) * FLEX_SECTOR_SIZE];
+		p[FLEX_LINK_TRACK] = 0;
+		p[FLEX_LINK_SECTOR] = (uint8_t)(sector + 1);
+	}
+
+	// Free sectors chain
+	for(track=1;track<tracks;track++)
+	{
+		for(sector=1;sector<=sectors_per_track;sector++)
+		{
+			next_track = track;
+			next_sector = sector + 1;
+			if( next_sector > sectors_per_track )
+			{
+				next_track++;
+				next_sector = 1;
+			}
+
+			if( next_track >= tracks )
+			{
+				next_track = 0;
+				next_sector = 0;
+			}
+
+			p = &image[((track * sectors_per_track) + sector - 1) * FLEX_SECTOR_SIZE];
+			p[FLEX_LINK_TRACK] = (uint8_t)next_track;
+			p[FLEX_LINK_SECTOR] = (uint8_t)next_sector;
+		}
+	}
+
+	// System Information Record
+	sir = &image[(FLEX_SIR_SECTOR - 1) * FLEX_SECTOR_SIZE];
+
+	for(i=0;i<11 && label && label[i];i++)
+		sir[FLEX_SIR_LABEL + i] = (uint8_t)label[i];
+
+	set_be16(&sir[FLEX_SIR_VOLUME_NUMBER], volume_number);
+	sir[FLEX_SIR_FIRST_FREE_TRACK] = 1;
+	sir[FLEX_SIR_FIRST_FREE_SECTOR] = 1;
+	sir[FLEX_SIR_LAST_FREE_TRACK] = (uint8_t)(tracks - 1);
+	sir[FLEX_SIR_LAST_FREE_SECTOR] = (uint8_t)sectors_per_track;
+	set_be16(&sir[FLEX_SIR_FREE_COUNT], (tracks - 1) * sectors_per_track);
+
+	now = time(NULL);
+	date = localtime(&now);
+	if(date)
+	{
+		sir[FLEX_SIR_MONTH] = (uint8_t)(date->tm_mon + 1);
+		sir[FLEX_SIR_DAY] = (uint8_t)date->tm_mday;
+		sir[FLEX_SIR_YEAR] = (uint8_t)(date->tm_year % 100);
+	}
+
+	sir[FLEX_SIR_LAST_TRACK] = (uint8_t)(tracks - 1);
+	sir[FLEX_SIR_LAST_SECTOR] = (uint8_t)sectors_per_track;
+
+	// SIR copy (sector 4)
+	memcpy(&image[(FLEX_SIR_SECTOR) * FLEX_SECTOR_SIZE], sir, FLEX_SECTOR_SIZE);
+
+	return 1;
 }
 
 int flex_libGetPluginInfo(HXCFE_FSMNG * fsmng_ctx, uint32_t infotype, void * returnvalue)

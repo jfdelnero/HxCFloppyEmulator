@@ -126,6 +126,11 @@ fs_config fs_config_table[]=
 	{"amsdossys",   "3\"         169KB SSDD Amstrad CPC AMSDOS (System)",FS_CPC_AMSDOS_SYSTEM,0,     (fn_fsmng_getplugininfos)cpc_libGetPluginInfo},
 
 	{"flex",        "",FS_FLEX,0,                                                                     (fn_fsmng_getplugininfos)flex_libGetPluginInfo},
+	{"flex35sssd",  "5\"25       87KB SSSD FLEX (35 tracks)",FS_FLEX_35T_SSSD,0,                   (fn_fsmng_getplugininfos)flex_libGetPluginInfo},
+	{"flex40sssd",  "5\"25       100KB SSSD FLEX (40 tracks)",FS_FLEX_40T_SSSD,0,                  (fn_fsmng_getplugininfos)flex_libGetPluginInfo},
+	{"flex40dssd",  "5\"25       200KB DSSD FLEX (40 tracks)",FS_FLEX_40T_DSSD,0,                  (fn_fsmng_getplugininfos)flex_libGetPluginInfo},
+	{"flex40dsdd",  "5\"25       360KB DSDD FLEX (40 tracks)",FS_FLEX_40T_DSDD,0,                  (fn_fsmng_getplugininfos)flex_libGetPluginInfo},
+	{"flex80dsdd",  "5\"25 & 3\"5 720KB DSDD FLEX (80 tracks)",FS_FLEX_80T_DSDD,0,                 (fn_fsmng_getplugininfos)flex_libGetPluginInfo},
 
 	{0,0,0,0, NULL}
 };
