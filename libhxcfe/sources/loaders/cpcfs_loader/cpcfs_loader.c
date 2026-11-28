@@ -48,10 +48,21 @@
 //
 //  - *.cpcfs folders    : DATA format disk   (sector IDs 0xC1-0xC9, 178KB).
 //  - *.cpcsysfs folders : SYSTEM format disk (sector IDs 0x41-0x49, 2 reserved
-//                         tracks, 169KB). The reserved tracks are left blank.
+//                         tracks, 169KB).
 //
 //  - Files at the root of the folder are added to the user area 0.
 //  - Files in "USERx" (x : 0-15) sub folders are added to the user area x.
+//
+// SYSTEM format disks : the 2 reserved (boot / CP/M system) tracks are filled
+// with a system tracks image if one is available, else they are left blank :
+//
+//  - "cpc_system_tracks.bin" or "cpc_system_tracks.dsk" file in the host
+//    folder (this file is not copied to the disk), else
+//  - the image set in the CPCFS_SYSTEM_TRACKS_IMAGE variable.
+//
+// The image can be a raw 9216 bytes file (tracks 0 and 1, sectors 0x41 to 0x49
+// in order) or any disk image supported by the library (*.dsk...) : its tracks
+// 0 and 1 sectors 0x41 to 0x49 are then used.
 //
 // The AMSDOS file system management itself is done by the fs_manager
 // fs_cpc module : this loader only formats a blank disk and copies the
@@ -93,6 +104,10 @@
 #define CPCFS_FORMAT_FILLER     0xE5
 #define CPCFS_MAX_FILE_SIZE     ( CPCFS_TRACKS * CPCFS_SECTORS * CPCFS_SECTOR_SIZE )
 #define CPCFS_MAX_USER          15
+
+#define CPCFS_SYSTEM_TRACKS      2
+#define CPCFS_SYSTEM_TRACKS_SIZE ( CPCFS_SYSTEM_TRACKS * CPCFS_SECTORS * CPCFS_SECTOR_SIZE )
+#define CPCFS_SYSTEM_TRACKS_FILE "cpc_system_tracks"
 
 int CPCFSDK_libIsValidDiskFile( HXCFE_IMGLDR * imgldr_ctx, HXCFE_IMGLDR_FILEINFOS * imgfile )
 {
@@ -247,6 +262,34 @@ static int add_file(HXCFE * hxcfe, HXCFE_FSMNG * fsmng, char * hostpath, char * 
 	return 0;
 }
 
+static int is_same_name_nocase(const char * name1, const char * name2)
+{
+	char c1,c2;
+
+	while( *name1 && *name2 )
+	{
+		c1 = *name1++;
+		c2 = *name2++;
+
+		if( c1 >= 'a' && c1 <= 'z' )
+			c1 = c1 - 'a' + 'A';
+
+		if( c2 >= 'a' && c2 <= 'z' )
+			c2 = c2 - 'a' + 'A';
+
+		if( c1 != c2 )
+			return 0;
+	}
+
+	return ( *name1 == *name2 );
+}
+
+static int is_system_tracks_file(const char * name)
+{
+	return is_same_name_nocase(name, CPCFS_SYSTEM_TRACKS_FILE ".bin") ||
+		   is_same_name_nocase(name, CPCFS_SYSTEM_TRACKS_FILE ".dsk");
+}
+
 // Add the content of a host folder to a user area (and the USERx sub folders if root is set).
 static int add_folder(HXCFE * hxcfe, HXCFE_FSMNG * fsmng, char * folder, int user, int root)
 {
@@ -288,7 +331,9 @@ static int add_folder(HXCFE * hxcfe, HXCFE_FSMNG * fsmng, char * folder, int use
 			}
 			else
 			{
-				ret = add_file(hxcfe, fsmng, fullpath, ffi.filename, user);
+				// The system tracks image is not a disk file.
+				if( !( root && is_system_tracks_file(ffi.filename) ) )
+					ret = add_file(hxcfe, fsmng, fullpath, ffi.filename, user);
 			}
 
 			free(fullpath);
@@ -318,6 +363,158 @@ static int is_system_format(char * imgfile, void * parameters)
 	return 0;
 }
 
+static int is_regular_file(char * path)
+{
+	struct stat staterep;
+
+	memset(&staterep,0,sizeof(struct stat));
+
+	if( hxc_stat(path,&staterep) )
+		return 0;
+
+	return !( staterep.st_mode & S_IFDIR );
+}
+
+// Find the system tracks image to use : host folder file first, then the
+// CPCFS_SYSTEM_TRACKS_IMAGE variable. Returns an allocated path or NULL.
+static char * find_system_tracks_image(HXCFE * hxcfe, char * imgfile)
+{
+	char * path;
+	char * varpath;
+	const char * names[] = { CPCFS_SYSTEM_TRACKS_FILE ".bin", CPCFS_SYSTEM_TRACKS_FILE ".dsk" };
+	int i,found;
+	void * ffhandle;
+	filefoundinfo ffi;
+
+	if( imgfile && strlen(imgfile) && !is_regular_file(imgfile) )
+	{
+		// Case insensitive search ("cpc_system_tracks.bin" first, then ".dsk").
+		for(i=0;i<2;i++)
+		{
+			ffhandle = hxc_find_first_file(imgfile, "*.*", &ffi);
+			if(!ffhandle)
+				break;
+
+			do
+			{
+				if( !ffi.isdirectory && is_same_name_nocase(ffi.filename, names[i]) )
+				{
+					path = malloc(strlen(imgfile) + strlen(ffi.filename) + 2);
+					if(path)
+						sprintf(path,"%s/%s",imgfile,ffi.filename);
+
+					hxc_find_close(ffhandle);
+
+					return path;
+				}
+
+				found = hxc_find_next_file(ffhandle, imgfile, "*.*", &ffi);
+			}while(found);
+
+			hxc_find_close(ffhandle);
+		}
+	}
+
+	varpath = hxcfe_getEnvVar( hxcfe, "CPCFS_SYSTEM_TRACKS_IMAGE", 0 );
+	if( varpath && strlen(varpath) )
+	{
+		path = malloc(strlen(varpath) + 1);
+		if(path)
+			strcpy(path,varpath);
+
+		return path;
+	}
+
+	return NULL;
+}
+
+// Load the system tracks image (raw 9216 bytes file or disk image) into buffer.
+static int load_system_tracks(HXCFE * hxcfe, char * path, unsigned char * buffer)
+{
+	FILE * f;
+	int size,ret,loaderid,track,sector,fdcstatus,ok;
+	HXCFE_IMGLDR * imgldr;
+	HXCFE_FLOPPY * fp;
+
+	if( !is_regular_file(path) )
+	{
+		hxcfe->hxc_printf(MSG_ERROR,"CPCFSDK : System tracks image %s not found !",path);
+		return -1;
+	}
+
+	f = hxc_fopen(path,"rb");
+	if(!f)
+	{
+		hxcfe->hxc_printf(MSG_ERROR,"CPCFSDK : Can't open the system tracks image %s !",path);
+		return -1;
+	}
+
+	size = hxc_fgetsize(f);
+
+	if( size == CPCFS_SYSTEM_TRACKS_SIZE )
+	{
+		// Raw system tracks image
+		ret = fread(buffer,CPCFS_SYSTEM_TRACKS_SIZE,1,f);
+		hxc_fclose(f);
+
+		if( ret != 1 )
+		{
+			hxcfe->hxc_printf(MSG_ERROR,"CPCFSDK : System tracks image %s read error !",path);
+			return -1;
+		}
+
+		hxcfe->hxc_printf(MSG_INFO_1,"CPCFSDK : System tracks loaded from the raw image %s",path);
+		return 0;
+	}
+
+	hxc_fclose(f);
+
+	// Disk image : read the tracks 0 and 1 SYSTEM format sectors.
+	ok = 0;
+	imgldr = hxcfe_imgInitLoader(hxcfe);
+	if(imgldr)
+	{
+		loaderid = hxcfe_imgAutoSetectLoader(imgldr,path,0);
+		if( loaderid >= 0 )
+		{
+			fp = hxcfe_imgLoad(imgldr,path,loaderid,&ret);
+			if( fp && ret == HXCFE_NOERROR )
+			{
+				ok = 1;
+				for(track=0;track<CPCFS_SYSTEM_TRACKS && ok;track++)
+				{
+					for(sector=0;sector<CPCFS_SECTORS && ok;sector++)
+					{
+						fdcstatus = FDC_ACCESS_ERROR;
+						if( hxcfe_FDC_READSECTOR(hxcfe,fp,(uint8_t)track,0,(uint8_t)(CPCFS_SYSTEM_SECTOR_ID + sector),CPCFS_SECTOR_SIZE,ISOIBM_MFM_ENCODING,1,
+							&buffer[((track * CPCFS_SECTORS) + sector) * CPCFS_SECTOR_SIZE],CPCFS_SECTOR_SIZE,&fdcstatus) != 1 || fdcstatus != FDC_NOERROR )
+						{
+							hxcfe->hxc_printf(MSG_ERROR,"CPCFSDK : %s : Track %d Sector 0x%.2X not found or bad ! (not an AMSDOS SYSTEM format disk ?)",path,track,CPCFS_SYSTEM_SECTOR_ID + sector);
+							ok = 0;
+						}
+					}
+				}
+			}
+
+			if(fp)
+				hxcfe_imgUnload(imgldr,fp);
+		}
+		else
+		{
+			hxcfe->hxc_printf(MSG_ERROR,"CPCFSDK : %s is neither a %d bytes raw system tracks image nor a supported disk image !",path,CPCFS_SYSTEM_TRACKS_SIZE);
+		}
+
+		hxcfe_imgDeInitLoader(imgldr);
+	}
+
+	if(!ok)
+		return -1;
+
+	hxcfe->hxc_printf(MSG_INFO_1,"CPCFSDK : System tracks loaded from the disk image %s",path);
+
+	return 0;
+}
+
 int CPCFSDK_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,char * imgfile,void * parameters)
 {
 	HXCFE * hxcfe;
@@ -328,6 +525,7 @@ int CPCFSDK_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk
 	int32_t dksize;
 	struct stat staterep;
 	int ret,system_format;
+	char * systracks_path;
 
 	hxcfe = imgldr_ctx->hxcfe;
 
@@ -364,6 +562,34 @@ int CPCFSDK_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk
 		return HXCFE_INTERNALERROR;
 
 	memset(flatimg,CPCFS_FORMAT_FILLER,dksize);
+
+	// SYSTEM format : boot / CP/M system tracks
+	systracks_path = find_system_tracks_image(hxcfe, imgfile);
+	if( systracks_path )
+	{
+		if( system_format )
+		{
+			if( load_system_tracks(hxcfe, systracks_path, flatimg) < 0 )
+			{
+				free(systracks_path);
+				free(flatimg);
+				return HXCFE_BADFILE;
+			}
+		}
+		else
+		{
+			// Only report the folder system tracks file (the variable is a default for SYSTEM disks).
+			if( imgfile && strlen(imgfile) && !strncmp(systracks_path,imgfile,strlen(imgfile)) )
+				hxcfe->hxc_printf(MSG_WARNING,"CPCFSDK : %s ignored (DATA format disk : no system tracks)",systracks_path);
+		}
+
+		free(systracks_path);
+	}
+	else
+	{
+		if( system_format )
+			hxcfe->hxc_printf(MSG_INFO_1,"CPCFSDK : No system tracks image : the system tracks are left blank");
+	}
 
 	ret = raw_iso_loader(imgldr_ctx, floppydisk, 0, flatimg, dksize, &rawcfg);
 
