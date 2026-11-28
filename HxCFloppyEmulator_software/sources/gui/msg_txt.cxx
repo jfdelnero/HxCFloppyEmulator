@@ -188,6 +188,7 @@ Fl_Menu_Item format_choices[]=
 	{ "A2R - AppleSauce A2R",0,format_choice_cb,(void*)PLUGIN_APPLESAUCE_A2R},
 	{ "86F - 86Box 86F",0,format_choice_cb,(void*)PLUGIN_86BOX_86F},
 	{ "DSK - FLEX (6800/6809) raw file image",0,format_choice_cb,(void*)PLUGIN_FLEX_DSK},
+	{ "LIF - HP LIF raw file image",0,format_choice_cb,(void*)PLUGIN_HP_LIF},
 	{0}
 };
 
@@ -257,6 +258,12 @@ Fl_Menu_Item fs_choices[]=
 	{ "5\"25       200KB DSSD FLEX (40 tracks)",0,fs_choice_cb,(void*)FS_FLEX_40T_DSSD},
 	{ "5\"25       360KB DSDD FLEX (40 tracks)",0,fs_choice_cb,(void*)FS_FLEX_40T_DSDD},
 	{ "5\"25 & 3\"5 720KB DSDD FLEX (80 tracks)",0,fs_choice_cb,(void*)FS_FLEX_80T_DSDD},
+
+	{ "5\"25       264KB DSDD HP LIF",0,fs_choice_cb,(void*)FS_LIF_5P25_264KB},
+	{ "3\"5        264KB SSDD HP LIF",0,fs_choice_cb,(void*)FS_LIF_3P5_264KB},
+	{ "3\"5        616KB DSDD HP LIF",0,fs_choice_cb,(void*)FS_LIF_3P5_616KB},
+	{ "3\"5        1232KB DSHD HP LIF",0,fs_choice_cb,(void*)FS_LIF_3P5_1232KB},
+	{ "3\"5        770KB DSDD HP LIF (HP 16500)",0,fs_choice_cb,(void*)FS_LIF_3P5_770KB},
 
 	{0}
 };

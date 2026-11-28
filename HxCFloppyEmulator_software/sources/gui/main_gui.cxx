@@ -172,7 +172,8 @@ const char * plugid_lst[]=
 	PLUGIN_FDX68_FDX,
 	PLUGIN_APPLESAUCE_A2R,
 	PLUGIN_86BOX_86F,
-	PLUGIN_FLEX_DSK
+	PLUGIN_FLEX_DSK,
+	PLUGIN_HP_LIF
 };
 
 #ifdef GUI_DEBUG
@@ -629,6 +630,7 @@ void save_file_image(Fl_Widget * w, void * fc_ptr)
 					"AppleSauce A2R file (a2r)\t*.a2r\n"
 					"86Box 86F file\t*.86f\n"
 					"FLEX (6800/6809) raw DSK file\t*.dsk\n"
+					"HP LIF raw file\t*.lif\n"
 					);
 
 		//fnfc.directory("/var/tmp"); // default directory to use

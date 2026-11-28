@@ -8,6 +8,8 @@
 #define PLUGIN_AMSTRADCPC_DSK       "AMSTRADCPC_DSK"
 #define PLUGIN_FLEX_DSK             "FLEX_DSK"
 #define PLUGIN_FLEX_FS              "FLEX_FS"
+#define PLUGIN_HP_LIF               "HP_LIF"
+#define PLUGIN_LIF_FS               "LIF_FS"
 #define PLUGIN_ATARIST_DIM          "ATARIST_DIM"
 #define PLUGIN_ATARIST_STX          "ATARIST_STX"
 #define PLUGIN_ATARIST_STW          "ATARIST_STW"

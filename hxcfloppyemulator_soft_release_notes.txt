@@ -167,6 +167,32 @@ AI Assisted modifications :
 -> New loader/writer : FLEX raw disk images (*.dsk). The disk geometry is
    taken from the FLEX System Information Record.
 
+-> New loader : FLEX file system loader (*.flexfs folders). Create a FLEX
+   virtual disk with the files present in the host folder.
+   Disk browser / File system generator : FLEX 35/40 tracks SSSD, 40 tracks
+   DSSD, 40/80 tracks DSDD formats added. Double density disks are created
+   (and loaded from raw images) with a single density track 0.
+
+-> New file system manager : HP LIF (Logical Interchange Format) file system
+   support (fs_lif).
+    - 256, 512 and 1024 bytes physical sectors (e.g. HP 9121/9122, HP 16500).
+    - Browse, read, write and delete files. The LIF file type is shown/set as
+      a 4 hexadecimal digits file name extension (NAME.TTTT).
+    - LIF volume size from the volume header (spare / maintenance cylinders
+      excluded).
+
+-> New loader/writer : HP LIF raw disk images (*.lif) (whole disk images
+   matching the LIF XML disk layouts).
+
+-> New loader : HP LIF file system loader (*.liffs folders). Create a LIF
+   virtual disk with the files present in the host folder.
+   Disk browser / File system generator : LIF 264KB (5"25 and 3"5), 616KB,
+   1232KB and 770KB (HP 16500) formats added.
+
+-> New XML disk layout : LIF 3"5 770KB (HP 16500, 5 x 1024 bytes sectors).
+
+-> libhxcfe Makefile : xml_disk.o rebuilt when a XML disk layout changes.
+
 *********************************************************/
 
 /*********************************************************
