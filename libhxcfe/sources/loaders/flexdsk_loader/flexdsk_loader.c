@@ -39,6 +39,7 @@
 // Contains: FLEX (6800/6809) raw disk image loader
 //
 // Written by: Jean-François DEL NERO
+// Assisted-by: Claude Opus 5.5
 //
 // Change History (most recent first):
 ///////////////////////////////////////////////////////////////////////////////////
