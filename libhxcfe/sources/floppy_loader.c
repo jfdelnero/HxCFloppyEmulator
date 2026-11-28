@@ -2370,6 +2370,9 @@ HXCFE_FLOPPY * hxcfe_generateFloppy( HXCFE* floppycontext, char* path, int32_t f
 			moduleID = hxcfe_imgGetLoaderID (imgldr_ctx,PLUGIN_AMIGA_FS);
 		else if( fsID == FS_CPC_AMSDOS || fsID == FS_CPC_AMSDOS_SYSTEM )
 			moduleID = hxcfe_imgGetLoaderID (imgldr_ctx,PLUGIN_CPC_FS);
+		else if( fsID == FS_FLEX || fsID == FS_FLEX_35T_SSSD || fsID == FS_FLEX_40T_SSSD ||
+				 fsID == FS_FLEX_40T_DSSD || fsID == FS_FLEX_40T_DSDD || fsID == FS_FLEX_80T_DSDD )
+			moduleID = hxcfe_imgGetLoaderID (imgldr_ctx,PLUGIN_FLEX_FS);
 		else
 			moduleID = hxcfe_imgGetLoaderID (imgldr_ctx,PLUGIN_FAT12FLOPPY);
 

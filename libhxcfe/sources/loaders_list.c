@@ -45,10 +45,12 @@
 #include "./loaders/msa_loader/msa_loader.h"
 #include "./loaders/amigadosfs_loader/amigadosfs_loader.h"
 #include "./loaders/cpcfs_loader/cpcfs_loader.h"
+#include "./loaders/flexfs_loader/flexfs_loader.h"
 #include "./loaders/ipf_loader/ipf_loader.h"
 #include "./loaders/st_loader/st_loader.h"
 #include "./loaders/stx_loader/stx_loader.h"
 #include "./loaders/cpcdsk_loader/cpcdsk_loader.h"
+#include "./loaders/flexdsk_loader/flexdsk_loader.h"
 #include "./loaders/img_loader/img_loader.h"
 #include "./loaders/copyqm_loader/copyqm_loader.h"
 #include "./loaders/oricdsk_loader/oricdsk_loader.h"
@@ -156,6 +158,7 @@ const GETPLUGININFOS staticplugins[]=
 	(GETPLUGININFOS)ADL_libGetPluginInfo,
 	(GETPLUGININFOS)ACORNADF_libGetPluginInfo,
 	(GETPLUGININFOS)CPCDSK_libGetPluginInfo,
+	(GETPLUGININFOS)FLEXDSK_libGetPluginInfo,
 	(GETPLUGININFOS)DIM_x68k_libGetPluginInfo,
 	(GETPLUGININFOS)DIM_libGetPluginInfo,
 	(GETPLUGININFOS)STX_libGetPluginInfo,
@@ -173,6 +176,7 @@ const GETPLUGININFOS staticplugins[]=
 	(GETPLUGININFOS)TI99V9T9_libGetPluginInfo,
 	(GETPLUGININFOS)AMIGADOSFSDK_libGetPluginInfo,
 	(GETPLUGININFOS)CPCFSDK_libGetPluginInfo,
+	(GETPLUGININFOS)FLEXFS_libGetPluginInfo,
 	(GETPLUGININFOS)Prophet_libGetPluginInfo,
 	(GETPLUGININFOS)IMG_libGetPluginInfo,
 	(GETPLUGININFOS)F86_libGetPluginInfo,

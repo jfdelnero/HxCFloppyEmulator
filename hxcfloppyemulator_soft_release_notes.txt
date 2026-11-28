@@ -147,17 +147,25 @@ AI Assisted modifications :
     with the files present in the host folder ("USERx" sub folders files
     are added to the user area x).
 
--> Disk browser / File system generator : Amstrad CPC AMSDOS DATA and SYSTEM
-   formats added.
-
--> File system manager : Fix a memory leak at the file system manager deinit.
-
 -> CPC AMSDOS file system loader : SYSTEM format disks (*.cpcsysfs) boot / CP/M
    system tracks support. The 2 reserved tracks are filled with a system tracks
    image : "cpc_system_tracks.bin" or "cpc_system_tracks.dsk" file in the host
    folder, else the image set in the new CPCFS_SYSTEM_TRACKS_IMAGE variable.
    The image can be a raw 9216 bytes file (tracks 0-1, sectors 0x41-0x49) or a
    disk image (*.dsk...).
+
+-> Disk browser / File system generator : Amstrad CPC AMSDOS DATA and SYSTEM
+   formats added.
+
+-> File system manager : Fix a memory leak at the file system manager deinit.
+
+-> New file system manager : FLEX (6800/6809 TSC FLEX) file system support (fs_flex).
+    - Single/double sided, single/double density (FM track 0 + MFM tracks) disks.
+    - Browse, read, write and delete files (FLEX free sectors chain and
+      directory management, write/delete protected files kept).
+
+-> New loader/writer : FLEX raw disk images (*.dsk). The disk geometry is
+   taken from the FLEX System Information Record.
 
 *********************************************************/
 

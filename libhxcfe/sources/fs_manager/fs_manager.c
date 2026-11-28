@@ -61,6 +61,7 @@
 #include "fs_amigados/fs_amigados.h"
 #include "fs_cpm/fs_cpm.h"
 #include "fs_cpc/fs_cpc.h"
+#include "fs_flex/fs_flex.h"
 
 fs_config fs_config_table[]=
 {
@@ -123,6 +124,13 @@ fs_config fs_config_table[]=
 
 	{"amsdos",      "3\"         178KB SSDD Amstrad CPC AMSDOS",FS_CPC_AMSDOS,0,                     (fn_fsmng_getplugininfos)cpc_libGetPluginInfo},
 	{"amsdossys",   "3\"         169KB SSDD Amstrad CPC AMSDOS (System)",FS_CPC_AMSDOS_SYSTEM,0,     (fn_fsmng_getplugininfos)cpc_libGetPluginInfo},
+
+	{"flex",        "",FS_FLEX,0,                                                                     (fn_fsmng_getplugininfos)flex_libGetPluginInfo},
+	{"flex35sssd",  "5\"25       87KB SSSD FLEX (35 tracks)",FS_FLEX_35T_SSSD,0,                   (fn_fsmng_getplugininfos)flex_libGetPluginInfo},
+	{"flex40sssd",  "5\"25       100KB SSSD FLEX (40 tracks)",FS_FLEX_40T_SSSD,0,                  (fn_fsmng_getplugininfos)flex_libGetPluginInfo},
+	{"flex40dssd",  "5\"25       200KB DSSD FLEX (40 tracks)",FS_FLEX_40T_DSSD,0,                  (fn_fsmng_getplugininfos)flex_libGetPluginInfo},
+	{"flex40dsdd",  "5\"25       360KB DSDD FLEX (40 tracks)",FS_FLEX_40T_DSDD,0,                  (fn_fsmng_getplugininfos)flex_libGetPluginInfo},
+	{"flex80dsdd",  "5\"25 & 3\"5 720KB DSDD FLEX (80 tracks)",FS_FLEX_80T_DSDD,0,                 (fn_fsmng_getplugininfos)flex_libGetPluginInfo},
 
 	{0,0,0,0, NULL}
 };
@@ -299,7 +307,7 @@ int32_t hxcfe_mountImage(HXCFE_FSMNG * fsmng, HXCFE_FLOPPY *floppy)
 {
 	int i;
 	int32_t ret;
-	int fs_list[]={FS_720KB_MSDOS_FAT12,FS_880KB_AMIGADOS,FS_1760KB_AMIGADOS,FS_CPC_AMSDOS, -1};
+	int fs_list[]={FS_720KB_MSDOS_FAT12,FS_880KB_AMIGADOS,FS_1760KB_AMIGADOS,FS_CPC_AMSDOS,FS_FLEX, -1};
 
 	fsmng->hxcfe->hxc_printf(MSG_DEBUG,"hxcfe_mountImage");
 
