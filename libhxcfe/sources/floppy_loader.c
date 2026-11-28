@@ -2363,6 +2363,17 @@ HXCFE_FLOPPY * hxcfe_generateFloppy( HXCFE* floppycontext, char* path, int32_t f
 
 	newfloppy = 0;
 
+	if( fsID == FS_FLEX )
+	{
+		// File system manager only (browse / read / write existing disks).
+		floppycontext->hxc_printf(MSG_ERROR,"FLEX disk generation not supported !");
+
+		if(err_ret)
+			*err_ret = HXCFE_UNSUPPORTEDFILE;
+
+		return NULL;
+	}
+
 	imgldr_ctx = hxcfe_imgInitLoader(floppycontext);
 	if(imgldr_ctx)
 	{

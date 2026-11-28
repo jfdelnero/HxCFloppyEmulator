@@ -18,3 +18,4 @@ int32_t flex_fseek( HXCFE_FSMNG * fsmng,int32_t filehandle,int32_t offset,int32_
 int32_t flex_openDir(HXCFE_FSMNG * fsmng, char * path);
 int32_t flex_readDir(HXCFE_FSMNG * fsmng,int32_t dirhandle,HXCFE_FSENTRY * dirent);
 int32_t flex_closeDir(HXCFE_FSMNG * fsmng, int32_t dirhandle);
+int flex_libGetPluginInfo(HXCFE_FSMNG * fsmng_ctx, uint32_t infotype, void * returnvalue);

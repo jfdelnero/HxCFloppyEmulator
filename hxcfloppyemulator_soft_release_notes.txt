@@ -152,6 +152,14 @@ AI Assisted modifications :
 
 -> File system manager : Fix a memory leak at the file system manager deinit.
 
+-> New file system manager : FLEX (6800/6809 TSC FLEX) file system support (fs_flex).
+    - Single/double sided, single/double density (FM track 0 + MFM tracks) disks.
+    - Browse, read, write and delete files (FLEX free sectors chain and
+      directory management, write/delete protected files kept).
+
+-> New loader/writer : FLEX raw disk images (*.dsk). The disk geometry is
+   taken from the FLEX System Information Record.
+
 *********************************************************/
 
 /*********************************************************

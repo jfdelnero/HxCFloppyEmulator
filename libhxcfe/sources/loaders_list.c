@@ -49,6 +49,7 @@
 #include "./loaders/st_loader/st_loader.h"
 #include "./loaders/stx_loader/stx_loader.h"
 #include "./loaders/cpcdsk_loader/cpcdsk_loader.h"
+#include "./loaders/flexdsk_loader/flexdsk_loader.h"
 #include "./loaders/img_loader/img_loader.h"
 #include "./loaders/copyqm_loader/copyqm_loader.h"
 #include "./loaders/oricdsk_loader/oricdsk_loader.h"
@@ -156,6 +157,7 @@ const GETPLUGININFOS staticplugins[]=
 	(GETPLUGININFOS)ADL_libGetPluginInfo,
 	(GETPLUGININFOS)ACORNADF_libGetPluginInfo,
 	(GETPLUGININFOS)CPCDSK_libGetPluginInfo,
+	(GETPLUGININFOS)FLEXDSK_libGetPluginInfo,
 	(GETPLUGININFOS)DIM_x68k_libGetPluginInfo,
 	(GETPLUGININFOS)DIM_libGetPluginInfo,
 	(GETPLUGININFOS)STX_libGetPluginInfo,
