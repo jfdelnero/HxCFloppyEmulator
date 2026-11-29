@@ -11,6 +11,7 @@
 #define PLUGIN_HP_LIF               "HP_LIF"
 #define PLUGIN_LIF_FS               "LIF_FS"
 #define PLUGIN_THOMSON_FS           "THOMSON_FS"
+#define PLUGIN_CPM_FS               "CPM_FS"
 #define PLUGIN_ATARIST_DIM          "ATARIST_DIM"
 #define PLUGIN_ATARIST_STX          "ATARIST_STX"
 #define PLUGIN_ATARIST_STW          "ATARIST_STW"

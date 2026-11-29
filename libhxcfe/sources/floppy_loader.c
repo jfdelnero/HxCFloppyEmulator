@@ -2378,6 +2378,8 @@ HXCFE_FLOPPY * hxcfe_generateFloppy( HXCFE* floppycontext, char* path, int32_t f
 			moduleID = hxcfe_imgGetLoaderID (imgldr_ctx,PLUGIN_LIF_FS);
 		else if( fsID == FS_THOMSON || fsID == FS_THOMSON_DD80 || fsID == FS_THOMSON_DD80DS || fsID == FS_THOMSON_SD40 )
 			moduleID = hxcfe_imgGetLoaderID (imgldr_ctx,PLUGIN_THOMSON_FS);
+		else if( fsID == FS_CPM )
+			moduleID = hxcfe_imgGetLoaderID (imgldr_ctx,PLUGIN_CPM_FS);
 		else
 			moduleID = hxcfe_imgGetLoaderID (imgldr_ctx,PLUGIN_FAT12FLOPPY);
 

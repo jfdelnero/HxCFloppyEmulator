@@ -120,7 +120,7 @@ FATIOLIB = fat_access.o fat_cache.o fat_filelib.o fat_format.o fat_misc.o fat_st
 
 LIBCPMFS = cpmfs.o cpmfs_check.o cpmfs_tools.o cpmfs_utils.o
 
-DISKLOADERPLUGINS = raw_amiga.o raw_iso.o copyqm_loader.o crctable.o adf_loader.o adz_loader.o amigadosfs_loader.o cpcfs_loader.o flexfs_loader.o liffs_loader.o thomsonfs_loader.o vfile.o cpcdsk_loader.o flexdsk_loader.o hplif_loader.o \
+DISKLOADERPLUGINS = raw_amiga.o raw_iso.o copyqm_loader.o crctable.o adf_loader.o adz_loader.o amigadosfs_loader.o cpcfs_loader.o flexfs_loader.o liffs_loader.o thomsonfs_loader.o cpmfs_loader.o vfile.o cpcdsk_loader.o flexdsk_loader.o hplif_loader.o \
 					msa_loader.o msx_loader.o smc_loader.o st_loader.o stx_loader.o img_loader.o dms_loader.o mfm_loader.o \
 					oricdsk_loader.o d64_loader.o trd_loader.o scl_loader.o fat12floppy_loader.o fat12.o \
 					hfe_loader.o imd_loader.o afi_loader.o sap_loader.o libsap.o jv1_loader.o vtr_loader.o d88_loader.o hdm_loader.o \
@@ -149,7 +149,7 @@ TRACK_FORMATS_SUPPORT = luts.o track_types_defs.o aed6200p_track.o amiga_mfm_tra
 
 ENCODING_SUPPORT = fm_encoding.o mfm_encoding.o dec_m2fm_encoding.o
 
-FS_SUPPORT = fs_manager.o fs_manager_list.o fs_amigados.o fs_fat12.o fs_cpm.o libcpmfs.o fs_cpc.o fs_flex.o fs_lif.o fs_thomson.o
+FS_SUPPORT = fs_manager.o fs_manager_list.o fs_amigados.o fs_fat12.o fs_cpm.o cpmfs_probe.o fs_cpc.o fs_flex.o fs_lif.o fs_thomson.o
 
 XML_DISK = xml_disk.o lzw.o pack.o rle.o
 XML_PARSER_EXPAT = xmlparse.o xmlrole.o xmltok.o
@@ -309,10 +309,10 @@ fs_fat12.o : $(BASEDIR)/fs_manager/fs_fat12/fs_fat12.c $(BASEDIR)/fs_manager/fs_
 fs_amigados.o : $(BASEDIR)/fs_manager/fs_amigados/fs_amigados.c $(BASEDIR)/fs_manager/fs_amigados/fs_amigados.h
 	$(CC) -o $@ -c $< $(CFLAGS)
 
-fs_cpm.o : $(BASEDIR)/fs_manager/fs_cpm/fs_cpm.c $(BASEDIR)/fs_manager/fs_cpm/fs_cpm.h
+fs_cpm.o : $(BASEDIR)/fs_manager/fs_cpm/fs_cpm.c $(BASEDIR)/fs_manager/fs_cpm/fs_cpm.h $(BASEDIR)/fs_manager/fs_cpm/cpmfs_probe.h
 	$(CC) -o $@ -c $< $(CFLAGS)
 
-libcpmfs.o : $(BASEDIR)/fs_manager/fs_cpm/libcpmfs/libcpmfs.c $(BASEDIR)/fs_manager/fs_cpm/libcpmfs/libcpmfs.h
+cpmfs_probe.o : $(BASEDIR)/fs_manager/fs_cpm/cpmfs_probe.c $(BASEDIR)/fs_manager/fs_cpm/cpmfs_probe.h $(BASEDIR)/fs_manager/fs_cpm/fs_cpm.h
 	$(CC) -o $@ -c $< $(CFLAGS)
 
 fs_cpc.o : $(BASEDIR)/fs_manager/fs_cpc/fs_cpc.c $(BASEDIR)/fs_manager/fs_cpc/fs_cpc.h
@@ -651,6 +651,9 @@ hplif_loader.o : $(BASEDIR)/loaders/hplif_loader/hplif_loader.c $(BASEDIR)/loade
 	$(CC) -o $@ -c $< $(CFLAGS)
 
 hplif_writer.o : $(BASEDIR)/loaders/hplif_loader/hplif_writer.c $(BASEDIR)/loaders/hplif_loader/hplif_loader.h
+	$(CC) -o $@ -c $< $(CFLAGS)
+
+cpmfs_loader.o : $(BASEDIR)/loaders/cpmfs_loader/cpmfs_loader.c $(BASEDIR)/loaders/cpmfs_loader/cpmfs_loader.h
 	$(CC) -o $@ -c $< $(CFLAGS)
 
 thomsonfs_loader.o : $(BASEDIR)/loaders/thomsonfs_loader/thomsonfs_loader.c $(BASEDIR)/loaders/thomsonfs_loader/thomsonfs_loader.h

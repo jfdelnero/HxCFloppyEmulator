@@ -269,6 +269,8 @@ Fl_Menu_Item fs_choices[]=
 	{ "3\"5        640KB DSDD Thomson MO/TO (80 tracks)",0,fs_choice_cb,(void*)FS_THOMSON_DD80DS},
 	{ "5\"25       80KB SSSD Thomson TO7 (40 tracks)",0,fs_choice_cb,(void*)FS_THOMSON_SD40},
 
+	{ "CP/M (init.script CPMFS_* disk geometry)",0,fs_choice_cb,(void*)FS_CPM},
+
 	{0}
 };
 
