@@ -53,6 +53,7 @@
 #include "./loaders/flexdsk_loader/flexdsk_loader.h"
 #include "./loaders/hplif_loader/hplif_loader.h"
 #include "./loaders/liffs_loader/liffs_loader.h"
+#include "./loaders/thomsonfs_loader/thomsonfs_loader.h"
 #include "./loaders/img_loader/img_loader.h"
 #include "./loaders/copyqm_loader/copyqm_loader.h"
 #include "./loaders/oricdsk_loader/oricdsk_loader.h"
@@ -181,6 +182,7 @@ const GETPLUGININFOS staticplugins[]=
 	(GETPLUGININFOS)CPCFSDK_libGetPluginInfo,
 	(GETPLUGININFOS)FLEXFS_libGetPluginInfo,
 	(GETPLUGININFOS)LIFFS_libGetPluginInfo,
+	(GETPLUGININFOS)THOMSONFS_libGetPluginInfo,
 	(GETPLUGININFOS)Prophet_libGetPluginInfo,
 	(GETPLUGININFOS)IMG_libGetPluginInfo,
 	(GETPLUGININFOS)F86_libGetPluginInfo,
