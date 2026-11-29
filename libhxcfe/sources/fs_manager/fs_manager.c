@@ -156,10 +156,10 @@ static int find_FSID_idx(int32_t FSID)
 	int i;
 
 	i=0;
-	do
+	while( fs_config_table[i].name && (fs_config_table[i].fsID != FSID) )
 	{
 		i++;
-	}while(fs_config_table[i].name && (fs_config_table[i].fsID != FSID) );
+	};
 
 	if(fs_config_table[i].name)
 	{
