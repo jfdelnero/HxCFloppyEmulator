@@ -118,6 +118,8 @@ MINIZIPOBJ = ioapi.o mztools.o unzip.o zip.o
 
 FATIOLIB = fat_access.o fat_cache.o fat_filelib.o fat_format.o fat_misc.o fat_string.o fat_table.o fat_write.o fat_list.o
 
+LIBCPMFS = cpmfs.o cpmfs_check.o cpmfs_tools.o cpmfs_utils.o
+
 DISKLOADERPLUGINS = raw_amiga.o raw_iso.o copyqm_loader.o crctable.o adf_loader.o adz_loader.o amigadosfs_loader.o cpcfs_loader.o flexfs_loader.o liffs_loader.o thomsonfs_loader.o vfile.o cpcdsk_loader.o flexdsk_loader.o hplif_loader.o \
 					msa_loader.o msx_loader.o smc_loader.o st_loader.o stx_loader.o img_loader.o dms_loader.o mfm_loader.o \
 					oricdsk_loader.o d64_loader.o trd_loader.o scl_loader.o fat12floppy_loader.o fat12.o \
@@ -157,7 +159,7 @@ BASE = floppy_loader.o floppy_utils.o floppy_ifmode.o loaders_list.o crc.o std_c
 
 LIBS_OBJS = $(BASE) $(FS_SUPPORT) $(ADFLIBOBJ) $(ENCODING_SUPPORT) $(TRACK_FORMATS_SUPPORT) $(DISKLOADERPLUGINS) \
 			$(DISKWRITERPLUGINS) $(XDMSLIBOBJ) $(ZLIBOBJ) $(MINIZIPOBJ) $(LZ4OBJ) \
-			$(XML_DISK) $(XML_PARSER_EXPAT) $(FATIOLIB) $(LIBSPNG)
+			$(XML_DISK) $(XML_PARSER_EXPAT) $(FATIOLIB) $(LIBSPNG) $(LIBCPMFS)
 
 all: SCRIPT_FILE $(BASEDIR)/licensetxt.h XML_FILES BMP_FILES $(EXEC)
 
@@ -984,6 +986,18 @@ fat_table.o : $(BASEDIR)/thirdpartylibs/FATIOlib/fat_table.c
 
 fat_write.o : $(BASEDIR)/thirdpartylibs/FATIOlib/fat_write.c
 	$(CC) -o $@ -c $< $(CFLAGS)
+
+cpmfs.o : $(BASEDIR)/thirdpartylibs/libcpmfs/src/cpmfs.c
+	$(CC) -o $@ -c $< $(CFLAGS) -I$(BASEDIR)/thirdpartylibs/libcpmfs/include/
+
+cpmfs_check.o : $(BASEDIR)/thirdpartylibs/libcpmfs/src/cpmfs_check.c
+	$(CC) -o $@ -c $< $(CFLAGS) -I$(BASEDIR)/thirdpartylibs/libcpmfs/include/
+
+cpmfs_tools.o : $(BASEDIR)/thirdpartylibs/libcpmfs/src/cpmfs_tools.c
+	$(CC) -o $@ -c $< $(CFLAGS) -I$(BASEDIR)/thirdpartylibs/libcpmfs/include/
+
+cpmfs_utils.o : $(BASEDIR)/thirdpartylibs/libcpmfs/src/cpmfs_utils.c
+	$(CC) -o $@ -c $< $(CFLAGS) -I$(BASEDIR)/thirdpartylibs/libcpmfs/include/
 
 bmptoh:
 	$(MAKE) CC=$(BUILD_CC) -C $(BASEDIR)/xml_disk/converttools/bmptob8
