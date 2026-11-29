@@ -595,14 +595,21 @@ static void print_probed_config(HXCFE * hxcfe, cpmfs_ctx * ctx, int probe)
 {
 	char table[CPMFS_MAX_SECTORS * 4 + 1];
 	uint32_t i;
-	int len;
+	int len,sprt_ret;
 
 	table[0] = 0;
 	len = 0;
 	if( ctx->attr.skew_table )
 	{
-		for(i=0;i<ctx->attr.sector_count;i++)
-			len += snprintf(&table[len], sizeof(table) - len, "%s%d", i ? "," : "", ctx->attr.skew_table[i]);
+		sprt_ret = 0;
+		for(i=0;i<ctx->attr.sector_count && sprt_ret >= 0;i++)
+		{
+			if( len < sizeof(table) )
+			{
+				sprt_ret += snprintf(&table[len], sizeof(table) - len, "%s%d", i ? "," : "", ctx->attr.skew_table[i]);
+				len += sprt_ret;
+			}
+		}
 	}
 
 	hxcfe->hxc_printf(MSG_INFO_1,"CPMFS : Probed disk parameters (%s) :",
