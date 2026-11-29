@@ -384,6 +384,32 @@ set CPCFS_SYSTEM_TRACKS_IMAGE ""                     # Amstrad CPC AMSDOS SYSTEM
                                                      # takes priority. "" -> Blank system tracks.
 
 #
+# CP/M file system (fs_cpm, libcpmfs) parameters. CP/M disks have no signature :
+# when mounting a disk, its parameters are probed from its directory (CPMFS_PROBE 1).
+# The parameters below are used when the probing is disabled or fails (empty disk...)
+# and to generate the CP/M disks (*.cpmfs folders).
+# Default : 8" single sided single density IBM 3740 standard CP/M disk.
+#
+
+set CPMFS_PROBE 1                                    # 1 : Probe the disk parameters when mounting, 0 : use the values below
+set CPMFS_CYLINDERS 77                               # Cylinders (physical, skipped ones included)
+set CPMFS_HEADS 1                                    # Heads (1 or 2)
+set CPMFS_SECTOR_COUNT 26                            # Sectors per track
+set CPMFS_SECTOR_SIZE 128                            # Sector size (bytes)
+set CPMFS_BLOCK_SIZE 1024                            # CP/M block size (1024, 2048, 4096, 8192 or 16384 bytes)
+set CPMFS_MAX_DIR_ENTRIES 64                         # Directory entries
+set CPMFS_BOOT_CYLINDERS 2                           # Reserved (system) tracks, counted in the fill order
+set CPMFS_SKIP_FIRST_CYLINDERS 0                     # Physical cylinders (all heads) before the CP/M area
+set CPMFS_FILL_ORDER 0                               # 0 : cylinder by cylinder (CHS), 1 : side by side (HCS)
+set CPMFS_SKEW_FACTOR 0                              # Skew factor (0 : none). Exclusive with CPMFS_SKEW_TABLE
+set CPMFS_SKEW_TABLE "1,14,10,23,6,19,2,15,11,24,7,20,3,16,12,25,8,21,4,17,13,26,9,22,5,18"
+                                                     # Skew table : logical sector number at each physical
+                                                     # position from the index ("" : none). Default : IBM 3740
+                                                     # skew 6.
+set CPMFS_SECTOR_ORDER 0                             # 0 : sectors addressed by their position from the index,
+                                                     # 1 : by their ID order (the skew table applies on this order)
+
+#
 # IPF Loader flags/parameters
 #
 

@@ -208,6 +208,34 @@ AI Assisted modifications :
 -> Thomson FD Loader / Writer : TO7 5"25 single density images support
    (81920 bytes : 40 tracks, 16 x 128 bytes sectors).
 
+-> New file system manager : CP/M 2.2 file system support (fs_cpm, based on
+   libcpmfs).
+    - Browse, read, write and delete files. The user areas 1 to 15 are shown
+      as "USERx" folders (user 0 files at the root).
+    - Disk parameters probed from the disk : physical layout, Amstrad PCW /
+      Spectrum +3 disk specification, or directory consistency checks (fill
+      order, reserved tracks, skew, block size, directory size). Fall back
+      to the init.script CPMFS_* parameters if the disk can't be probed
+      (empty disk) or if CPMFS_PROBE is 0. The probed parameters are printed
+      in the init.script format.
+    - New init.script parameters : CPMFS_PROBE, CPMFS_CYLINDERS, CPMFS_HEADS,
+      CPMFS_SECTOR_COUNT, CPMFS_SECTOR_SIZE, CPMFS_BLOCK_SIZE,
+      CPMFS_MAX_DIR_ENTRIES, CPMFS_BOOT_CYLINDERS, CPMFS_SKIP_FIRST_CYLINDERS,
+      CPMFS_FILL_ORDER, CPMFS_SKEW_FACTOR, CPMFS_SKEW_TABLE and
+      CPMFS_SECTOR_ORDER (sectors addressed by position or by ID).
+    - CP/M is the last file system tried when mounting a disk.
+
+-> New loader : CP/M file system loader (*.cpmfs folders). Create a CP/M
+   virtual disk (init.script CPMFS_* geometry) with the files present in the
+   host folder (USERx sub folders -> user areas).
+   Disk browser / File system generator : CP/M format added.
+
+-> FAT12 file system manager : stricter mount check (boot sector BPB or
+   DOS 1.x FAT signature required).
+
+-> libcpmfs fixes : extent number of the new 16K logical extents, record
+   count (RC) of the full extents.
+
 *********************************************************/
 
 /*********************************************************

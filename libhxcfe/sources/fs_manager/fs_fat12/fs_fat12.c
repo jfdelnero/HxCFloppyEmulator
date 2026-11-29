@@ -184,6 +184,42 @@ static int32_t media_write(uint32_t sector, uint8_t *buffer,uint32_t sector_coun
 		return 0;
 }
 
+// FAT file system check : valid boot sector BPB, or (DOS 1.x disks without BPB)
+// FAT media descriptor signature at the start of the first FAT sector.
+static int fat12_check_fs(HXCFE_FSMNG * fsmng)
+{
+	unsigned char buf[1024];
+	int32_t fdcstatus,bps,spc,rsvd,nfats,rootent,totsec;
+
+	if( hxcfe_readSectorFDC(fsmng->fdc,0,0,1,fsmng->sectorsize,ISOIBM_MFM_ENCODING,1,buf,sizeof(buf),&fdcstatus) != 1 || fdcstatus != FDC_NOERROR )
+		return 0;
+
+	bps     = buf[11] | (buf[12] << 8);
+	spc     = buf[13];
+	rsvd    = buf[14] | (buf[15] << 8);
+	nfats   = buf[16];
+	rootent = buf[17] | (buf[18] << 8);
+	totsec  = buf[19] | (buf[20] << 8);
+	if( !totsec )
+		totsec = buf[32] | (buf[33] << 8) | (buf[34] << 16) | (buf[35] << 24);
+
+	if( ( bps == 128 || bps == 256 || bps == 512 || bps == 1024 || bps == 2048 || bps == 4096 ) &&
+		spc && !( spc & ( spc - 1 ) ) && rsvd >= 1 && ( nfats == 1 || nfats == 2 ) &&
+		rootent && totsec && buf[21] >= 0xF0 )
+	{
+		return 1;
+	}
+
+	// No valid BPB : FAT media descriptor (0xF8-0xFF) + 0xFF 0xFF in the first FAT sector.
+	if( hxcfe_readSectorFDC(fsmng->fdc,0,0,2,fsmng->sectorsize,ISOIBM_MFM_ENCODING,1,buf,sizeof(buf),&fdcstatus) == 1 && fdcstatus == FDC_NOERROR )
+	{
+		if( buf[0] >= 0xF8 && buf[1] == 0xFF && buf[2] == 0xFF )
+			return 1;
+	}
+
+	return 0;
+}
+
 void init_fat12(HXCFE_FSMNG * fsmng)
 {
 	gb_fsmng = fsmng;
@@ -260,6 +296,12 @@ int32_t fat12_mountImage(HXCFE_FSMNG * fsmng, HXCFE_FLOPPY *floppy)
 
 
 			gb_fsmng->hxcfe->hxc_printf(MSG_DEBUG,"FAT12FS : %d Sectors per track (%d Bytes per sector)",fsmng->sectorpertrack,fsmng->sectorsize);
+
+			if(fsmng->sectorpertrack && !badsectorfound && !fat12_check_fs(fsmng))
+			{
+				gb_fsmng->hxcfe->hxc_printf(MSG_DEBUG,"FAT12FS : No FAT boot sector / FAT signature found");
+				return HXCFE_INTERNALERROR;
+			}
 
 			if(fsmng->sectorpertrack && !badsectorfound)
 			{

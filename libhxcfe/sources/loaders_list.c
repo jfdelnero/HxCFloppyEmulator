@@ -54,6 +54,7 @@
 #include "./loaders/hplif_loader/hplif_loader.h"
 #include "./loaders/liffs_loader/liffs_loader.h"
 #include "./loaders/thomsonfs_loader/thomsonfs_loader.h"
+#include "./loaders/cpmfs_loader/cpmfs_loader.h"
 #include "./loaders/img_loader/img_loader.h"
 #include "./loaders/copyqm_loader/copyqm_loader.h"
 #include "./loaders/oricdsk_loader/oricdsk_loader.h"
@@ -183,6 +184,7 @@ const GETPLUGININFOS staticplugins[]=
 	(GETPLUGININFOS)FLEXFS_libGetPluginInfo,
 	(GETPLUGININFOS)LIFFS_libGetPluginInfo,
 	(GETPLUGININFOS)THOMSONFS_libGetPluginInfo,
+	(GETPLUGININFOS)CPMFS_libGetPluginInfo,
 	(GETPLUGININFOS)Prophet_libGetPluginInfo,
 	(GETPLUGININFOS)IMG_libGetPluginInfo,
 	(GETPLUGININFOS)F86_libGetPluginInfo,

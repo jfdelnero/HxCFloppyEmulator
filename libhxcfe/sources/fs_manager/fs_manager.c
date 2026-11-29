@@ -146,6 +146,8 @@ fs_config fs_config_table[]=
 	{"thomson_dd80ds", "3\"5        640KB DSDD Thomson MO/TO (80 tracks)",FS_THOMSON_DD80DS,0,         (fn_fsmng_getplugininfos)thomson_libGetPluginInfo},
 	{"thomson_sd40",   "5\"25       80KB SSSD Thomson TO7 (40 tracks)",FS_THOMSON_SD40,0,             (fn_fsmng_getplugininfos)thomson_libGetPluginInfo},
 
+	{"cpm",            "CP/M (init.script CPMFS_* disk geometry)",FS_CPM,0,                             (fn_fsmng_getplugininfos)cpm_libGetPluginInfo},
+
 	{0,0,0,0, NULL}
 };
 
@@ -321,7 +323,7 @@ int32_t hxcfe_mountImage(HXCFE_FSMNG * fsmng, HXCFE_FLOPPY *floppy)
 {
 	int i;
 	int32_t ret;
-	int fs_list[]={FS_LIF,FS_720KB_MSDOS_FAT12,FS_880KB_AMIGADOS,FS_1760KB_AMIGADOS,FS_CPC_AMSDOS,FS_THOMSON,FS_FLEX, -1};
+	int fs_list[]={FS_LIF,FS_720KB_MSDOS_FAT12,FS_880KB_AMIGADOS,FS_1760KB_AMIGADOS,FS_CPC_AMSDOS,FS_THOMSON,FS_FLEX,FS_CPM, -1};
 
 	fsmng->hxcfe->hxc_printf(MSG_DEBUG,"hxcfe_mountImage");
 
