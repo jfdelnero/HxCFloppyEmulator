@@ -265,6 +265,10 @@ Fl_Menu_Item fs_choices[]=
 	{ "3\"5        1232KB DSHD HP LIF",0,fs_choice_cb,(void*)FS_LIF_3P5_1232KB},
 	{ "3\"5        770KB DSDD HP LIF (HP 16500)",0,fs_choice_cb,(void*)FS_LIF_3P5_770KB},
 
+	{ "3\"5        320KB SSDD Thomson MO/TO (80 tracks)",0,fs_choice_cb,(void*)FS_THOMSON_DD80},
+	{ "3\"5        640KB DSDD Thomson MO/TO (80 tracks)",0,fs_choice_cb,(void*)FS_THOMSON_DD80DS},
+	{ "5\"25       80KB SSSD Thomson TO7 (40 tracks)",0,fs_choice_cb,(void*)FS_THOMSON_SD40},
+
 	{0}
 };
 

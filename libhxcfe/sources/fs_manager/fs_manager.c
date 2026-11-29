@@ -63,6 +63,7 @@
 #include "fs_cpc/fs_cpc.h"
 #include "fs_flex/fs_flex.h"
 #include "fs_lif/fs_lif.h"
+#include "fs_thomson/fs_thomson.h"
 
 fs_config fs_config_table[]=
 {
@@ -139,6 +140,11 @@ fs_config fs_config_table[]=
 	{"lif35_616",   "3\"5        616KB DSDD HP LIF",FS_LIF_3P5_616KB,0,                          (fn_fsmng_getplugininfos)lif_libGetPluginInfo},
 	{"lif35_1232",  "3\"5        1232KB DSHD HP LIF",FS_LIF_3P5_1232KB,0,                        (fn_fsmng_getplugininfos)lif_libGetPluginInfo},
 	{"lif35_770",   "3\"5        770KB DSDD HP LIF (HP 16500)",FS_LIF_3P5_770KB,0,               (fn_fsmng_getplugininfos)lif_libGetPluginInfo},
+
+	{"thomson",        "",FS_THOMSON,0,                                                                (fn_fsmng_getplugininfos)thomson_libGetPluginInfo},
+	{"thomson_dd80",   "3\"5        320KB SSDD Thomson MO/TO (80 tracks)",FS_THOMSON_DD80,0,           (fn_fsmng_getplugininfos)thomson_libGetPluginInfo},
+	{"thomson_dd80ds", "3\"5        640KB DSDD Thomson MO/TO (80 tracks)",FS_THOMSON_DD80DS,0,         (fn_fsmng_getplugininfos)thomson_libGetPluginInfo},
+	{"thomson_sd40",   "5\"25       80KB SSSD Thomson TO7 (40 tracks)",FS_THOMSON_SD40,0,             (fn_fsmng_getplugininfos)thomson_libGetPluginInfo},
 
 	{0,0,0,0, NULL}
 };
@@ -315,7 +321,7 @@ int32_t hxcfe_mountImage(HXCFE_FSMNG * fsmng, HXCFE_FLOPPY *floppy)
 {
 	int i;
 	int32_t ret;
-	int fs_list[]={FS_LIF,FS_720KB_MSDOS_FAT12,FS_880KB_AMIGADOS,FS_1760KB_AMIGADOS,FS_CPC_AMSDOS,FS_FLEX, -1};
+	int fs_list[]={FS_LIF,FS_720KB_MSDOS_FAT12,FS_880KB_AMIGADOS,FS_1760KB_AMIGADOS,FS_CPC_AMSDOS,FS_THOMSON,FS_FLEX, -1};
 
 	fsmng->hxcfe->hxc_printf(MSG_DEBUG,"hxcfe_mountImage");
 

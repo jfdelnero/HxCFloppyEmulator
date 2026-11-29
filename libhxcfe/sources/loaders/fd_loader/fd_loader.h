@@ -26,3 +26,4 @@
 */
 
 int FD_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,void * returnvalue);
+int fd_build_floppy(HXCFE_IMGLDR * imgldr_ctx, HXCFE_FLOPPY * floppydisk, FILE * f_img, uint8_t * image, int32_t filesize);

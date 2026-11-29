@@ -193,6 +193,21 @@ AI Assisted modifications :
 
 -> libhxcfe Makefile : xml_disk.o rebuilt when a XML disk layout changes.
 
+-> New file system manager : Thomson MO5/TO7/TO8 (BASIC DOS) file system
+   support (fs_thomson).
+    - 256 bytes (MFM) and 128 bytes (FM, TO7 single density) sectors disks.
+    - Browse, read, write and delete files (exact files sizes). The two faces
+      of a double sided disk are shown as the "FACE0" and "FACE1" folders.
+    - New files type from their extension (BAS/BAT, BIN/MAP, TXT/ASM, DAT).
+
+-> New loader : Thomson file system loader (*.thomsonfs folders). Create a
+   Thomson DOS virtual disk with the files present in the host folder.
+   Disk browser / File system generator : Thomson 320KB (1 face), 640KB
+   (2 faces) and TO7 80KB single density formats added.
+
+-> Thomson FD Loader / Writer : TO7 5"25 single density images support
+   (81920 bytes : 40 tracks, 16 x 128 bytes sectors).
+
 *********************************************************/
 
 /*********************************************************

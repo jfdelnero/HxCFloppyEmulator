@@ -66,7 +66,7 @@ int FD_libIsValidDiskFile( HXCFE_IMGLDR * imgldr_ctx, HXCFE_IMGLDR_FILEINFOS * i
 
 	if( hxc_checkfileext(imgfile->path,"fd",SYS_PATH_TYPE) )
 	{
-		if((imgfile->file_size == 327680) || (imgfile->file_size == 655360))
+		if((imgfile->file_size == 327680) || (imgfile->file_size == 655360) || (imgfile->file_size == 81920))
 		{
 			imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"FD_libIsValidDiskFile : TO8D FD file !");
 			return HXCFE_VALIDFILE;
@@ -84,20 +84,13 @@ int FD_libIsValidDiskFile( HXCFE_IMGLDR * imgldr_ctx, HXCFE_IMGLDR_FILEINFOS * i
 	}
 }
 
-int FD_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,char * imgfile,void * parameters)
+// Build the floppy from a Thomson FD raw image (file or memory buffer) :
+//  327680 bytes : 80 tracks, 1 face,  16 x 256 bytes sectors (MFM)
+//  655360 bytes : 80 tracks, 2 faces, 16 x 256 bytes sectors (MFM)
+//   81920 bytes : 40 tracks, 1 face,  16 x 128 bytes sectors (FM, TO7 single density)
+int fd_build_floppy(HXCFE_IMGLDR * imgldr_ctx, HXCFE_FLOPPY * floppydisk, FILE * f_img, uint8_t * image, int32_t filesize)
 {
-	FILE * f_img;
 	raw_iso_cfg rawcfg;
-	int ret,filesize;
-
-	imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"fd_libLoad_DiskFile %s",imgfile);
-
-	f_img = hxc_fopen(imgfile,"rb");
-	if( f_img == NULL )
-	{
-		imgldr_ctx->hxcfe->hxc_printf(MSG_ERROR,"Cannot open %s !",imgfile);
-		return HXCFE_ACCESSERROR;
-	}
 
 	raw_iso_setdefcfg(&rawcfg);
 
@@ -115,8 +108,6 @@ int FD_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,char
 	rawcfg.trk_grouped_by_sides = 1;
 	rawcfg.force_side_id = 0;
 
-	filesize = hxc_fgetsize(f_img);
-
 	switch(filesize)
 	{
 		case 327680:
@@ -125,14 +116,38 @@ int FD_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,char
 		case 655360:
 			rawcfg.number_of_sides = 2;
 		break;
+		case 81920:
+			// TO7 5"25 single density
+			rawcfg.number_of_sides = 1;
+			rawcfg.number_of_tracks = 40;
+			rawcfg.sector_size = 128;
+			rawcfg.track_format = ISOFORMAT_SD;
+			rawcfg.gap3 = 20;
+		break;
 		default:
 			imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"non TO8D FD file ! - bad file size! ");
-			hxc_fclose(f_img);
 			return HXCFE_BADFILE;
 		break;
 	}
 
-	ret = raw_iso_loader(imgldr_ctx, floppydisk, f_img, 0, 0, &rawcfg);
+	return raw_iso_loader(imgldr_ctx, floppydisk, f_img, image, image ? filesize : 0, &rawcfg);
+}
+
+int FD_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,char * imgfile,void * parameters)
+{
+	FILE * f_img;
+	int ret;
+
+	imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"fd_libLoad_DiskFile %s",imgfile);
+
+	f_img = hxc_fopen(imgfile,"rb");
+	if( f_img == NULL )
+	{
+		imgldr_ctx->hxcfe->hxc_printf(MSG_ERROR,"Cannot open %s !",imgfile);
+		return HXCFE_ACCESSERROR;
+	}
+
+	ret = fd_build_floppy(imgldr_ctx, floppydisk, f_img, NULL, hxc_fgetsize(f_img));
 
 	hxc_fclose(f_img);
 

@@ -129,15 +129,33 @@ int FD_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char * f
 
 	unsigned int sectorcnt_s0;
 	unsigned int sectorcnt_s1;
+	int encoding,nbtrack_out;
 
 	sectorsize = 256;
+	encoding = ISOIBM_MFM_ENCODING;
+	nbtrack_out = 80;
 
 	hxcfe_imgCallProgressCallback(imgldr_ctx,0,floppy->floppyNumberOfTrack*2 );
 
 	imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"Write FD file %s...",filename);
 
-	sectorcnt_s0 = count_sector(imgldr_ctx->hxcfe,floppy,1,0,0,sectorsize,ISOIBM_MFM_ENCODING,SECTORACCESS_IGNORE_SIDE_ID);
-	sectorcnt_s1 = count_sector(imgldr_ctx->hxcfe,floppy,1,0,1,sectorsize,ISOIBM_MFM_ENCODING,SECTORACCESS_IGNORE_SIDE_ID);
+	sectorcnt_s0 = count_sector(imgldr_ctx->hxcfe,floppy,1,0,0,sectorsize,encoding,SECTORACCESS_IGNORE_SIDE_ID);
+
+	if(sectorcnt_s0!=16)
+	{
+		// TO7 5"25 single density : 40 tracks, 16 x 128 bytes sectors (FM)
+		if( count_sector(imgldr_ctx->hxcfe,floppy,1,0,0,128,ISOIBM_FM_ENCODING,SECTORACCESS_IGNORE_SIDE_ID) == 16 )
+		{
+			sectorsize = 128;
+			encoding = ISOIBM_FM_ENCODING;
+			nbtrack_out = 40;
+			sectorcnt_s0 = 16;
+		}
+	}
+
+	sectorcnt_s1 = count_sector(imgldr_ctx->hxcfe,floppy,1,0,1,sectorsize,encoding,SECTORACCESS_IGNORE_SIDE_ID);
+	if( sectorsize == 128 )
+		sectorcnt_s1 = 0; // Single sided single density images only
 
 	if(sectorcnt_s0!=16){
 		imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"Error : Disk format doesn't match...",filename);
@@ -145,7 +163,7 @@ int FD_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char * f
 	}
 
 	nbtrack = 80;
-	while(nbtrack && !count_sector(imgldr_ctx->hxcfe,floppy,1,nbtrack-1,0,sectorsize,ISOIBM_MFM_ENCODING,SECTORACCESS_IGNORE_SIDE_ID))
+	while(nbtrack && !count_sector(imgldr_ctx->hxcfe,floppy,1,nbtrack-1,0,sectorsize,encoding,SECTORACCESS_IGNORE_SIDE_ID))
 	{
 		nbtrack--;
 	}
@@ -163,7 +181,7 @@ int FD_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char * f
 	fdfile = hxc_fopen(filename,"wb");
 	if(fdfile)
 	{
-		writeret = write_raw_FDfile(imgldr_ctx,fdfile,floppy,1,16,80,nbside,sectorsize,ISOIBM_MFM_ENCODING,0);
+		writeret = write_raw_FDfile(imgldr_ctx,fdfile,floppy,1,16,nbtrack_out,nbside,sectorsize,encoding,0);
 		hxc_fclose(fdfile);
 
 		writeret = HXCFE_NOERROR;
