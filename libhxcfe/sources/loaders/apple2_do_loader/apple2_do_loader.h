@@ -32,3 +32,14 @@ extern const unsigned char PhysicalToLogicalSectorMap_ProDos[16];
 
 int Apple2_do_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,void * returnvalue);
 int Apple2_po_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,void * returnvalue);
+
+#define APPLE2_35_TRACKS       80
+#define APPLE2_35_BITRATE      500000
+#define APPLE2_35_400K_SIZE    (800*512)
+#define APPLE2_35_800K_SIZE    (1600*512)
+
+int apple2_35_sectors_per_track(int track);
+int apple2_35_track_rpm(int track);
+
+int Apple2_WriteSectorsData(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,FILE * outfile,int prodos_order);
+int Apple2_35_LoadDiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,FILE * f,unsigned int data_offset,unsigned int data_size);

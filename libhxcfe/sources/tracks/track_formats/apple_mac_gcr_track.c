@@ -347,7 +347,7 @@ int get_next_AppleMacGCR_sector(HXCFE* floppycontext,HXCFE_SIDE * track,HXCFE_SE
 				{ // crc ok !!!
 
 					sector->use_alternate_header_crc = 0x00;
-					floppycontext->hxc_printf(MSG_DEBUG,"Valid Apple Macintosh sector header found - Sect:%d",tmp_buffer[2]);
+					floppycontext->hxc_printf(MSG_DEBUG,"Valid Apple Macintosh sector header found - Sect:%d",tmp_buffer[1]);
 					old_bit_offset=bit_offset;
 
 					// 0xD5 0xAA 0xAD
@@ -473,125 +473,182 @@ int get_next_AppleMacGCR_sector(HXCFE* floppycontext,HXCFE_SIDE * track,HXCFE_SE
 	return bit_offset;
 }
 
-void tg_addAppleMacSectorToTrack(track_generator *tg,HXCFE_SECTCFG * sectorconfig,HXCFE_SIDE * currentside)
+// Macintosh / Apple IIgs 3"1/2 GCR 6&2 data field nibblization :
+// 524 bytes (12 tag bytes + 512 data bytes) -> 699 nibbles + 3 bytes checksum.
+// Inverse of DeNybbleSector6and2() (MESS/MAME sony_nibblize35).
+
+static void NybbleSector6and2_35(const uint8_t *in, uint8_t *nib_ptr, uint8_t *checksum)
 {
+	int i, j;
+	uint32_t c1,c2,c3,c4;
+	uint8_t val;
+	uint8_t b1[175],b2[175],b3[175];
 
-	int32_t   trackenc;
-	unsigned char   sector_buffer[300];
-	int32_t   startindex,j,i;
-	unsigned char   volume,checksum,nibbleval;
-
-	checksum = 0;
-	volume = 254;
-
-	startindex=tg->last_bit_offset/8;
-
-	sectorconfig->startsectorindex=tg->last_bit_offset/8;
-
-	// Sync bytes
-	// 14 Self Synch 0xFFs
-	for (i = 0; i < 14; i++)
+	i = 0;
+	j = 0;
+	c1 = 0;
+	c2 = 0;
+	c3 = 0;
+	while (1)
 	{
-		pushTrackCode(tg,0xFF,0xFF,currentside,DIRECT_ENCODING);
-		tg->last_bit_offset += (2*2); // 2 zeros synch
+		c1 = (c1 & 0xFF) << 1;
+		if (c1 & 0x0100)
+			c1++;
+
+		val = in[i++];
+		c3 += val;
+		if (c1 & 0x0100)
+		{
+			c3++;
+			c1 &= 0xFF;
+		}
+		b1[j] = (val ^ c1) & 0xFF;
+
+		val = in[i++];
+		c2 += val;
+		if (c3 > 0xFF)
+		{
+			c2++;
+			c3 &= 0xFF;
+		}
+		b2[j] = (val ^ c3) & 0xFF;
+
+		if (i == 524) break;
+
+		val = in[i++];
+		c1 += val;
+		if (c2 > 0xFF)
+		{
+			c1++;
+			c2 &= 0xFF;
+		}
+		b3[j] = (val ^ c2) & 0xFF;
+		j++;
+	}
+	c4 =  ((c1 & 0xC0) >> 6) | ((c2 & 0xC0) >> 4) | ((c3 & 0xC0) >> 2);
+	b3[174] = 0;
+
+	j = 0;
+	for (i = 0; i <= 174; i++)
+	{
+		nib_ptr[j++] = ((b1[i] & 0xC0) >> 2) | ((b2[i] & 0xC0) >> 4) | ((b3[i] & 0xC0) >> 6);
+		nib_ptr[j++] = b1[i] & 0x3F;
+		nib_ptr[j++] = b2[i] & 0x3F;
+
+		if (i != 174)
+			nib_ptr[j++] = b3[i] & 0x3F;
 	}
 
-	// Sector header start
+	checksum[0] = c1 & 0x3F;
+	checksum[1] = c2 & 0x3F;
+	checksum[2] = c3 & 0x3F;
+	checksum[3] = c4 & 0x3F;
+}
+
+static void pushMacSyncGroups(track_generator *tg,HXCFE_SIDE * currentside,int count)
+{
+	int i;
+
+	// 10 bits self-sync groups : 0xFF + 2 zero bits
+	for (i = 0; i < count; i++)
+	{
+		pushTrackCode(tg,0xFF,0xFF,currentside,DIRECT_ENCODING);
+		tg->last_bit_offset += (2*2);
+	}
+}
+
+// Macintosh / Apple IIgs 3"1/2 GCR sector :
+// - sectorconfig->gap3 : number of self-sync groups before the address field.
+// - sectorconfig->alternate_sector_size_id : format byte if use_alternate_sector_size_id is set
+//   (default : 0x22 -> double sided, 2:1 interleave).
+// - sectorconfig->input_data : 512 bytes sector data (the 12 tag bytes are set to 0).
+void tg_addAppleMacSectorToTrack(track_generator *tg,HXCFE_SECTCFG * sectorconfig,HXCFE_SIDE * currentside)
+{
+	int32_t   trackenc;
+	uint8_t   sector_buffer[524];
+	uint8_t   nibbles[699];
+	uint8_t   data_checksum[4];
+	int32_t   startindex,j,i;
+	uint8_t   hdr_track,hdr_sector,hdr_side,hdr_format,checksum;
+
+	startindex = tg->last_bit_offset/8;
+
+	sectorconfig->startsectorindex = tg->last_bit_offset/8;
+
+	// Self-sync gap
+	if(sectorconfig->gap3 > 0 && sectorconfig->gap3 != 255)
+		pushMacSyncGroups(tg,currentside,sectorconfig->gap3);
+	else
+		pushMacSyncGroups(tg,currentside,8);
+
+	hdr_track  = (uint8_t)(sectorconfig->cylinder & 0x3F);
+	hdr_sector = (uint8_t)(sectorconfig->sector & 0x3F);
+	hdr_side   = (uint8_t)( ((sectorconfig->head & 1) << 5) | ((sectorconfig->cylinder >> 6) & 0x1F) );
+	if(sectorconfig->use_alternate_sector_size_id)
+		hdr_format = (uint8_t)(sectorconfig->alternate_sector_size_id & 0x3F);
+	else
+		hdr_format = 0x22;
+
+	checksum = (uint8_t)((hdr_track ^ hdr_sector ^ hdr_side ^ hdr_format) & 0x3F);
+
+	// Address field
 	pushTrackCode(tg,0xD5,0xFF,currentside,DIRECT_ENCODING);
 	pushTrackCode(tg,0xAA,0xFF,currentside,DIRECT_ENCODING);
 	pushTrackCode(tg,0x96,0xFF,currentside,DIRECT_ENCODING);
 
-	checksum = 0;
+	pushTrackCode(tg,byte_translation_SixAndTwo[hdr_track],0xFF,currentside,DIRECT_ENCODING);
+	pushTrackCode(tg,byte_translation_SixAndTwo[hdr_sector],0xFF,currentside,DIRECT_ENCODING);
+	pushTrackCode(tg,byte_translation_SixAndTwo[hdr_side],0xFF,currentside,DIRECT_ENCODING);
+	pushTrackCode(tg,byte_translation_SixAndTwo[hdr_format],0xFF,currentside,DIRECT_ENCODING);
+	pushTrackCode(tg,byte_translation_SixAndTwo[checksum],0xFF,currentside,DIRECT_ENCODING);
 
-	pushTrackCode(tg, (unsigned char)((volume >> 1) | 0xaa),0xFF,currentside,DIRECT_ENCODING);
-	pushTrackCode(tg, (unsigned char)((volume )     | 0xaa),0xFF,currentside,DIRECT_ENCODING);
-	checksum = checksum ^ volume;
-
-	pushTrackCode(tg, (unsigned char)((sectorconfig->cylinder >> 1) | 0xaa),0xFF,currentside,DIRECT_ENCODING);
-	pushTrackCode(tg, (unsigned char)((sectorconfig->cylinder )     | 0xaa),0xFF,currentside,DIRECT_ENCODING);
-	checksum = checksum ^ sectorconfig->cylinder;
-
-	pushTrackCode(tg, (unsigned char)((sectorconfig->sector >> 1) | 0xaa),0xFF,currentside,DIRECT_ENCODING);
-	pushTrackCode(tg, (unsigned char)((sectorconfig->sector )     | 0xaa),0xFF,currentside,DIRECT_ENCODING);
-	checksum = checksum ^ sectorconfig->sector;
-
-	pushTrackCode(tg, (unsigned char)((checksum >> 1) | 0xaa), 0xFF, currentside, DIRECT_ENCODING );
-	pushTrackCode(tg, (unsigned char)((checksum )     | 0xaa), 0xFF, currentside, DIRECT_ENCODING );
-
-	// Sector header end
 	pushTrackCode(tg,0xDE,0xFF,currentside,DIRECT_ENCODING);
 	pushTrackCode(tg,0xAA,0xFF,currentside,DIRECT_ENCODING);
-	pushTrackCode(tg,0xEB,0xFF,currentside,DIRECT_ENCODING);
+	pushTrackCode(tg,0xFF,0xFF,currentside,DIRECT_ENCODING);
 
-	// Sync bytes
-	for (i = 0; i < 6; i++)
-	{
-		pushTrackCode(tg,0xFF,0xFF,currentside,DIRECT_ENCODING);
-		tg->last_bit_offset += (2*2); // 2 zeros synch
-	}
+	// Header to data gap
+	pushMacSyncGroups(tg,currentside,5);
 
-	// Sector data block start
+	// Data field
 	pushTrackCode(tg,0xD5,0xFF,currentside,DIRECT_ENCODING);
 	pushTrackCode(tg,0xAA,0xFF,currentside,DIRECT_ENCODING);
 	pushTrackCode(tg,0xAD,0xFF,currentside,DIRECT_ENCODING);
 
-	sectorconfig->startdataindex=tg->last_bit_offset/8;
+	sectorconfig->startdataindex = tg->last_bit_offset/8;
 
-	memset(sector_buffer,0x00,300);
+	pushTrackCode(tg,byte_translation_SixAndTwo[hdr_sector],0xFF,currentside,DIRECT_ENCODING);
+
+	memset(sector_buffer,0x00,sizeof(sector_buffer));
 
 	if(sectorconfig->input_data)
 	{
-		for(i=0;i<256;i++)
-		{
-			sector_buffer[i] = sectorconfig->input_data[i];
-		}
+		j = sectorconfig->sectorsize;
+		if(j > 512 || j < 0)
+			j = 512;
+
+		memcpy(&sector_buffer[12],sectorconfig->input_data,j);
 	}
 	else
 	{
-		for(i=0;i<256;i++)
-		{
-			sector_buffer[i] = sectorconfig->fill_byte;
-		}
+		memset(&sector_buffer[12],sectorconfig->fill_byte,512);
 	}
 
-	checksum = 0;
-	for (i = 0; i < 86; i++)
+	NybbleSector6and2_35(sector_buffer, nibbles, data_checksum);
+
+	for (i = 0; i < 699; i++)
 	{
-		nibbleval  = ( (sector_buffer[i] & 0x01) << 1 );
-		nibbleval |= ( (sector_buffer[i] & 0x02) >> 1 );
-		nibbleval |= ( (sector_buffer[i + 86] & 0x01) << 3 );
-		nibbleval |= ( (sector_buffer[i + 86] & 0x02) << 1 );
-		nibbleval |= ( (sector_buffer[i + 172] & 0x01) << 5 );
-		nibbleval |= ( (sector_buffer[i + 172] & 0x02) << 3 );
-
-		pushTrackCode(tg,byte_translation_SixAndTwo[nibbleval ^ checksum],0xFF,currentside,DIRECT_ENCODING);
-
-		checksum = nibbleval;
+		pushTrackCode(tg,byte_translation_SixAndTwo[nibbles[i]],0xFF,currentside,DIRECT_ENCODING);
 	}
 
-	for (i = 0; i < 256; i++)
-	{
-		nibbleval = (sector_buffer[i] >> 2);
-		pushTrackCode(tg,byte_translation_SixAndTwo[nibbleval ^ checksum],0xFF,currentside,DIRECT_ENCODING);
-		checksum = nibbleval;
-	}
+	pushTrackCode(tg,byte_translation_SixAndTwo[data_checksum[3]],0xFF,currentside,DIRECT_ENCODING);
+	pushTrackCode(tg,byte_translation_SixAndTwo[data_checksum[2]],0xFF,currentside,DIRECT_ENCODING);
+	pushTrackCode(tg,byte_translation_SixAndTwo[data_checksum[1]],0xFF,currentside,DIRECT_ENCODING);
+	pushTrackCode(tg,byte_translation_SixAndTwo[data_checksum[0]],0xFF,currentside,DIRECT_ENCODING);
 
-	// Push the Checksum
-	pushTrackCode(tg,byte_translation_SixAndTwo[checksum],0xFF,currentside,DIRECT_ENCODING);
-
-	// Data block end
+	// Data field end
 	pushTrackCode(tg,0xDE,0xFF,currentside,DIRECT_ENCODING);
 	pushTrackCode(tg,0xAA,0xFF,currentside,DIRECT_ENCODING);
-	pushTrackCode(tg,0xEB,0xFF,currentside,DIRECT_ENCODING);
-
-	//gap3
-	if(sectorconfig->gap3!=255)
-	{
-		for(i=0;i<sectorconfig->gap3;i++)
-		{
-			pushTrackCode(tg,0xFF,0xFF,currentside,sectorconfig->trackencoding);
-		}
-	}
+	pushTrackCode(tg,0xFF,0xFF,currentside,DIRECT_ENCODING);
 
 	// fill timing & encoding buffer
 	if(currentside->timingbuffer)

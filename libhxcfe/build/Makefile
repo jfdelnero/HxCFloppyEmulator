@@ -140,7 +140,7 @@ DISKWRITERPLUGINS = cpcdsk_writer.o flexdsk_writer.o hplif_writer.o mfm_writer.o
 					jv3_writer.o dmk_writer.o d88_writer.o msa_writer.o hfe_hddd_a2_writer.o arburg_raw_writer.o sdd_speccydos_writer.o scp_writer.o \
 					kryofluxstream_writer.o adf_writer.o bmp_writer.o bmp_disk_writer.o bmp_file.o xml_writer.o trd_writer.o stx_writer.o st_writer.o \
 					stw_writer.o dim_writer.o adz_writer.o ipf_writer.o fd_writer.o northstar_loader.o northstar_writer.o heathkit_writer.o h17_writer.o vdk_writer.o \
-					xml_db_writer.o streamhfe_writer.o qd_writer.o hxcstream_writer.o oricdsk_writer.o apple2_do_writer.o hfev3_writer.o fdx_writer.o 86f_writer.o a2r_writer.o \
+					xml_db_writer.o streamhfe_writer.o qd_writer.o hxcstream_writer.o oricdsk_writer.o apple2_do_writer.o apple2_2mg_writer.o hfev3_writer.o fdx_writer.o 86f_writer.o a2r_writer.o \
 					mfi_writer.o
 
 TRACK_FORMATS_SUPPORT = luts.o track_types_defs.o aed6200p_track.o amiga_mfm_track.o apple2_gcr_track.o arburg_track.o emu_emulator_fm_track.o c64_gcr_track.o \
@@ -773,7 +773,10 @@ apple2_do_loader.o : $(BASEDIR)/loaders/apple2_do_loader/apple2_do_loader.c $(BA
 apple2_do_writer.o : $(BASEDIR)/loaders/apple2_do_loader/apple2_do_writer.c
 	$(CC) -o $@ -c $< $(CFLAGS)
 
-apple2_2mg_loader.o : $(BASEDIR)/loaders/apple2_2mg_loader/apple2_2mg_loader.c $(BASEDIR)/loaders/apple2_2mg_loader/apple2_2mg_loader.h
+apple2_2mg_loader.o : $(BASEDIR)/loaders/apple2_2mg_loader/apple2_2mg_loader.c $(BASEDIR)/loaders/apple2_2mg_loader/apple2_2mg_loader.h $(BASEDIR)/loaders/apple2_do_loader/apple2_do_loader.h
+	$(CC) -o $@ -c $< $(CFLAGS)
+
+apple2_2mg_writer.o : $(BASEDIR)/loaders/apple2_2mg_loader/apple2_2mg_writer.c $(BASEDIR)/loaders/apple2_2mg_loader/apple2_2mg_format.h $(BASEDIR)/loaders/apple2_do_loader/apple2_do_loader.h
 	$(CC) -o $@ -c $< $(CFLAGS)
 
 sdd_speccydos_loader.o : $(BASEDIR)/loaders/sdd_speccydos_loader/sdd_speccydos_loader.c $(BASEDIR)/loaders/sdd_speccydos_loader/sdd_speccydos_loader.h

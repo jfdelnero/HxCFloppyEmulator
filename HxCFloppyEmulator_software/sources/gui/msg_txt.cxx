@@ -189,6 +189,7 @@ Fl_Menu_Item format_choices[]=
 	{ "86F - 86Box 86F",0,format_choice_cb,(void*)PLUGIN_86BOX_86F},
 	{ "DSK - FLEX (6800/6809) raw file image",0,format_choice_cb,(void*)PLUGIN_FLEX_DSK},
 	{ "LIF - HP LIF raw file image",0,format_choice_cb,(void*)PLUGIN_HP_LIF},
+	{ "2MG - Apple II / IIgs 2IMG file image (ProDos order)",0,format_choice_cb,(void*)PLUGIN_APPLE2_2MG},
 	{0}
 };
 

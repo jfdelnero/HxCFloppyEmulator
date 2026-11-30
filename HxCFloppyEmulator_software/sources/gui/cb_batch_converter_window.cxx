@@ -145,6 +145,7 @@ ff_type ff_type_list[]=
 	{ FF_86F,"86F - 86Box 86F",PLUGIN_86BOX_86F,".86f"},
 	{ FF_FLEXDSK,"DSK - FLEX (6800/6809) raw file image",PLUGIN_FLEX_DSK,".dsk"},
 	{ FF_HPLIF,"LIF - HP LIF raw file image",PLUGIN_HP_LIF,".lif"},
+	{ FF_APPLEII_2MG,"2MG - Apple II / IIgs 2IMG file image (ProDos order)",PLUGIN_APPLE2_2MG,".2mg"},
 	{ -1,"",0,0}
 };
 

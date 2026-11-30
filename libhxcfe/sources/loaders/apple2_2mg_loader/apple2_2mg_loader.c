@@ -58,6 +58,7 @@
 
 #include "apple2_2mg_loader.h"
 #include "apple2_2mg_format.h"
+#include "loaders/apple2_do_loader/apple2_do_loader.h"
 
 #include "libhxcadaptor.h"
 
@@ -103,6 +104,7 @@ int Apple2_2mg_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppyd
 	int bitrate;
 	unsigned char * sector_order;
 	A2_2MG_header header;
+	unsigned int data_offset,data_size;
 	char tmpstr[1024];
 
 
@@ -117,10 +119,6 @@ int Apple2_2mg_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppyd
 	imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"Apple2_2mg_libLoad_DiskFile %s",imgfile);
 
 	sector_order = (unsigned char *)&PhysicalToLogicalSectorMap_Dos33;
-	if(hxc_checkfileext(imgfile,"po",SYS_PATH_TYPE))
-	{
-		sector_order = (unsigned char *)&PhysicalToLogicalSectorMap_ProDos;
-	}
 
 	f = hxc_fopen(imgfile,"rb");
 	if( f == NULL )
@@ -168,22 +166,7 @@ int Apple2_2mg_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppyd
 			break;
 			case 1:
 				imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"ProDOS sector order");
-				if(header.data_size >= 400 * 1024)
-				{
-					sectorsize = 512;
-					floppydisk->floppySectorPerTrack=12;
-
-					if(header.data_size > 432*1024)
-						floppydisk->floppyNumberOfSide=2;
-					else
-						floppydisk->floppyNumberOfSide=1;
-				}
-				else
-				{
-					sectorsize = 256;
-					floppydisk->floppyNumberOfSide=1;
-					floppydisk->floppySectorPerTrack=16;
-				}
+				sector_order = (unsigned char *)&PhysicalToLogicalSectorMap_ProDos;
 			break;
 			case 2:
 				imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"NIB data");
@@ -216,7 +199,48 @@ int Apple2_2mg_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppyd
 			imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"2mg : comment = %s",tmpstr);
 		}
 
-		floppydisk->floppyNumberOfTrack=filesize/( floppydisk->floppyNumberOfSide*floppydisk->floppySectorPerTrack*256);
+		data_offset = header.data_offset;
+		if( !data_offset )
+			data_offset = sizeof(A2_2MG_header);
+
+		data_size = header.data_size;
+		if( !data_size && header.format == 1 )
+			data_size = header.prodos_blocks * 512;
+
+		if( !data_size && filesize > data_offset )
+			data_size = filesize - data_offset;
+
+		if( data_offset >= filesize )
+		{
+			imgldr_ctx->hxcfe->hxc_printf(MSG_ERROR,"2mg : Bad data offset (0x%.8X) !",data_offset);
+			hxc_fclose(f);
+			return HXCFE_BADFILE;
+		}
+
+		if( header.format == 2 )
+		{
+			imgldr_ctx->hxcfe->hxc_printf(MSG_ERROR,"2mg : NIB data images not supported !");
+			hxc_fclose(f);
+			return HXCFE_BADFILE;
+		}
+
+		// 3"1/2 400KB / 800KB disk
+		if( data_size == APPLE2_35_400K_SIZE || data_size == APPLE2_35_800K_SIZE )
+		{
+			i = Apple2_35_LoadDiskFile(imgldr_ctx,floppydisk,f,data_offset,data_size);
+			hxc_fclose(f);
+			return i;
+		}
+
+		// 5"1/4 16 sectors disk
+		if( !data_size || (data_size % (16*256)) || ((data_size / (16*256)) > 50) )
+		{
+			imgldr_ctx->hxcfe->hxc_printf(MSG_ERROR,"2mg : Unsupported disk size (%d bytes) !",data_size);
+			hxc_fclose(f);
+			return HXCFE_BADFILE;
+		}
+
+		floppydisk->floppyNumberOfTrack = data_size / ( floppydisk->floppyNumberOfSide*floppydisk->floppySectorPerTrack*256);
 
 		floppydisk->floppyBitRate=bitrate;
 		floppydisk->floppyiftype=GENERIC_SHUGART_DD_FLOPPYMODE;
@@ -246,11 +270,12 @@ int Apple2_2mg_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppyd
 			{
 				hxcfe_imgCallProgressCallback(imgldr_ctx, (j<<1) + (i&1),floppydisk->floppyNumberOfTrack*2);
 
-				file_offset = header.data_offset +
+				file_offset = data_offset +
 							(sectorsize*(j*floppydisk->floppySectorPerTrack*floppydisk->floppyNumberOfSide)) +
 							(sectorsize*(floppydisk->floppySectorPerTrack)*i);
 
 				fseek (f , file_offset , SEEK_SET);
+				memset(trackdata,0,sectorsize*floppydisk->floppySectorPerTrack);
 				hxc_fread(trackdata,sectorsize*floppydisk->floppySectorPerTrack,f);
 
 				memset(sectorconfig,0,sizeof(HXCFE_SECTCFG)*floppydisk->floppySectorPerTrack);
@@ -298,6 +323,8 @@ alloc_error:
 	return HXCFE_INTERNALERROR;
 }
 
+int Apple2_2mg_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char * filename);
+
 int Apple2_2mg_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,void * returnvalue)
 {
 	static const char plug_id[] = "APPLE2_2MG";
@@ -308,7 +335,7 @@ int Apple2_2mg_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,void
 	{
 		(ISVALIDDISKFILE)   Apple2_2mg_libIsValidDiskFile,
 		(LOADDISKFILE)      Apple2_2mg_libLoad_DiskFile,
-		(WRITEDISKFILE)     NULL,
+		(WRITEDISKFILE)     Apple2_2mg_libWrite_DiskFile,
 		(GETPLUGININFOS)    Apple2_2mg_libGetPluginInfo
 	};
 

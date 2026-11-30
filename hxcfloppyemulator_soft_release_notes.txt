@@ -236,6 +236,25 @@ AI Assisted modifications :
 -> libcpmfs fixes : extent number of the new 16K logical extents, record
    count (RC) of the full extents.
 
+-> Apple II DO / PO Loader / Writer : Apple 3"1/2 400KB (1 side) and 800KB
+   (2 sides) ProDOS images support (80 tracks, 512 bytes sectors, 12 to 8
+   sectors per track, 5 speed zones from 394 to 590 RPM, 2:1 interleave).
+   The 5"1/4 140KB images support is unchanged.
+
+-> Apple Macintosh / IIgs 3"1/2 GCR track generator : Rewritten (was a
+   5"1/4 Apple II 256 bytes sectors generator) : 512 bytes data + 12 tag
+   bytes sectors with the 3 bytes checksum, side / format byte in the
+   address field.
+
+-> Apple II 2MG Loader : 3"1/2 400KB / 800KB images support. Fix the
+   ProDOS order 140KB images sector order. Data size / offset checks, NIB
+   and hard disk images rejected.
+
+-> New Writer : Apple II 2MG files (*.2mg, ProDOS order, 140KB, 400KB and
+   800KB disks). Added to the GUI export and batch converter formats.
+
+-> Apple II DO / PO Writer : Fix the sectors list log and a memory leak.
+
 *********************************************************/
 
 /*********************************************************
