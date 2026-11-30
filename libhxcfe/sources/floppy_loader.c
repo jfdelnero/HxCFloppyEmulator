@@ -2378,6 +2378,10 @@ HXCFE_FLOPPY * hxcfe_generateFloppy( HXCFE* floppycontext, char* path, int32_t f
 			moduleID = hxcfe_imgGetLoaderID (imgldr_ctx,PLUGIN_LIF_FS);
 		else if( fsID == FS_THOMSON || fsID == FS_THOMSON_DD80 || fsID == FS_THOMSON_DD80DS || fsID == FS_THOMSON_SD40 )
 			moduleID = hxcfe_imgGetLoaderID (imgldr_ctx,PLUGIN_THOMSON_FS);
+		else if( fsID == FS_APPLE_PRODOS || fsID == FS_APPLE_PRODOS_140KB || fsID == FS_APPLE_PRODOS_400KB || fsID == FS_APPLE_PRODOS_800KB )
+			moduleID = hxcfe_imgGetLoaderID (imgldr_ctx,PLUGIN_APPLE2_PRODOS_FS);
+		else if( fsID == FS_APPLE_DOS33 || fsID == FS_APPLE_DOS33_140KB )
+			moduleID = hxcfe_imgGetLoaderID (imgldr_ctx,PLUGIN_APPLE2_DOS33_FS);
 		else if( fsID == FS_CPM )
 			moduleID = hxcfe_imgGetLoaderID (imgldr_ctx,PLUGIN_CPM_FS);
 		else

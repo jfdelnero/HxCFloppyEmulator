@@ -546,7 +546,18 @@ HXCFE_SECTCFG* hxcfe_searchSector ( HXCFE_SECTORACCESS* ss_ctx, int32_t track, i
 				ss_ctx->bitoffset = trackcache->sectorcache[i].startsectorindex;
 				ss_ctx->old_bitoffset = ss_ctx->bitoffset;
 				sc = hxcfe_getNextSector(ss_ctx,track,side,type);
-				return sc;
+
+				// The sector found at the cached position must be the wanted one.
+				if( sc && sc->sector == id )
+					return sc;
+
+				hxcfe_freeSectorConfig( ss_ctx, sc );
+
+				// Cache mismatch : full track search.
+				hxcfe_resetSearchTrackPosition(ss_ctx);
+				ss_ctx->cur_side = side;
+				ss_ctx->cur_track = track;
+				goto full_search;
 			}
 			i++;
 		}
@@ -573,6 +584,7 @@ HXCFE_SECTCFG* hxcfe_searchSector ( HXCFE_SECTORACCESS* ss_ctx, int32_t track, i
 		}
 	}
 
+full_search:
 	do
 	{
 		sc = hxcfe_getNextSector(ss_ctx,track,side,type);
@@ -813,6 +825,12 @@ int32_t hxcfe_writeSectorData( HXCFE_SECTORACCESS* ss_ctx, int32_t track, int32_
 							//write_ALT01_MFM_sectordata(ss_ctx->hxcfe,ss_ctx->fp->tracks[track]->sides[side],sc,&buffer[sectorsize*nbsectorwrite],sectorsize);
 						break;
 						case EMU_FM_ENCODING:
+						break;
+						case APPLEII_GCR2_ENCODING:
+							write_A2GCR2_sectordata(ss_ctx->hxcfe,ss_ctx->fp->tracks[track]->sides[side],sc,&buffer[sectorsize*nbsectorwrite],sectorsize);
+						break;
+						case APPLEMAC_GCR_ENCODING:
+							write_AppleMacGCR_sectordata(ss_ctx->hxcfe,ss_ctx->fp->tracks[track]->sides[side],sc,&buffer[sectorsize*nbsectorwrite],sectorsize);
 						break;
 						default:
 						break;

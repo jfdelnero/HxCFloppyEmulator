@@ -272,6 +272,12 @@ Fl_Menu_Item fs_choices[]=
 
 	{ "CP/M (init.script CPMFS_* disk geometry)",0,fs_choice_cb,(void*)FS_CPM},
 
+	{ "5\"25       140KB Apple II ProDOS",0,fs_choice_cb,(void*)FS_APPLE_PRODOS_140KB},
+	{ "3\"5        400KB Apple II ProDOS",0,fs_choice_cb,(void*)FS_APPLE_PRODOS_400KB},
+	{ "3\"5        800KB Apple II ProDOS",0,fs_choice_cb,(void*)FS_APPLE_PRODOS_800KB},
+
+	{ "5\"25       140KB Apple II DOS 3.3",0,fs_choice_cb,(void*)FS_APPLE_DOS33_140KB},
+
 	{0}
 };
 

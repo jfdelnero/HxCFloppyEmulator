@@ -325,7 +325,7 @@ int get_next_AppleMacGCR_sector(HXCFE* floppycontext,HXCFE_SIDE * track,HXCFE_SE
 				sector->head = (tmp_buffer[2]>> 5) & 1;
 				sector->sector = tmp_buffer[1];
 
-				sector->startsectorindex = bit_offset;
+				sector->startsectorindex = last_start_offset; // Prolog (D5 AA 96) position : used by the sector search cache.
 				sector->startdataindex = sector->endsectorindex;
 
 				sector->use_alternate_addressmark = 0x00;
@@ -671,3 +671,48 @@ void tg_addAppleMacSectorToTrack(track_generator *tg,HXCFE_SECTCFG * sectorconfi
 
 	currentside->number_of_sector++;
 }
+
+static int put_mac_gcr_nibble(HXCFE_SIDE * track,int cell_offset,unsigned char nibble)
+{
+	int i;
+
+	for(i=0;i<8;i++)
+	{
+		setbit(track->databuffer,(cell_offset + (i*2)) % track->tracklen,0);
+		setbit(track->databuffer,(cell_offset + (i*2) + 1) % track->tracklen,(nibble >> (7-i)) & 1);
+	}
+
+	return (cell_offset + 16) % track->tracklen;
+}
+
+// Update the data field of an existing Macintosh / Apple IIgs 3"1/2 sector (512 bytes, tag bytes set to 0).
+// sector->startdataindex : position of the data field prolog (D5 AA AD).
+int write_AppleMacGCR_sectordata(HXCFE* floppycontext,HXCFE_SIDE * track,HXCFE_SECTCFG * sector,unsigned char * buffer,int buffersize)
+{
+	uint8_t sector_buffer[524];
+	uint8_t nibbles[699];
+	uint8_t data_checksum[4];
+	int i,cell_offset;
+
+	if( !track || !sector || !buffer || buffersize < 512 || !track->tracklen )
+		return -1;
+
+	memset(sector_buffer,0,sizeof(sector_buffer));
+	memcpy(&sector_buffer[12],buffer,512);
+
+	NybbleSector6and2_35(sector_buffer, nibbles, data_checksum);
+
+	// Prolog (3 nibbles) + sector number nibble
+	cell_offset = (sector->startdataindex + (4*16)) % track->tracklen;
+
+	for (i = 0; i < 699; i++)
+		cell_offset = put_mac_gcr_nibble(track,cell_offset,byte_translation_SixAndTwo[nibbles[i]]);
+
+	cell_offset = put_mac_gcr_nibble(track,cell_offset,byte_translation_SixAndTwo[data_checksum[3]]);
+	cell_offset = put_mac_gcr_nibble(track,cell_offset,byte_translation_SixAndTwo[data_checksum[2]]);
+	cell_offset = put_mac_gcr_nibble(track,cell_offset,byte_translation_SixAndTwo[data_checksum[1]]);
+	put_mac_gcr_nibble(track,cell_offset,byte_translation_SixAndTwo[data_checksum[0]]);
+
+	return 0;
+}
+

@@ -255,6 +255,35 @@ AI Assisted modifications :
 
 -> Apple II DO / PO Writer : Fix the sectors list log and a memory leak.
 
+-> New file system manager : Apple II ProDOS (fs_apple_prodos) : 5"1/4 140KB
+   and 3"1/2 400KB / 800KB disks. Browse, read, write and delete files, create
+   and remove sub directories. Seedling / sapling / tree / sparse files, data
+   fork of the extended (GS/OS) files. New files type from a "#TTAAAA" name
+   suffix (CiderPress convention) or from the name extension. A replaced file
+   keeps its type.
+
+-> New file system manager : Apple II DOS 3.3 (fs_apple_dos) : 35 / 40 tracks
+   disks. Browse, read, write and delete files. File contents without the DOS
+   header (T : up to the first $00, I / A : 2 bytes length header removed,
+   B : 4 bytes address / length header removed). New files type and binary
+   load address from a "#TTAAAA" name suffix or from the name extension.
+
+-> New loaders : Apple II ProDOS (*.prodosfs folders) and DOS 3.3
+   (*.dos33fs folders) disks generation, or blank disks
+   (hxcfe_generateFloppy). Disk browser / File system generator : 140KB,
+   400KB and 800KB ProDOS and 140KB DOS 3.3 formats added.
+
+-> Apple II GCR sectors write support (hxcfe_writeSectorData) : 5"1/4 6&2
+   and 3"1/2 Macintosh / Apple IIgs sectors.
+
+-> Sector search fix : the Apple II / Macintosh GCR sectors search cache
+   returned the next sector (wrong data, possible buffer overflow in
+   hxcfe_readSectorData). The cached sector ID is now checked.
+
+-> Apple II DO / PO Loader : 5"1/4 images sector order auto-detection
+   (ProDOS volume directory, DOS 3.3 catalog and T/S lists) : the DOS ordered
+   "*.po" images and the ProDOS ordered "*.do" images are loaded correctly.
+
 *********************************************************/
 
 /*********************************************************

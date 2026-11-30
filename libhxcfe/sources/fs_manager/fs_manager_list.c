@@ -47,6 +47,8 @@
 #include "fs_flex/fs_flex.h"
 #include "fs_lif/fs_lif.h"
 #include "fs_thomson/fs_thomson.h"
+#include "fs_apple_prodos/fs_apple_prodos.h"
+#include "fs_apple_dos/fs_apple_dos.h"
 
 const fn_fsmng_getplugininfos staticfsplugins[]=
 {
@@ -57,6 +59,8 @@ const fn_fsmng_getplugininfos staticfsplugins[]=
 	(fn_fsmng_getplugininfos)flex_libGetPluginInfo,
 	(fn_fsmng_getplugininfos)lif_libGetPluginInfo,
 	(fn_fsmng_getplugininfos)thomson_libGetPluginInfo,
+	(fn_fsmng_getplugininfos)prodos_libGetPluginInfo,
+	(fn_fsmng_getplugininfos)dos33_libGetPluginInfo,
 	0
 };
 

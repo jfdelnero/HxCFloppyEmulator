@@ -327,7 +327,7 @@ int get_next_A2GCR2_sector(HXCFE* floppycontext,HXCFE_SIDE * track,HXCFE_SECTCFG
 					sector->head = 0;
 					sector->sector = tmp_buffer[2];
 
-					sector->startsectorindex = bit_offset;
+					sector->startsectorindex = last_start_offset; // Prolog (D5 AA 96) position : used by the sector search cache.
 					sector->startdataindex = sector->endsectorindex;
 
 					sector->use_alternate_addressmark = 0x00;
@@ -686,3 +686,62 @@ void tg_addAppleSectorToTrack(track_generator *tg,HXCFE_SECTCFG * sectorconfig,H
 
 	currentside->number_of_sector++;
 }
+
+// Write a GCR 6&2 nibble (8 data bits, MSB first) at a cell position.
+// The data bits are in the odd cells (see DeNybbleSector6and2()).
+static int put_gcr_nibble(HXCFE_SIDE * track,int cell_offset,unsigned char nibble)
+{
+	int i;
+
+	for(i=0;i<8;i++)
+	{
+		setbit(track->databuffer,(cell_offset + (i*2)) % track->tracklen,0);
+		setbit(track->databuffer,(cell_offset + (i*2) + 1) % track->tracklen,(nibble >> (7-i)) & 1);
+	}
+
+	return (cell_offset + 16) % track->tracklen;
+}
+
+// Update the data field of an existing Apple II 16 sectors (6&2) sector.
+// sector->startdataindex : position of the data field prolog (D5 AA AD).
+int write_A2GCR2_sectordata(HXCFE* floppycontext,HXCFE_SIDE * track,HXCFE_SECTCFG * sector,unsigned char * buffer,int buffersize)
+{
+	unsigned char sector_buffer[256 + 2*86];
+	unsigned char nibbleval,checksum;
+	int i,cell_offset;
+
+	if( !track || !sector || !buffer || buffersize < 256 || !track->tracklen )
+		return -1;
+
+	memset(sector_buffer,0,sizeof(sector_buffer));
+	memcpy(sector_buffer,buffer,256);
+
+	cell_offset = (sector->startdataindex + (3*16)) % track->tracklen;
+
+	checksum = 0;
+	for (i = 0; i < 86; i++)
+	{
+		nibbleval  = ( (sector_buffer[i] & 0x01) << 1 );
+		nibbleval |= ( (sector_buffer[i] & 0x02) >> 1 );
+		nibbleval |= ( (sector_buffer[i + 86] & 0x01) << 3 );
+		nibbleval |= ( (sector_buffer[i + 86] & 0x02) << 1 );
+		nibbleval |= ( (sector_buffer[i + 172] & 0x01) << 5 );
+		nibbleval |= ( (sector_buffer[i + 172] & 0x02) << 3 );
+
+		cell_offset = put_gcr_nibble(track,cell_offset,byte_translation_SixAndTwo[nibbleval ^ checksum]);
+
+		checksum = nibbleval;
+	}
+
+	for (i = 0; i < 256; i++)
+	{
+		nibbleval = (sector_buffer[i] >> 2);
+		cell_offset = put_gcr_nibble(track,cell_offset,byte_translation_SixAndTwo[nibbleval ^ checksum]);
+		checksum = nibbleval;
+	}
+
+	put_gcr_nibble(track,cell_offset,byte_translation_SixAndTwo[checksum]);
+
+	return 0;
+}
+

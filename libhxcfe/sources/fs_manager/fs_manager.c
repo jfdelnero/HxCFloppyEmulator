@@ -64,6 +64,8 @@
 #include "fs_flex/fs_flex.h"
 #include "fs_lif/fs_lif.h"
 #include "fs_thomson/fs_thomson.h"
+#include "fs_apple_prodos/fs_apple_prodos.h"
+#include "fs_apple_dos/fs_apple_dos.h"
 
 fs_config fs_config_table[]=
 {
@@ -145,6 +147,14 @@ fs_config fs_config_table[]=
 	{"thomson_dd80",   "3\"5        320KB SSDD Thomson MO/TO (80 tracks)",FS_THOMSON_DD80,0,           (fn_fsmng_getplugininfos)thomson_libGetPluginInfo},
 	{"thomson_dd80ds", "3\"5        640KB DSDD Thomson MO/TO (80 tracks)",FS_THOMSON_DD80DS,0,         (fn_fsmng_getplugininfos)thomson_libGetPluginInfo},
 	{"thomson_sd40",   "5\"25       80KB SSSD Thomson TO7 (40 tracks)",FS_THOMSON_SD40,0,             (fn_fsmng_getplugininfos)thomson_libGetPluginInfo},
+
+	{"prodos",         "",FS_APPLE_PRODOS,0,                                                           (fn_fsmng_getplugininfos)prodos_libGetPluginInfo},
+	{"prodos_140",     "5\"25       140KB Apple II ProDOS",FS_APPLE_PRODOS_140KB,0,                  (fn_fsmng_getplugininfos)prodos_libGetPluginInfo},
+	{"prodos_400",     "3\"5        400KB Apple II ProDOS",FS_APPLE_PRODOS_400KB,0,                  (fn_fsmng_getplugininfos)prodos_libGetPluginInfo},
+	{"prodos_800",     "3\"5        800KB Apple II ProDOS",FS_APPLE_PRODOS_800KB,0,                  (fn_fsmng_getplugininfos)prodos_libGetPluginInfo},
+
+	{"dos33",          "",FS_APPLE_DOS33,0,                                                            (fn_fsmng_getplugininfos)dos33_libGetPluginInfo},
+	{"dos33_140",      "5\"25       140KB Apple II DOS 3.3",FS_APPLE_DOS33_140KB,0,                  (fn_fsmng_getplugininfos)dos33_libGetPluginInfo},
 
 	{"cpm",            "CP/M (init.script CPMFS_* disk geometry)",FS_CPM,0,                             (fn_fsmng_getplugininfos)cpm_libGetPluginInfo},
 
@@ -323,7 +333,7 @@ int32_t hxcfe_mountImage(HXCFE_FSMNG * fsmng, HXCFE_FLOPPY *floppy)
 {
 	int i;
 	int32_t ret;
-	int fs_list[]={FS_LIF,FS_720KB_MSDOS_FAT12,FS_880KB_AMIGADOS,FS_1760KB_AMIGADOS,FS_CPC_AMSDOS,FS_THOMSON,FS_FLEX,FS_CPM, -1};
+	int fs_list[]={FS_LIF,FS_720KB_MSDOS_FAT12,FS_880KB_AMIGADOS,FS_1760KB_AMIGADOS,FS_CPC_AMSDOS,FS_THOMSON,FS_FLEX,FS_APPLE_PRODOS,FS_APPLE_DOS33,FS_CPM, -1};
 
 	fsmng->hxcfe->hxc_printf(MSG_DEBUG,"hxcfe_mountImage");
 

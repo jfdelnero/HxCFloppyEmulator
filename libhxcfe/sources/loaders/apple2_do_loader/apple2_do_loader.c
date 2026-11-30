@@ -136,35 +136,30 @@ int apple2_35_track_rpm(int track)
 	return apple2_35_zone_rpm[track / 16];
 }
 
-// Also used by the 2MG loader (data_offset : start of the disk data in the file).
-int Apple2_35_LoadDiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,FILE * f,unsigned int data_offset,unsigned int data_size)
+// 3"1/2 disk tracks generation. image : 512 bytes blocks in the track / side / sector order.
+static int apple2_35_build_floppy(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,const uint8_t * image,uint32_t size)
 {
 	int i,j,k;
 	int nbsect,rpm,syncgroups,trackbits;
-	unsigned int file_offset;
-	unsigned char * trackdata;
+	uint32_t offset;
 	HXCFE_SECTCFG * sectorconfig;
 	HXCFE_CYLINDER * currentcylinder;
 
-	trackdata = NULL;
-	sectorconfig = NULL;
-
-	floppydisk->floppyNumberOfSide = (data_size == APPLE2_35_800K_SIZE) ? 2 : 1;
+	floppydisk->floppyNumberOfSide = (size == APPLE2_35_800K_SIZE) ? 2 : 1;
 	floppydisk->floppyNumberOfTrack = APPLE2_35_TRACKS;
 	floppydisk->floppySectorPerTrack = 12;
 	floppydisk->floppyBitRate = APPLE2_35_BITRATE;
 	floppydisk->floppyiftype = GENERIC_SHUGART_DD_FLOPPYMODE;
 
-	imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"Apple 3\"1/2 %dKB disk : %d track(s), %d side(s), 8-12 sectors of 512 bytes",data_size/1024,floppydisk->floppyNumberOfTrack,floppydisk->floppyNumberOfSide);
+	imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"Apple 3\"1/2 %dKB disk : %d track(s), %d side(s), 8-12 sectors of 512 bytes",size/1024,floppydisk->floppyNumberOfTrack,floppydisk->floppyNumberOfSide);
 
 	floppydisk->tracks = (HXCFE_CYLINDER**)calloc( 1, sizeof(HXCFE_CYLINDER*)*floppydisk->floppyNumberOfTrack );
 	sectorconfig = (HXCFE_SECTCFG*)calloc( 1, sizeof(HXCFE_SECTCFG)*12 );
-	trackdata = (unsigned char*)calloc( 1, 512*12 );
 
-	if( !floppydisk->tracks || !sectorconfig || !trackdata )
+	if( !floppydisk->tracks || !sectorconfig )
 		goto alloc_error;
 
-	file_offset = data_offset;
+	offset = 0;
 
 	for(j=0;j<floppydisk->floppyNumberOfTrack;j++)
 	{
@@ -191,11 +186,6 @@ int Apple2_35_LoadDiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,F
 		{
 			hxcfe_imgCallProgressCallback(imgldr_ctx, (j<<1) + (i&1),floppydisk->floppyNumberOfTrack*2);
 
-			memset(trackdata,0,512*12);
-			fseek(f, file_offset, SEEK_SET);
-			hxc_fread(trackdata,512*nbsect,f);
-			file_offset += 512*nbsect;
-
 			memset(sectorconfig,0,sizeof(HXCFE_SECTCFG)*12);
 			for(k=0;k<nbsect;k++)
 			{
@@ -205,12 +195,14 @@ int Apple2_35_LoadDiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,F
 				sectorconfig[k].bitrate = floppydisk->floppyBitRate;
 				sectorconfig[k].gap3 = syncgroups;
 				sectorconfig[k].sectorsize = 512;
-				sectorconfig[k].input_data = &trackdata[k*512];
+				sectorconfig[k].input_data = (uint8_t*)&image[offset + (k*512)];
 				sectorconfig[k].trackencoding = APPLEMAC_GCR6A2;
 				// Format byte : 0x22 double sided / 0x02 single sided, 2:1 interleave
 				sectorconfig[k].use_alternate_sector_size_id = 1;
 				sectorconfig[k].alternate_sector_size_id = (floppydisk->floppyNumberOfSide == 2) ? 0x22 : 0x02;
 			}
+
+			offset += 512*nbsect;
 
 			currentcylinder->sides[i] = tg_generateTrackEx(nbsect,sectorconfig,2,0,floppydisk->floppyBitRate,rpm,APPLEMAC_GCR6A2,20,2500,-2500);
 			if( !currentcylinder->sides[i] )
@@ -218,7 +210,6 @@ int Apple2_35_LoadDiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,F
 		}
 	}
 
-	free(trackdata);
 	free(sectorconfig);
 
 	imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"track file successfully loaded and encoded!");
@@ -228,7 +219,6 @@ int Apple2_35_LoadDiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,F
 alloc_error:
 	imgldr_ctx->hxcfe->hxc_printf(MSG_ERROR,"Alloc / Internal error !");
 
-	free(trackdata);
 	free(sectorconfig);
 
 	hxcfe_freeFloppy(imgldr_ctx->hxcfe, floppydisk );
@@ -236,34 +226,224 @@ alloc_error:
 	return HXCFE_INTERNALERROR;
 }
 
+// 5"1/4 16 sectors disk tracks generation. image : 16 x 256 bytes logical sectors per track,
+// in the ProDOS (prodos_order != 0) or DOS 3.3 logical sector order.
+static int apple2_525_build_floppy(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,const uint8_t * image,uint32_t size,int prodos_order)
+{
+	int i,j,k;
+	const unsigned char * sector_order;
+	HXCFE_SECTCFG * sectorconfig;
+	HXCFE_CYLINDER * currentcylinder;
+
+	if(prodos_order)
+		sector_order = PhysicalToLogicalSectorMap_ProDos;
+	else
+		sector_order = PhysicalToLogicalSectorMap_Dos33;
+
+	floppydisk->floppyNumberOfSide = 1;
+	floppydisk->floppySectorPerTrack = 16;
+	floppydisk->floppyNumberOfTrack = size / ( 16 * 256 );
+	floppydisk->floppyBitRate = 250000;
+	floppydisk->floppyiftype = GENERIC_SHUGART_DD_FLOPPYMODE;
+
+	if( floppydisk->floppyNumberOfTrack <= 0 )
+		return HXCFE_BADFILE;
+
+	imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"rpm %d bitrate:%d track:%d side:%d sector:%d",283,floppydisk->floppyBitRate,floppydisk->floppyNumberOfTrack,floppydisk->floppyNumberOfSide,floppydisk->floppySectorPerTrack);
+
+	floppydisk->tracks = (HXCFE_CYLINDER**)calloc( 1, sizeof(HXCFE_CYLINDER*)*floppydisk->floppyNumberOfTrack );
+	sectorconfig = (HXCFE_SECTCFG*)calloc( 1, sizeof(HXCFE_SECTCFG)*16 );
+
+	if( !floppydisk->tracks || !sectorconfig )
+		goto alloc_error;
+
+	for(j=0;j<floppydisk->floppyNumberOfTrack;j++)
+	{
+		floppydisk->tracks[j] = allocCylinderEntry(283,floppydisk->floppyNumberOfSide);
+		if( !floppydisk->tracks[j] )
+			goto alloc_error;
+
+		currentcylinder = floppydisk->tracks[j];
+
+		for(i=0;i<floppydisk->floppyNumberOfSide;i++)
+		{
+			hxcfe_imgCallProgressCallback(imgldr_ctx, (j<<1) + (i&1),floppydisk->floppyNumberOfTrack*2);
+
+			memset(sectorconfig,0,sizeof(HXCFE_SECTCFG)*16);
+			for(k=0;k<16;k++)
+			{
+				sectorconfig[k].cylinder = j;
+				sectorconfig[k].head = i;
+				sectorconfig[k].sector = k;
+				sectorconfig[k].bitrate = floppydisk->floppyBitRate;
+				sectorconfig[k].gap3 = 0;
+				sectorconfig[k].sectorsize = 256;
+				sectorconfig[k].input_data = (uint8_t*)&image[(j*16*256) + (sector_order[k]*256)];
+				sectorconfig[k].trackencoding = APPLE2_GCR6A2;
+			}
+
+			currentcylinder->sides[i] = tg_generateTrackEx(16,sectorconfig,1,0,floppydisk->floppyBitRate,283,APPLE2_GCR6A2,20,2500,-2500);
+			if( !currentcylinder->sides[i] )
+				goto alloc_error;
+		}
+	}
+
+	free(sectorconfig);
+
+	imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"track file successfully loaded and encoded!");
+
+	return HXCFE_NOERROR;
+
+alloc_error:
+	imgldr_ctx->hxcfe->hxc_printf(MSG_ERROR,"Alloc / Internal error !");
+
+	free(sectorconfig);
+
+	hxcfe_freeFloppy(imgldr_ctx->hxcfe, floppydisk );
+
+	return HXCFE_INTERNALERROR;
+}
+
+// Build an Apple II disk from a memory image (also used by the 2MG loader and the
+// ProDOS / DOS 3.3 file system loaders) :
+// 400KB / 800KB : 3"1/2 disk, else 5"1/4 16 sectors disk (size / 4096 tracks).
+int apple2_build_floppy(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,const uint8_t * image,uint32_t size,int prodos_order)
+{
+	if( !image || !size )
+		return HXCFE_BADPARAMETER;
+
+	if( size == APPLE2_35_400K_SIZE || size == APPLE2_35_800K_SIZE )
+		return apple2_35_build_floppy(imgldr_ctx,floppydisk,image,size);
+
+	return apple2_525_build_floppy(imgldr_ctx,floppydisk,image,size,prodos_order);
+}
+
+// 5"1/4 images sector order check : many "*.po" / "*.do" images use the other
+// sector order. The order is checked with the ProDOS volume directory and the
+// DOS 3.3 catalog / T/S lists.
+
+// Physical sector p of the track t, from an image in the given order.
+static const uint8_t * order_sector(const uint8_t * image,int prodos_order,int t,int p)
+{
+	int l;
+
+	if(prodos_order)
+		l = PhysicalToLogicalSectorMap_ProDos[p & 0xF];
+	else
+		l = PhysicalToLogicalSectorMap_Dos33[p & 0xF];
+
+	return &image[(t*16*256) + (l*256)];
+}
+
+static int order_prodos_ok(const uint8_t * image,uint32_t size,int prodos_order)
+{
+	const uint8_t * s;
+	int total;
+
+	// ProDOS block 2 first half : logical ProDOS sector 4 of the track 0
+	s = order_sector(image,prodos_order,0,LogicalToPhysicalSectorMap_ProDos[4]);
+
+	if( s[0] || s[1] || ( s[2] != 0 && s[2] != 3 ) || s[3] )
+		return 0;
+
+	if( (s[4] >> 4) != 0xF || !(s[4] & 0xF) || s[4 + 0x1F] != 0x27 || s[4 + 0x20] != 0x0D )
+		return 0;
+
+	total = s[4 + 0x25] | (s[4 + 0x26] << 8);
+	if( total < 6 || total > (int)(size / 512) )
+		return 0;
+
+	return 1;
+}
+
+// DOS 3.3 score : catalog sectors in the chain + valid T/S lists of the
+// catalog entries (-1 : no VTOC). The catalog sectors are all on the same track :
+// the T/S lists are needed to find the right order.
+static int order_dos33_score(const uint8_t * image,uint32_t size,int prodos_order)
+{
+	const uint8_t * vtoc;
+	const uint8_t * cat;
+	const uint8_t * ts;
+	const uint8_t * e;
+	int t,s,n,i,tracks,score;
+
+	tracks = size / (16*256);
+
+	vtoc = order_sector(image,prodos_order,17,LogicalToPhysicalSectorMap_Dos33[0]);
+	if( vtoc[0x27] != 122 || vtoc[0x35] != 16 || ( vtoc[0x34] != 35 && vtoc[0x34] != 40 ) )
+		return -1;
+
+	score = 0;
+	t = vtoc[1];
+	s = vtoc[2];
+	n = 0;
+	while( t && n < 32 )
+	{
+		if( t >= tracks || s >= 16 )
+			break;
+
+		cat = order_sector(image,prodos_order,t,LogicalToPhysicalSectorMap_Dos33[s]);
+
+		if( cat[0] || ( cat[1] && ( cat[1] >= tracks || cat[2] >= 16 ) ) )
+			break;
+
+		score++;
+
+		for(i=0;i<7;i++)
+		{
+			e = &cat[0x0B + (i*35)];
+
+			if( e[0] == 0x00 || e[0] == 0xFF || e[0] >= tracks || e[1] >= 16 )
+				continue;
+
+			ts = order_sector(image,prodos_order,e[0],LogicalToPhysicalSectorMap_Dos33[e[1]]);
+
+			// First T/S list : no sector offset, valid first data sector.
+			if( !ts[0] && !ts[5] && !ts[6] && ts[0x0C] && ts[0x0C] < tracks && ts[0x0D] < 16 && ( !ts[1] || ( ts[1] < tracks && ts[2] < 16 ) ) )
+				score++;
+		}
+
+		t = cat[1];
+		s = cat[2];
+		n++;
+	}
+
+	return score;
+}
+
+// Returns the image sector order (1 : ProDOS, 0 : DOS 3.3).
+int apple2_check_sector_order(HXCFE_IMGLDR * imgldr_ctx,const uint8_t * image,uint32_t size,int prodos_order)
+{
+	if( !image || size % (16*256) || size < 18*16*256 || size > 50*16*256 )
+		return prodos_order;
+
+	// ProDOS volume directory in the file extension order : keep it.
+	if( order_prodos_ok(image,size,prodos_order) )
+		return prodos_order;
+
+	// No ProDOS volume in the other order and no better DOS 3.3 catalog : keep it.
+	if( !order_prodos_ok(image,size,!prodos_order) &&
+		order_dos33_score(image,size,!prodos_order) <= order_dos33_score(image,size,prodos_order) )
+		return prodos_order;
+
+	imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_0,"Apple II image : %s sector order detected (file extension : %s order) !",
+		prodos_order ? "DOS 3.3" : "ProDOS", prodos_order ? "ProDOS" : "DOS 3.3");
+
+	return !prodos_order;
+}
+
 int Apple2_do_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,char * imgfile,void * parameters)
 {
-
 	FILE * f;
 	unsigned int filesize;
-	int i,j,k;
-	unsigned int file_offset;
-	unsigned char* trackdata;
-	int trackformat;
-	int gap3len,interleave;
-	int sectorsize,rpm;
-	int bitrate;
-	unsigned char * sector_order;
-
-	HXCFE_SECTCFG* sectorconfig;
-	HXCFE_CYLINDER* currentcylinder;
-
-	sectorconfig = NULL;
-	currentcylinder = NULL;
-	trackdata = NULL;
+	uint8_t * image;
+	int ret,prodos_order;
 
 	imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"Apple2_do_libLoad_DiskFile %s",imgfile);
 
-	sector_order = (unsigned char *)&PhysicalToLogicalSectorMap_Dos33;
+	prodos_order = 0;
 	if(hxc_checkfileext(imgfile,"po",SYS_PATH_TYPE))
-	{
-		sector_order = (unsigned char *)&PhysicalToLogicalSectorMap_ProDos;
-	}
+		prodos_order = 1;
 
 	f = hxc_fopen(imgfile,"rb");
 	if( f == NULL )
@@ -274,103 +454,38 @@ int Apple2_do_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydi
 
 	filesize = hxc_fgetsize(f);
 
-	if( filesize == APPLE2_35_400K_SIZE || filesize == APPLE2_35_800K_SIZE )
+	if( !filesize || ( filesize != APPLE2_35_400K_SIZE && filesize != APPLE2_35_800K_SIZE && filesize < 16*256 ) )
 	{
-		i = Apple2_35_LoadDiskFile(imgldr_ctx,floppydisk,f,0,filesize);
+		imgldr_ctx->hxcfe->hxc_printf(MSG_ERROR,"file size=%d !?",filesize);
 		hxc_fclose(f);
-		return i;
+		return HXCFE_BADFILE;
 	}
 
-	if( filesize )
+	image = calloc( 1, filesize );
+	if( !image )
 	{
-		sectorsize=256;
-
-		bitrate=250000;
-		rpm=283;
-		interleave=1;
-		gap3len=0;
-		trackformat=APPLE2_GCR6A2;
-		floppydisk->floppyNumberOfSide=1;
-		floppydisk->floppySectorPerTrack=16;
-		floppydisk->floppyNumberOfTrack=filesize/( floppydisk->floppyNumberOfSide*floppydisk->floppySectorPerTrack*256);
-
-		floppydisk->floppyBitRate=bitrate;
-		floppydisk->floppyiftype=GENERIC_SHUGART_DD_FLOPPYMODE;
-		floppydisk->tracks=(HXCFE_CYLINDER**)malloc(sizeof(HXCFE_CYLINDER*)*floppydisk->floppyNumberOfTrack);
-
-		imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"rpm %d bitrate:%d track:%d side:%d sector:%d",rpm,bitrate,floppydisk->floppyNumberOfTrack,floppydisk->floppyNumberOfSide,floppydisk->floppySectorPerTrack);
-
-		sectorconfig=(HXCFE_SECTCFG*)malloc(sizeof(HXCFE_SECTCFG)*floppydisk->floppySectorPerTrack);
-		if(!sectorconfig)
-			goto alloc_error;
-
-		memset(sectorconfig,0,sizeof(HXCFE_SECTCFG)*floppydisk->floppySectorPerTrack);
-
-		trackdata = (unsigned char*)malloc(sectorsize*floppydisk->floppySectorPerTrack);
-		if(!trackdata)
-			goto alloc_error;
-
-		for(j=0;j<floppydisk->floppyNumberOfTrack;j++)
-		{
-
-			floppydisk->tracks[j]=allocCylinderEntry(rpm,floppydisk->floppyNumberOfSide);
-			currentcylinder=floppydisk->tracks[j];
-
-			for(i=0;i<floppydisk->floppyNumberOfSide;i++)
-			{
-				hxcfe_imgCallProgressCallback(imgldr_ctx, (j<<1) + (i&1),floppydisk->floppyNumberOfTrack*2);
-
-				file_offset=(sectorsize*(j*floppydisk->floppySectorPerTrack*floppydisk->floppyNumberOfSide))+
-							(sectorsize*(floppydisk->floppySectorPerTrack)*i);
-
-				fseek (f , file_offset , SEEK_SET);
-				hxc_fread(trackdata,sectorsize*floppydisk->floppySectorPerTrack,f);
-
-				memset(sectorconfig,0,sizeof(HXCFE_SECTCFG)*floppydisk->floppySectorPerTrack);
-				for(k=0;k<floppydisk->floppySectorPerTrack;k++)
-				{
-					sectorconfig[k].cylinder=j;
-					sectorconfig[k].head=i;
-					sectorconfig[k].sector=k;
-					sectorconfig[k].bitrate=floppydisk->floppyBitRate;
-					sectorconfig[k].gap3=gap3len;
-					sectorconfig[k].sectorsize=sectorsize;
-					sectorconfig[k].input_data=&trackdata[sector_order[k]*sectorsize];
-					sectorconfig[k].trackencoding=trackformat;
-				}
-
-				currentcylinder->sides[i] = tg_generateTrackEx(floppydisk->floppySectorPerTrack,sectorconfig,interleave,0,floppydisk->floppyBitRate,rpm,trackformat,20,2500,-2500);
-			}
-		}
-
-		free(trackdata);
-		free(sectorconfig);
-
-		imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"track file successfully loaded and encoded!");
 		hxc_fclose(f);
-
-		return HXCFE_NOERROR;
+		return HXCFE_INTERNALERROR;
 	}
 
-	imgldr_ctx->hxcfe->hxc_printf(MSG_ERROR,"file size=%d !?",filesize);
+	if( hxc_fread(image,filesize,f) != 1 )
+	{
+		imgldr_ctx->hxcfe->hxc_printf(MSG_ERROR,"Read error !");
+		free(image);
+		hxc_fclose(f);
+		return HXCFE_ACCESSERROR;
+	}
+
 	hxc_fclose(f);
 
-	return HXCFE_BADFILE;
+	prodos_order = apple2_check_sector_order(imgldr_ctx,image,filesize,prodos_order);
 
-alloc_error:
-	imgldr_ctx->hxcfe->hxc_printf(MSG_ERROR,"Alloc / Internal error !",imgfile);
+	ret = apple2_build_floppy(imgldr_ctx,floppydisk,image,filesize,prodos_order);
 
-	free(trackdata);
-	free(sectorconfig);
+	free(image);
 
-	if(f)
-		hxc_fclose(f);
-
-	hxcfe_freeFloppy(imgldr_ctx->hxcfe, floppydisk );
-
-	return HXCFE_INTERNALERROR;
+	return ret;
 }
-
 
 int Apple2_do_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char * filename);
 

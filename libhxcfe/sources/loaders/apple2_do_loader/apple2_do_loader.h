@@ -42,4 +42,5 @@ int apple2_35_sectors_per_track(int track);
 int apple2_35_track_rpm(int track);
 
 int Apple2_WriteSectorsData(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,FILE * outfile,int prodos_order);
-int Apple2_35_LoadDiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,FILE * f,unsigned int data_offset,unsigned int data_size);
+int apple2_check_sector_order(HXCFE_IMGLDR * imgldr_ctx,const uint8_t * image,uint32_t size,int prodos_order);
+int apple2_build_floppy(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,const uint8_t * image,uint32_t size,int prodos_order);
