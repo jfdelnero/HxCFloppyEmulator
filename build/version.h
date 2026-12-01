@@ -1,7 +1,7 @@
-#define FILE_VERSION        2,19,1,1
-#define STR_FILE_VERSION   "2,19,1,1\0"
-#define STR_FILE_VERSION2  "2.19.1.1"
-#define STR_DATE           "29 Nov 2026\0"
+#define FILE_VERSION        2,20,1,1
+#define STR_FILE_VERSION   "2,20,1,1\0"
+#define STR_FILE_VERSION2  "2.20.1.1"
+#define STR_DATE           "1 Dec 2026\0"
 #define NOMFENETRE    "HxCFloppyEmulator v" STR_FILE_VERSION2
 
 #define FILEVER        FILE_VERSION
