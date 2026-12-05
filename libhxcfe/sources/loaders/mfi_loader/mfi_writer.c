@@ -233,6 +233,8 @@ int MFI_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char * 
 
 	fclose(mfidskfile);
 
+	free(track_header_array);
+
 	return ret;
 
 error:
