@@ -350,8 +350,10 @@ RETCODE adfMountFlop(struct Device* dev)
     vol->blockSize = 512;
     vol->dev = dev;
  
-	if (adfReadRootBlock(vol, vol->rootBlock, &root)!=RC_OK)
+	if (adfReadRootBlock(vol, vol->rootBlock, &root)!=RC_OK) {
+		free(vol);
 		return RC_ERROR;
+	}
 	memset(diskName, 0, 35);
 	memcpy(diskName, root.diskName, root.nameLen);
 
@@ -363,6 +365,7 @@ RETCODE adfMountFlop(struct Device* dev)
 
     dev->volList =(struct Volume**) calloc(1,sizeof(struct Volume*));
     if (!dev->volList) {
+        free(vol->volName);
         free(vol);
 		(*adfEnv.eFct)("adfMount : malloc");
         return RC_ERROR;
