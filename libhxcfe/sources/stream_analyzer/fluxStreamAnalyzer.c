@@ -3976,8 +3976,14 @@ void freefloppy(HXCFE_FLOPPY * fp)
 {
 	if(fp)
 	{
+		// The side itself is not owned by this temporary floppy.
 		if(fp->tracks)
-			free(fp->tracks[0]->sides);
+		{
+			if(fp->tracks[0])
+				free(fp->tracks[0]->sides);
+
+			free(fp->tracks[0]);
+		}
 
 		free(fp->tracks);
 
