@@ -53,6 +53,24 @@ typedef struct opcodetrack_
 
 opcodetrack precalcopcodestracks[256];
 
+// Free the precalculated opcodes tracks buffers of the previous export.
+static void free_precalcopcodestracks(void)
+{
+	int i;
+
+	for(i=0;i<256;i++)
+	{
+		free(precalcopcodestracks[i].opcodetrack_H0);
+		free(precalcopcodestracks[i].opcodetrack_H1);
+		free(precalcopcodestracks[i].randomopcodetrack);
+
+		precalcopcodestracks[i].opcodetrack_H0 = NULL;
+		precalcopcodestracks[i].opcodetrack_H1 = NULL;
+		precalcopcodestracks[i].randomopcodetrack = NULL;
+		precalcopcodestracks[i].tracklen = 0;
+	}
+}
+
 static void addpad(unsigned char * track,int mfmsize,int tracksize)
 {
 	int i,j,lastindex;
@@ -363,6 +381,8 @@ int HFEV3_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char 
 	free(offsettrack);
 	offsettrack = NULL;
 
+	free_precalcopcodestracks();
+
 	if( !rf.ramfile )
 		goto alloc_error;
 
@@ -394,6 +414,8 @@ alloc_error:
 	free(mfmtracks0);
 	free(mfmtracks1);
 	free(mfmtrackfinal);
+
+	free_precalcopcodestracks();
 
 	return HXCFE_INTERNALERROR;
 }
