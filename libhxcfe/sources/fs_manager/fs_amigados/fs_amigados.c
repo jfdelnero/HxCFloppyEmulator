@@ -296,6 +296,23 @@ static void adlib_printdebug(char * msg)
 	floppycontext->hxc_printf(MSG_DEBUG,"AdfLib Debug: %s",msg);
 }
 
+// Unmount the AdfLib volume (bitmap) and device (volumes list, native
+// device).
+static void release_adf(HXCFE_FSMNG * fsmng)
+{
+	if(fsmng->volume)
+	{
+		adfUnMount((struct Volume *)fsmng->volume);
+		fsmng->volume = 0;
+	}
+
+	if(fsmng->device)
+	{
+		adfUnMountDev((struct Device *)fsmng->device);
+		fsmng->device = 0;
+	}
+}
+
 void init_amigados(HXCFE_FSMNG * fsmng)
 {
 	gb_fsmng = fsmng;
@@ -393,6 +410,10 @@ int32_t amigados_mountImage(HXCFE_FSMNG * fsmng, HXCFE_FLOPPY *floppy)
 	if(!floppy || !fsmng)
 		return HXCFE_BADPARAMETER;
 
+	// Previous AmigaDOS volume still mounted : release it (before the
+	// environment cleanup, the native release function is needed).
+	release_adf(fsmng);
+
 	// AdfLib global environment : free the native functions table of a
 	// previous initialization (allocated by each adfEnvInitDefault() call).
 	adfEnvCleanUp();
@@ -466,11 +487,16 @@ int32_t amigados_mountImage(HXCFE_FSMNG * fsmng, HXCFE_FLOPPY *floppy)
 		}
 	}
 
+	// Not mounted : release the AdfLib device if any.
+	release_adf(fsmng);
+
 	return HXCFE_INTERNALERROR;
 }
 
 int32_t amigados_umountImage(HXCFE_FSMNG * fsmng)
 {
+	release_adf(fsmng);
+
 	if(fsmng->fdc)
 	{
 		hxcfe_deinitFDC (fsmng->fdc);

@@ -389,6 +389,8 @@ int AMIGADOSFSDK_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * flopp
 						if(ScanFile(imgldr_ctx->hxcfe,adfvolume,imgfile,"*.*"))
 						{
 							imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"ScanFile error!");
+							adfUnMount(adfvolume);
+							adfUnMountDev(adfdevice);
 							return HXCFE_INTERNALERROR;
 						}
 					}
@@ -406,18 +408,24 @@ int AMIGADOSFSDK_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * flopp
 						}
 						//////////*/
 					}
+
+					// Free the volume bitmap, then the volumes list and
+					// the memory dump device (and its buffer).
+					adfUnMount(adfvolume);
 					adfUnMountDev(adfdevice);
 
 				}
 				else
 				{
 					imgldr_ctx->hxcfe->hxc_printf(MSG_ERROR,"adflib: adfMount error!");
+					adfUnMountDev(adfdevice);
 					return HXCFE_INTERNALERROR;
 				}
 			}
 			else
 			{
 				imgldr_ctx->hxcfe->hxc_printf(MSG_ERROR,"adflib: Error while creating the virtual floppy!");
+				adfUnMountDev(adfdevice);
 				return HXCFE_INTERNALERROR;
 			}
 		}
@@ -428,6 +436,8 @@ int AMIGADOSFSDK_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * flopp
 		}
 
 		ret = raw_amiga_loader(imgldr_ctx, floppydisk, 0, flatimg2, flatimgsize );
+
+		free(flatimg2);
 
 		return ret;
 	}
