@@ -174,7 +174,10 @@ const char * plugid_lst[]=
 	PLUGIN_86BOX_86F,
 	PLUGIN_FLEX_DSK,
 	PLUGIN_HP_LIF,
-	PLUGIN_APPLE2_2MG
+	PLUGIN_APPLE2_2MG,
+	PLUGIN_EMULATORI,
+	PLUGIN_EMULATORII,
+	PLUGIN_EMULATORII
 };
 
 #ifdef GUI_DEBUG
@@ -632,6 +635,10 @@ void save_file_image(Fl_Widget * w, void * fc_ptr)
 					"86Box 86F file\t*.86f\n"
 					"FLEX (6800/6809) raw DSK file\t*.dsk\n"
 					"HP LIF raw file\t*.lif\n"
+					"Apple II / IIgs 2MG file (ProDos order)\t*.2mg\n"
+					"E-mu Emulator I raw file\t*.emufd\n"
+					"E-mu Emulator II raw file\t*.emuiifd\n"
+					"E-mu SP1200 raw file\t*.sp1200fd\n"
 					);
 
 		//fnfc.directory("/var/tmp"); // default directory to use

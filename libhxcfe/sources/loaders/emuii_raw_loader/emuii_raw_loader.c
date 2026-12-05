@@ -58,6 +58,7 @@
 
 #include "tracks/track_formats/emu_emulator_fm_track.h"
 #include "emuii_raw_loader.h"
+#include "emuii_raw_writer.h"
 
 #include "libhxcadaptor.h"
 
@@ -152,7 +153,7 @@ int EMUII_RAW_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,void 
 	{
 		(ISVALIDDISKFILE)   EMUII_RAW_libIsValidDiskFile,
 		(LOADDISKFILE)      EMUII_RAW_libLoad_DiskFile,
-		(WRITEDISKFILE)     0,
+		(WRITEDISKFILE)     EMUII_RAW_libWrite_DiskFile,
 		(GETPLUGININFOS)    EMUII_RAW_libGetPluginInfo
 	};
 

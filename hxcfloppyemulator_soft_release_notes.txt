@@ -298,6 +298,13 @@ AI Assisted modifications :
 -> HFE Loader : Fix an out of bounds read with the interface modes above
    EMU_SHUGART_FLOPPYMODE (Akai S950 modes...).
 
+-> New Writers : E-mu Emulator I (*.emufd) and E-mu Emulator II / SP1200
+   (*.emuiifd, *.sp1200fd) raw images. GUI export and batch converter
+   entries added.
+
+-> GUI : Export disk/Save As : the 2MG file type was missing in the file
+   types list.
+
 *********************************************************/
 
 /*********************************************************
