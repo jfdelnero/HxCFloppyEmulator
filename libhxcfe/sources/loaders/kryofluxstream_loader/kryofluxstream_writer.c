@@ -380,6 +380,8 @@ uint32_t write_kf_stream_track(HXCFE_IMGLDR * imgldr_ctx,char * filepath,HXCFE_S
 		imgldr_ctx->hxcfe->hxc_printf(MSG_ERROR,"write_kf_stream_track : Can't create %s !",fullp);
 	}
 
+	deinitStreamConvert(strconv);
+
 	return 0;
 }
 
