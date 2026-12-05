@@ -143,6 +143,8 @@ int ARBURG_RAW_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,
 					k++;
 				}while(k<nbsector);
 
+				free(sca);
+
 				if(sectorsize!=-1)
 				{
 					log_str = hxc_dyn_sprintfcat(log_str,",%dB/s",sectorsize);
