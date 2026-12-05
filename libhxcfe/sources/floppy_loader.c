@@ -2049,6 +2049,13 @@ int32_t hxcfe_generateDisk( HXCFE_FLPGEN* fb_ctx, HXCFE_FLOPPY* floppy, void * f
 	{
 		memcpy(floppy, fb_ctx->floppydisk , sizeof(HXCFE_FLOPPY));
 		floppy->floppyiftype = cur_track->interface_mode;
+
+		// The tracks now belong to "floppy" : free the builder floppy structure only.
+		free( fb_ctx->floppydisk );
+	}
+	else
+	{
+		hxcfe_floppyUnload( fb_ctx->floppycontext, fb_ctx->floppydisk );
 	}
 
 	fb_ctx->floppycontext->hxc_printf(MSG_INFO_1,"track file successfully loaded and encoded!");
@@ -2062,6 +2069,9 @@ int32_t hxcfe_generateDisk( HXCFE_FLPGEN* fb_ctx, HXCFE_FLOPPY* floppy, void * f
 
 error:
 	free( track_buffer );
+
+	// Partially generated disk
+	hxcfe_floppyUnload( fb_ctx->floppycontext, fb_ctx->floppydisk );
 
 	free( fb_ctx->fb_stack );
 	free( fb_ctx );
