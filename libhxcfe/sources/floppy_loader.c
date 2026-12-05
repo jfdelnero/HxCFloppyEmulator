@@ -216,6 +216,8 @@ HXCFE* hxcfe_init(void)
 
 init_error:
 
+	deinitEnv( (envvar_entry *)hxcfe->envvar );
+
 	free( hxcfe );
 
 	free( init_script_buf );
@@ -258,6 +260,11 @@ void hxcfe_deinit(HXCFE* hxcfe)
 		hxcfe->hxc_printf(MSG_INFO_0,"Stopping HxCFloppyEmulator...");
 
 		hxcfe_deinitScript(hxcfe);
+
+		// Global environment variables buffer (allocated by initEnv()
+		// in hxcfe_init()).
+		deinitEnv( (envvar_entry *)hxcfe->envvar );
+		hxcfe->envvar = NULL;
 
 		free( hxcfe->image_handlers );
 
