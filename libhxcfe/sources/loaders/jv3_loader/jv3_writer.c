@@ -129,7 +129,13 @@ int JV3_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char * 
 
 							sectorcount++;
 
-							free(sca[k]);  //still using sca[k]->input_data, so free it later
+							// sca[k]->input_data still used (sectordata[]), freed later.
+							sca[k]->input_data = NULL;
+						}
+
+						for(k = 0; k < nbsector; k++)
+						{
+							hxcfe_freeSectorConfig( ss, sca[k] );
 						}
 
 						free(sca);
