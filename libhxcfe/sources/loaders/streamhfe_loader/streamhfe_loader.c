@@ -342,6 +342,7 @@ int STREAMHFE_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydi
 	envvar_entry * tmp_env;
 
 	backup_env = NULL;
+	trackoffsetlist = NULL;
 
 	imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"STREAMHFE_libLoad_DiskFile %s",imgfile);
 
@@ -475,6 +476,8 @@ int STREAMHFE_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydi
 
 		hxc_fclose(f);
 
+		free(trackoffsetlist);
+
 		// Adjust track timings.
 		for(j=0;j<floppydisk->floppyNumberOfTrack;j++)
 		{
@@ -507,6 +510,8 @@ int STREAMHFE_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydi
 
 error:
 	hxc_fclose(f);
+
+	free(trackoffsetlist);
 
 	if( backup_env )
 	{
