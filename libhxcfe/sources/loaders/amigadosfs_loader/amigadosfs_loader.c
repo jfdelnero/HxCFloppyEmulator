@@ -321,6 +321,9 @@ int AMIGADOSFSDK_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * flopp
 	if(repstate.st_mode&S_IFDIR || !strlen(imgfile) )
 	{
 		global_floppycontext=imgldr_ctx->hxcfe;
+		// AdfLib global environment : free the native functions table of a
+		// previous initialization (allocated by each adfEnvInitDefault() call).
+		adfEnvCleanUp();
 		adfEnvInitDefault();
 		adfChgEnvProp(PR_EFCT,adlib_printerror);
 		adfChgEnvProp(PR_WFCT,adlib_printwarning);

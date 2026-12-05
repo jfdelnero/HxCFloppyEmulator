@@ -393,6 +393,9 @@ int32_t amigados_mountImage(HXCFE_FSMNG * fsmng, HXCFE_FLOPPY *floppy)
 	if(!floppy || !fsmng)
 		return HXCFE_BADPARAMETER;
 
+	// AdfLib global environment : free the native functions table of a
+	// previous initialization (allocated by each adfEnvInitDefault() call).
+	adfEnvCleanUp();
 	adfEnvInitDefault();
 	HxCadfInitNativeFct();
 	adfChgEnvProp(PR_EFCT,adlib_printerror);
