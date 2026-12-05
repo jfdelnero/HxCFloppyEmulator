@@ -155,7 +155,7 @@ int HFE_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 			header.number_of_track,
 			header.number_of_side,
 			header.bitRate*1000,
-			floppydisk->floppyiftype<0xC?interfacemodecode[header.floppyinterfacemode]:"Unknow!",
+			hxcfe_getFloppyInterfaceModeName(imgldr_ctx->hxcfe,header.floppyinterfacemode)?hxcfe_getFloppyInterfaceModeName(imgldr_ctx->hxcfe,header.floppyinterfacemode):"Unknow!",
 			(header.track_encoding&(~3))?trackencodingcode[4]:trackencodingcode[header.track_encoding&0x3]);
 
 		if( header.formatrevision != 0 )

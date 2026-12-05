@@ -278,6 +278,10 @@ Fl_Menu_Item fs_choices[]=
 
 	{ "5\"25       140KB Apple II DOS 3.3",0,fs_choice_cb,(void*)FS_APPLE_DOS33_140KB},
 
+	{ "3\"5        800KB DSDD Akai S900/S950",0,fs_choice_cb,(void*)FS_AKAI_S900_800KB},
+	{ "3\"5        1.6MB DSHD Akai S950",0,fs_choice_cb,(void*)FS_AKAI_S950_1600KB},
+	{ "3\"5        1.6MB DSHD Akai S1000",0,fs_choice_cb,(void*)FS_AKAI_S1000_1600KB},
+
 	{0}
 };
 

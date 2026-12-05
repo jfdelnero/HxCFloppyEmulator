@@ -2382,6 +2382,8 @@ HXCFE_FLOPPY * hxcfe_generateFloppy( HXCFE* floppycontext, char* path, int32_t f
 			moduleID = hxcfe_imgGetLoaderID (imgldr_ctx,PLUGIN_APPLE2_PRODOS_FS);
 		else if( fsID == FS_APPLE_DOS33 || fsID == FS_APPLE_DOS33_140KB )
 			moduleID = hxcfe_imgGetLoaderID (imgldr_ctx,PLUGIN_APPLE2_DOS33_FS);
+		else if( fsID == FS_AKAI || fsID == FS_AKAI_S900_800KB || fsID == FS_AKAI_S950_1600KB || fsID == FS_AKAI_S1000_1600KB )
+			moduleID = hxcfe_imgGetLoaderID (imgldr_ctx,PLUGIN_AKAI_FS);
 		else if( fsID == FS_CPM )
 			moduleID = hxcfe_imgGetLoaderID (imgldr_ctx,PLUGIN_CPM_FS);
 		else

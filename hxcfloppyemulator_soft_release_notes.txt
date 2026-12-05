@@ -284,6 +284,20 @@ AI Assisted modifications :
    (ProDOS volume directory, DOS 3.3 catalog and T/S lists) : the DOS ordered
    "*.po" images and the ProDOS ordered "*.do" images are loaded correctly.
 
+-> New file system manager : Akai S900 / S950 / S1000 samplers floppy disks
+   (fs_akai) : 800KB DD and 1.6MB HD disks. Browse, read, write and delete
+   files. The files are shown as "NAME.T" (T : Akai file type : S sample,
+   P program...), raw Akai files contents. S1000 names in the Akai character
+   set. 64 files per disk.
+
+-> New loader : Akai disks generation (*.akaifs folders) or blank disks
+   (hxcfe_generateFloppy). Disk browser / File system generator : S900/S950
+   800KB, S950 1.6MB and S1000 1.6MB formats added (S1000 volume label from
+   the folder name).
+
+-> HFE Loader : Fix an out of bounds read with the interface modes above
+   EMU_SHUGART_FLOPPYMODE (Akai S950 modes...).
+
 *********************************************************/
 
 /*********************************************************

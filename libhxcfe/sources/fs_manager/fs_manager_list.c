@@ -49,6 +49,7 @@
 #include "fs_thomson/fs_thomson.h"
 #include "fs_apple_prodos/fs_apple_prodos.h"
 #include "fs_apple_dos/fs_apple_dos.h"
+#include "fs_akai/fs_akai.h"
 
 const fn_fsmng_getplugininfos staticfsplugins[]=
 {
@@ -61,6 +62,7 @@ const fn_fsmng_getplugininfos staticfsplugins[]=
 	(fn_fsmng_getplugininfos)thomson_libGetPluginInfo,
 	(fn_fsmng_getplugininfos)prodos_libGetPluginInfo,
 	(fn_fsmng_getplugininfos)dos33_libGetPluginInfo,
+	(fn_fsmng_getplugininfos)akai_libGetPluginInfo,
 	0
 };
 
