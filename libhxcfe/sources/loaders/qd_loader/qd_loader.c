@@ -96,7 +96,7 @@ int QD_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,char
 	FILE * f;
 	qdhfefileformatheader header;
 	qdtrack trackdesc;
-	unsigned int i,j;
+	unsigned int i,j,trk,sid;
 	int startswpos,stopswpos;
 	HXCFE_CYLINDER* currentcylinder;
 	HXCFE_SIDE* currentside;
@@ -153,24 +153,28 @@ int QD_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,char
 			hxc_fread(&trackdesc,sizeof(qdtrack),f);
 			fseek(f,trackdesc.offset,SEEK_SET);
 
-			if(!floppydisk->tracks[i>>1])
+			// Tracks list order : track 0 side 0, track 0 side 1, track 1 side 0...
+			trk = i / floppydisk->floppyNumberOfSide;
+			sid = i % floppydisk->floppyNumberOfSide;
+
+			if(!floppydisk->tracks[trk])
 			{
-				floppydisk->tracks[i>>1] = allocCylinderEntry(0,floppydisk->floppyNumberOfSide);
+				floppydisk->tracks[trk] = allocCylinderEntry(0,floppydisk->floppyNumberOfSide);
 			}
 
-			currentcylinder = floppydisk->tracks[i>>1];
+			currentcylinder = floppydisk->tracks[trk];
 
 			imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"Read track %d side %d at offset 0x%x (0x%x bytes)",
-												i>>1,
-												i&1,
+												trk,
+												sid,
 												trackdesc.offset,
 												trackdesc.track_len);
 
 			startswpos = (int)((float)(trackdesc.start_sw_position * 4 * 1000) / (float)floppydisk->floppyBitRate) * 1000;
 			stopswpos = (int)((float)(trackdesc.stop_sw_position * 4 * 1000) / (float)floppydisk->floppyBitRate) * 1000;
 
-			currentcylinder->sides[i&1] = tg_alloctrack(floppydisk->floppyBitRate, UNKNOWN_ENCODING, 0, trackdesc.track_len*8,20*1000,startswpos,0x00);
-			currentside = currentcylinder->sides[i&1];
+			currentcylinder->sides[sid] = tg_alloctrack(floppydisk->floppyBitRate, UNKNOWN_ENCODING, 0, trackdesc.track_len*8,20*1000,startswpos,0x00);
+			currentside = currentcylinder->sides[sid];
 
 			fillindex(stopswpos,currentside,20*1000,1,0);
 
