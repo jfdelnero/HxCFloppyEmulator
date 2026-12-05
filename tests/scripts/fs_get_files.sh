@@ -2,10 +2,13 @@ rm text*.txt md5res.txt
 
 ./hxcfe -finput:$1 -list || exit 1
 
-for ((num=1; num<=$2; num++))
-do
+num=1
+while [ "$num" -le "$2" ]; do
+
 	foo=$(printf "%02d" $num)
 	./hxcfe -finput:$1 -getfile:/text$foo.txt
+
+	num=$((num + 1))
 done
 
 echo > md5res.txt
