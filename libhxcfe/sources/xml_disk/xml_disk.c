@@ -1077,6 +1077,7 @@ HXCFE_XMLLDR* hxcfe_initXmlFloppy( HXCFE* floppycontext )
 void hxcfe_deinitXmlFloppy( HXCFE_XMLLDR* xmlfb_ctx )
 {
 	int i;
+	AppData *ad;
 
 	XML_ParserFree(xmlfb_ctx->xml_parser);
 
@@ -1089,6 +1090,14 @@ void hxcfe_deinitXmlFloppy( HXCFE_XMLLDR* xmlfb_ctx )
 			disklayout_list[i]->unpacked_data = 0;
 		}
 		i++;
+	}
+
+	// Parser state (and a sector buffer left by an incomplete XML sector)
+	ad = (AppData *)xmlfb_ctx->ad;
+	if(ad)
+	{
+		free(ad->sector_data);
+		free(ad);
 	}
 
 	free(xmlfb_ctx);
