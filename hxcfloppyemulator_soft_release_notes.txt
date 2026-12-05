@@ -321,6 +321,16 @@ AI Assisted modifications :
    AmigaDOS file system manager and generator (AdfLib environment, volumes
    and devices), global environment variables buffer.
 
+-> Memory leaks fixes : AdfLib mount of non AmigaDOS floppies, flux stream
+   analyzer (SCP, A2R, KryoFlux, Stream HFE, MFI, FDX... loading), Stream
+   HFE loader, MFI / KryoFlux stream / Raw / Arburg / JV3 writers, track
+   display deinit (BMP/PNG track and disk image writers).
+
+-> QD Loader : Fix the single sided images loading (tracks/sides mixed up).
+
+-> Thomson FD / Dragon VDK and others sectors based writers : Fix an endless
+   loop when the disk sectors size doesn't match the image format.
+
 *********************************************************/
 
 /*********************************************************
