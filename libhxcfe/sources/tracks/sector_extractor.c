@@ -1291,6 +1291,13 @@ int count_sector(HXCFE* floppycontext,HXCFE_FLOPPY * fp,int32_t startidsector,in
 					{
 						sect_cnt++;
 					}
+					else
+					{
+						// Bad size or no data : stop here (the same sector
+						// id would be searched again and again).
+						hxcfe_freeSectorConfig( ss , scfg );
+						break;
+					}
 
 					hxcfe_freeSectorConfig( ss , scfg );
 				}
