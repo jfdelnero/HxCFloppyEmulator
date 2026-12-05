@@ -285,6 +285,11 @@ Fl_Menu_Item fs_choices[]=
 	{ "3\"5        1.6MB DSHD Akai S950",0,fs_choice_cb,(void*)FS_AKAI_S950_1600KB},
 	{ "3\"5        1.6MB DSHD Akai S1000",0,fs_choice_cb,(void*)FS_AKAI_S1000_1600KB},
 
+	{ "3\"5        800KB DSDD Ensoniq EPS/EPS-16+/ASR",0,fs_choice_cb,(void*)FS_ENSONIQ_EPS_800KB},
+	{ "3\"5        800KB DSDD Ensoniq VFX-SD/SD-1",0,fs_choice_cb,(void*)FS_ENSONIQ_VFXSD_800KB},
+	{ "3\"5        800KB DSDD Ensoniq TS-10/TS-12",0,fs_choice_cb,(void*)FS_ENSONIQ_TS_800KB},
+	{ "3\"5        1.6MB DSHD Ensoniq TS-10/TS-12",0,fs_choice_cb,(void*)FS_ENSONIQ_TS_1600KB},
+
 	{0}
 };
 

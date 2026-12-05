@@ -67,6 +67,7 @@
 #include "fs_apple_prodos/fs_apple_prodos.h"
 #include "fs_apple_dos/fs_apple_dos.h"
 #include "fs_akai/fs_akai.h"
+#include "fs_ensoniq/fs_ensoniq.h"
 
 fs_config fs_config_table[]=
 {
@@ -161,6 +162,12 @@ fs_config fs_config_table[]=
 	{"akai_s900",      "3\"5        800KB DSDD Akai S900/S950",FS_AKAI_S900_800KB,0,                (fn_fsmng_getplugininfos)akai_libGetPluginInfo},
 	{"akai_s950",      "3\"5        1.6MB DSHD Akai S950",FS_AKAI_S950_1600KB,0,                     (fn_fsmng_getplugininfos)akai_libGetPluginInfo},
 	{"akai_s1000",     "3\"5        1.6MB DSHD Akai S1000",FS_AKAI_S1000_1600KB,0,                   (fn_fsmng_getplugininfos)akai_libGetPluginInfo},
+
+	{"ensoniq",        "",FS_ENSONIQ,0,                                                                (fn_fsmng_getplugininfos)ensoniq_libGetPluginInfo},
+	{"ensoniq_eps",    "3\"5        800KB DSDD Ensoniq EPS/EPS-16+/ASR",FS_ENSONIQ_EPS_800KB,0,     (fn_fsmng_getplugininfos)ensoniq_libGetPluginInfo},
+	{"ensoniq_vfxsd",  "3\"5        800KB DSDD Ensoniq VFX-SD/SD-1",FS_ENSONIQ_VFXSD_800KB,0,       (fn_fsmng_getplugininfos)ensoniq_libGetPluginInfo},
+	{"ensoniq_ts_dd",  "3\"5        800KB DSDD Ensoniq TS-10/TS-12",FS_ENSONIQ_TS_800KB,0,          (fn_fsmng_getplugininfos)ensoniq_libGetPluginInfo},
+	{"ensoniq_ts_hd",  "3\"5        1.6MB DSHD Ensoniq TS-10/TS-12",FS_ENSONIQ_TS_1600KB,0,         (fn_fsmng_getplugininfos)ensoniq_libGetPluginInfo},
 
 	{"cpm",            "CP/M (init.script CPMFS_* disk geometry)",FS_CPM,0,                             (fn_fsmng_getplugininfos)cpm_libGetPluginInfo},
 
@@ -339,7 +346,7 @@ int32_t hxcfe_mountImage(HXCFE_FSMNG * fsmng, HXCFE_FLOPPY *floppy)
 {
 	int i;
 	int32_t ret;
-	int fs_list[]={FS_LIF,FS_720KB_MSDOS_FAT12,FS_880KB_AMIGADOS,FS_1760KB_AMIGADOS,FS_CPC_AMSDOS,FS_THOMSON,FS_FLEX,FS_APPLE_PRODOS,FS_APPLE_DOS33,FS_AKAI,FS_CPM, -1};
+	int fs_list[]={FS_LIF,FS_720KB_MSDOS_FAT12,FS_880KB_AMIGADOS,FS_1760KB_AMIGADOS,FS_CPC_AMSDOS,FS_THOMSON,FS_FLEX,FS_APPLE_PRODOS,FS_APPLE_DOS33,FS_AKAI,FS_ENSONIQ,FS_CPM, -1};
 
 	fsmng->hxcfe->hxc_printf(MSG_DEBUG,"hxcfe_mountImage");
 

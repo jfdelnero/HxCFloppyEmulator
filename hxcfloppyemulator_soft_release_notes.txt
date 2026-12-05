@@ -305,6 +305,22 @@ AI Assisted modifications :
 -> GUI : Export disk/Save As : the 2MG file type was missing in the file
    types list.
 
+-> New file system manager : Ensoniq EPS / EPS-16+ / ASR / VFX-SD / SD-1 /
+   TS-10 / TS-12 disks (fs_ensoniq) : 800KB DD and 1.6MB HD disks. Browse,
+   read, write and delete files, EPS sub directories support. The files are
+   exchanged in the Ensoniq File Exchange format (NAME.efe, 512 bytes header
+   with the Ensoniq file type + raw file contents). VFX-SD/SD-1 and TS files
+   are stored in the fixed sub directories.
+
+-> New loader : Ensoniq disks generation (*.ensoniqfs folders, *.efe files)
+   or blank disks (hxcfe_generateFloppy). Disk browser / File system
+   generator : EPS/EPS-16+/ASR 800KB, VFX-SD/SD-1 800KB, TS-10/TS-12 800KB
+   and 1.6MB formats added (disk label from the folder name).
+
+-> Memory leaks fixes : XML disk layouts deinit, hxcfe_generateDisk(),
+   AmigaDOS file system manager and generator (AdfLib environment, volumes
+   and devices), global environment variables buffer.
+
 *********************************************************/
 
 /*********************************************************

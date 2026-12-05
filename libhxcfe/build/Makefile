@@ -120,7 +120,7 @@ FATIOLIB = fat_access.o fat_cache.o fat_filelib.o fat_format.o fat_misc.o fat_st
 
 LIBCPMFS = cpmfs.o cpmfs_check.o cpmfs_tools.o cpmfs_utils.o
 
-DISKLOADERPLUGINS = raw_amiga.o raw_iso.o copyqm_loader.o crctable.o adf_loader.o adz_loader.o amigadosfs_loader.o cpcfs_loader.o flexfs_loader.o liffs_loader.o thomsonfs_loader.o cpmfs_loader.o prodosfs_loader.o dos33fs_loader.o akaifs_loader.o vfile.o cpcdsk_loader.o flexdsk_loader.o hplif_loader.o \
+DISKLOADERPLUGINS = raw_amiga.o raw_iso.o copyqm_loader.o crctable.o adf_loader.o adz_loader.o amigadosfs_loader.o cpcfs_loader.o flexfs_loader.o liffs_loader.o thomsonfs_loader.o cpmfs_loader.o prodosfs_loader.o dos33fs_loader.o akaifs_loader.o ensoniqfs_loader.o vfile.o cpcdsk_loader.o flexdsk_loader.o hplif_loader.o \
 					msa_loader.o msx_loader.o smc_loader.o st_loader.o stx_loader.o img_loader.o dms_loader.o mfm_loader.o \
 					oricdsk_loader.o d64_loader.o trd_loader.o scl_loader.o fat12floppy_loader.o fat12.o \
 					hfe_loader.o imd_loader.o afi_loader.o sap_loader.o libsap.o jv1_loader.o vtr_loader.o d88_loader.o hdm_loader.o \
@@ -149,7 +149,7 @@ TRACK_FORMATS_SUPPORT = luts.o track_types_defs.o aed6200p_track.o amiga_mfm_tra
 
 ENCODING_SUPPORT = fm_encoding.o mfm_encoding.o dec_m2fm_encoding.o
 
-FS_SUPPORT = fs_manager.o fs_manager_list.o fs_amigados.o fs_fat12.o fs_cpm.o cpmfs_probe.o fs_cpc.o fs_flex.o fs_lif.o fs_thomson.o fs_apple_prodos.o fs_apple_dos.o fs_akai.o
+FS_SUPPORT = fs_manager.o fs_manager_list.o fs_amigados.o fs_fat12.o fs_cpm.o cpmfs_probe.o fs_cpc.o fs_flex.o fs_lif.o fs_thomson.o fs_apple_prodos.o fs_apple_dos.o fs_akai.o fs_ensoniq.o
 
 XML_DISK = xml_disk.o lzw.o pack.o rle.o
 XML_PARSER_EXPAT = xmlparse.o xmlrole.o xmltok.o
@@ -325,6 +325,9 @@ fs_apple_prodos.o : $(BASEDIR)/fs_manager/fs_apple_prodos/fs_apple_prodos.c $(BA
 	$(CC) -o $@ -c $< $(CFLAGS)
 
 fs_akai.o : $(BASEDIR)/fs_manager/fs_akai/fs_akai.c $(BASEDIR)/fs_manager/fs_akai/fs_akai.h
+	$(CC) -o $@ -c $< $(CFLAGS)
+
+fs_ensoniq.o : $(BASEDIR)/fs_manager/fs_ensoniq/fs_ensoniq.c $(BASEDIR)/fs_manager/fs_ensoniq/fs_ensoniq.h
 	$(CC) -o $@ -c $< $(CFLAGS)
 
 fs_apple_dos.o : $(BASEDIR)/fs_manager/fs_apple_dos/fs_apple_dos.c $(BASEDIR)/fs_manager/fs_apple_dos/fs_apple_dos.h $(BASEDIR)/loaders/apple2_do_loader/apple2_do_loader.h
@@ -669,6 +672,9 @@ prodosfs_loader.o : $(BASEDIR)/loaders/prodosfs_loader/prodosfs_loader.c $(BASED
 	$(CC) -o $@ -c $< $(CFLAGS)
 
 akaifs_loader.o : $(BASEDIR)/loaders/akaifs_loader/akaifs_loader.c $(BASEDIR)/loaders/akaifs_loader/akaifs_loader.h $(BASEDIR)/fs_manager/fs_akai/fs_akai.h
+	$(CC) -o $@ -c $< $(CFLAGS)
+
+ensoniqfs_loader.o : $(BASEDIR)/loaders/ensoniqfs_loader/ensoniqfs_loader.c $(BASEDIR)/loaders/ensoniqfs_loader/ensoniqfs_loader.h $(BASEDIR)/fs_manager/fs_ensoniq/fs_ensoniq.h
 	$(CC) -o $@ -c $< $(CFLAGS)
 
 dos33fs_loader.o : $(BASEDIR)/loaders/dos33fs_loader/dos33fs_loader.c $(BASEDIR)/loaders/dos33fs_loader/dos33fs_loader.h $(BASEDIR)/fs_manager/fs_apple_dos/fs_apple_dos.h $(BASEDIR)/loaders/apple2_do_loader/apple2_do_loader.h

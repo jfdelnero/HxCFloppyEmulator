@@ -50,6 +50,7 @@
 #include "fs_apple_prodos/fs_apple_prodos.h"
 #include "fs_apple_dos/fs_apple_dos.h"
 #include "fs_akai/fs_akai.h"
+#include "fs_ensoniq/fs_ensoniq.h"
 
 const fn_fsmng_getplugininfos staticfsplugins[]=
 {
@@ -63,6 +64,7 @@ const fn_fsmng_getplugininfos staticfsplugins[]=
 	(fn_fsmng_getplugininfos)prodos_libGetPluginInfo,
 	(fn_fsmng_getplugininfos)dos33_libGetPluginInfo,
 	(fn_fsmng_getplugininfos)akai_libGetPluginInfo,
+	(fn_fsmng_getplugininfos)ensoniq_libGetPluginInfo,
 	0
 };
 
