@@ -326,6 +326,9 @@ AI Assisted modifications :
    HFE loader, MFI / KryoFlux stream / Raw / Arburg / JV3 writers, track
    display deinit (BMP/PNG track and disk image writers).
 
+-> HFE v3 writer : Fix a memory leak (several MB lost at each HFE v3 export
+   with the GUI / batch converter).
+
 -> QD Loader : Fix the single sided images loading (tracks/sides mixed up).
 
 -> Thomson FD / Dragon VDK and others sectors based writers : Fix an endless
