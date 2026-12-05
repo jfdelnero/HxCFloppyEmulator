@@ -4158,6 +4158,33 @@ alloc_error:
 void hxcfe_td_deinit(HXCFE_TD *td)
 {
 	int i;
+	s_sectorlist * sl,*oldsl;
+	s_pulseslist * pl,*oldpl;
+
+	// Last drawn track/disk sectors and pulses lists.
+	sl=td->sl;
+	while(sl)
+	{
+		oldsl = sl->next_element;
+
+		hxcfe_freeSectorConfig( 0, sl->sectorconfig );
+
+		free(sl);
+
+		sl = oldsl;
+	}
+	td->sl=0;
+
+	pl=td->pl;
+	while(pl)
+	{
+		oldpl = pl->next_element;
+
+		free(pl);
+
+		pl = oldpl;
+	}
+	td->pl=0;
 
 	free(td->framebuffer);
 
