@@ -6,11 +6,15 @@ gen_rand_txt()
 	rm *
 
 	export fsize=5249
-	for ((num=1; num<=$1; num++))
-	do
+
+	num=1
+	while [ "$num" -le "$1" ]; do
+
 		foo=$(printf "%02d" $num)
 		../prand_gen -seed_str:"seed_$foo" -outfile:"text$foo.txt" -out_size:$fsize 2> /dev/null || exit 1
 		fsize=`expr $fsize + 3943`
+
+		num=$((num + 1))
 	done
 
 	md5sum text*.txt > md5.txt
