@@ -94,8 +94,8 @@ echo Convert success count : $total_success
 if [ "$total_success" -ne "31" ]
 then
 	echo "CONVERT $1 : FAILED" >> tests_results.txt
-  echo "One or more tests have failed !";
-  exit 2
+	echo "One or more tests have failed !";
+	exit 2
 fi
 
 echo "CONVERT $1 : SUCCESS" >> tests_results.txt

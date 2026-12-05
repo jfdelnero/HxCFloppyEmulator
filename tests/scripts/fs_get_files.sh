@@ -2,12 +2,11 @@ rm text*.txt md5res.txt
 
 ./hxcfe -finput:$1 -list || exit 1
 
-./hxcfe -finput:$1 -getfile:/text01.txt
-./hxcfe -finput:$1 -getfile:/text02.txt
-./hxcfe -finput:$1 -getfile:/text03.txt
-./hxcfe -finput:$1 -getfile:/text04.txt
-./hxcfe -finput:$1 -getfile:/text05.txt
-./hxcfe -finput:$1 -getfile:/text06.txt
+for ((num=1; num<=$2; num++))
+do
+	foo=$(printf "%02d" $num)
+	./hxcfe -finput:$1 -getfile:/text$foo.txt
+done
 
 echo > md5res.txt
 
@@ -15,14 +14,30 @@ md5sum text*.txt > md5res.txt
 
 rm text*.txt
 
+if [ ! -f "md5res.txt" ]; then
+
+	echo "RESULT -> $1 : Test Failed ! (md5res.txt missing)"
+	echo "GET_FILES $1 : FAILED (md5res.txt missing)" >> tests_results.txt
+	exit 1
+fi
+
+if [ ! -f "md5.txt" ]; then
+
+	echo "RESULT -> $1 : Test Failed ! (md5.txt missing)"
+	echo "GET_FILES $1 : FAILED (md5.txt missing)" >> tests_results.txt
+	exit 1
+fi
+
 DIFF=$(diff md5res.txt md5.txt)
 if [ "$DIFF" != "" ]
 then
-    echo "RESULT -> $1 : Test Failed !"
+	echo "RESULT -> $1 : Test Failed !"
+	diff md5res.txt md5.txt
 	echo "GET_FILES $1 : FAILED" >> tests_results.txt
-    exit 1
+	exit 1
 else
-    echo "RESULT -> $1 : Success ! :)"
+	echo "RESULT -> $1 : Success ! :)"
+	cat md5.txt
 	echo "GET_FILES $1 : SUCCESS" >> tests_results.txt
-    exit 0
+	exit 0
 fi
