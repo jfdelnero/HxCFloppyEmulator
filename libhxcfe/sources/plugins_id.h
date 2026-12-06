@@ -16,6 +16,7 @@
 #define PLUGIN_APPLE2_DOS33_FS      "APPLE2_DOS33_FS"
 #define PLUGIN_AKAI_FS              "AKAI_FS"
 #define PLUGIN_ENSONIQ_FS           "ENSONIQ_FS"
+#define PLUGIN_IRMX86_FS            "IRMX86_FS"
 #define PLUGIN_ATARIST_DIM          "ATARIST_DIM"
 #define PLUGIN_ATARIST_STX          "ATARIST_STX"
 #define PLUGIN_ATARIST_STW          "ATARIST_STW"

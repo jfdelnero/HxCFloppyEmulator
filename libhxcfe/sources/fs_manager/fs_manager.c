@@ -68,6 +68,7 @@
 #include "fs_apple_dos/fs_apple_dos.h"
 #include "fs_akai/fs_akai.h"
 #include "fs_ensoniq/fs_ensoniq.h"
+#include "fs_irmx86/fs_irmx86.h"
 
 fs_config fs_config_table[]=
 {
@@ -168,6 +169,11 @@ fs_config fs_config_table[]=
 	{"ensoniq_vfxsd",  "3\"5        800KB DSDD Ensoniq VFX-SD/SD-1",FS_ENSONIQ_VFXSD_800KB,0,       (fn_fsmng_getplugininfos)ensoniq_libGetPluginInfo},
 	{"ensoniq_ts_dd",  "3\"5        800KB DSDD Ensoniq TS-10/TS-12",FS_ENSONIQ_TS_800KB,0,          (fn_fsmng_getplugininfos)ensoniq_libGetPluginInfo},
 	{"ensoniq_ts_hd",  "3\"5        1.6MB DSHD Ensoniq TS-10/TS-12",FS_ENSONIQ_TS_1600KB,0,         (fn_fsmng_getplugininfos)ensoniq_libGetPluginInfo},
+
+	{"irmx86",         "",FS_IRMX86,0,                                                                 (fn_fsmng_getplugininfos)irmx86_libGetPluginInfo},
+	{"irmx86_5dsdd",   "5\"25       320KB DSDD Intel iRMX 86",FS_IRMX86_5DSDD,0,                      (fn_fsmng_getplugininfos)irmx86_libGetPluginInfo},
+	{"irmx86_8ssdd",   "8\"         500KB SSDD Intel iRMX 86",FS_IRMX86_8SSDD,0,                      (fn_fsmng_getplugininfos)irmx86_libGetPluginInfo},
+	{"irmx86_3dshd",   "3\"5        1.44MB DSHD Intel iRMX 86",FS_IRMX86_3DSHD,0,                     (fn_fsmng_getplugininfos)irmx86_libGetPluginInfo},
 
 	{"cpm",            "CP/M (init.script CPMFS_* disk geometry)",FS_CPM,0,                             (fn_fsmng_getplugininfos)cpm_libGetPluginInfo},
 
@@ -346,7 +352,7 @@ int32_t hxcfe_mountImage(HXCFE_FSMNG * fsmng, HXCFE_FLOPPY *floppy)
 {
 	int i;
 	int32_t ret;
-	int fs_list[]={FS_LIF,FS_720KB_MSDOS_FAT12,FS_880KB_AMIGADOS,FS_1760KB_AMIGADOS,FS_CPC_AMSDOS,FS_THOMSON,FS_FLEX,FS_APPLE_PRODOS,FS_APPLE_DOS33,FS_AKAI,FS_ENSONIQ,FS_CPM, -1};
+	int fs_list[]={FS_LIF,FS_720KB_MSDOS_FAT12,FS_880KB_AMIGADOS,FS_1760KB_AMIGADOS,FS_CPC_AMSDOS,FS_THOMSON,FS_FLEX,FS_APPLE_PRODOS,FS_APPLE_DOS33,FS_AKAI,FS_ENSONIQ,FS_IRMX86,FS_CPM, -1};
 
 	fsmng->hxcfe->hxc_printf(MSG_DEBUG,"hxcfe_mountImage");
 

@@ -334,6 +334,15 @@ AI Assisted modifications :
 -> Thomson FD / Dragon VDK and others sectors based writers : Fix an endless
    loop when the disk sectors size doesn't match the image format.
 
+-> New file system : Intel iRMX 86 named volumes (read/write : short and
+   long files, sub directories, free space and fnodes maps). 8" SSDD,
+   5"25 DSDD (FM track 0 + MFM tracks) and 3"5 HD disks support.
+
+-> New loader : iRMX 86 disks generation (*.irmx86fs folders) or blank
+   disks (hxcfe_generateFloppy). Disk browser / File system generator :
+   5"25 320KB DSDD, 8" 500KB SSDD and 3"5 1.44MB formats added (volume
+   name from the folder name).
+
 *********************************************************/
 
 /*********************************************************

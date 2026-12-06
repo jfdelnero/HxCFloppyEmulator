@@ -289,6 +289,9 @@ Fl_Menu_Item fs_choices[]=
 	{ "3\"5        800KB DSDD Ensoniq VFX-SD/SD-1",0,fs_choice_cb,(void*)FS_ENSONIQ_VFXSD_800KB},
 	{ "3\"5        800KB DSDD Ensoniq TS-10/TS-12",0,fs_choice_cb,(void*)FS_ENSONIQ_TS_800KB},
 	{ "3\"5        1.6MB DSHD Ensoniq TS-10/TS-12",0,fs_choice_cb,(void*)FS_ENSONIQ_TS_1600KB},
+	{ "5\"25       320KB DSDD Intel iRMX 86",0,fs_choice_cb,(void*)FS_IRMX86_5DSDD},
+	{ "8\"         500KB SSDD Intel iRMX 86",0,fs_choice_cb,(void*)FS_IRMX86_8SSDD},
+	{ "3\"5        1.44MB DSHD Intel iRMX 86",0,fs_choice_cb,(void*)FS_IRMX86_3DSHD},
 
 	{0}
 };
