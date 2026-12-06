@@ -1577,8 +1577,8 @@ int32_t ensoniq_createDir( HXCFE_FSMNG * fsmng,char * foldername)
 			i++;
 		}
 
-		for(c=0;c<i && c<12;c++)
-			parent_name[(int)c] = (uint8_t)to_upper(p[(int)c]);
+		for(int j=0;j<i && j<12;j++)
+			parent_name[j] = (uint8_t)to_upper(p[j]);
 	}
 
 	// New directory : parent pointer + empty entries
