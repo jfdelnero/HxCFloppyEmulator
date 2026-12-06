@@ -83,7 +83,7 @@ int Apple2_2mg_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,
 	FILE * outfile;
 	long data_end;
 	uint32_t data_size;
-	unsigned char header[sizeof(A2_2MG_header)];
+	A2_2MG_header header;
 
 	imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"Write 2MG file %s...",filename);
 
@@ -95,8 +95,8 @@ int Apple2_2mg_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,
 	}
 
 	// Header placeholder, updated once the data size is known.
-	memset(header,0,sizeof(header));
-	fwrite(header,sizeof(header),1,outfile);
+	memset((char*)&header,0,sizeof(header));
+	fwrite(&header,sizeof(header),1,outfile);
 
 	ret = Apple2_WriteSectorsData(imgldr_ctx,floppy,outfile,1);
 	if( ret != HXCFE_NOERROR )
@@ -113,20 +113,20 @@ int Apple2_2mg_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,
 	}
 
 	data_size = (uint32_t)(data_end - sizeof(header));
-
-	memcpy(&header[0x00],"2IMG",4);              // Signature
-	memcpy(&header[0x04],"HxCF",4);              // Creator
-	set_le16(&header[0x08],sizeof(header));      // Header size
-	set_le16(&header[0x0A],1);                   // Version
-	set_le32(&header[0x0C],1);                   // Image format : ProDOS sector order
-	set_le32(&header[0x10],0);                   // Flags
-	set_le32(&header[0x14],data_size / 512);     // ProDOS blocks
-	set_le32(&header[0x18],sizeof(header));      // Data offset
-	set_le32(&header[0x1C],data_size);           // Data size
+	
+	memcpy(&header.sign,"2IMG",4);                                        // Signature
+	memcpy(&header.creator,"HxCF",4);                                     // Creator
+	set_le16((unsigned char *)&header.header_size,sizeof(header));        // Header size
+	set_le16((unsigned char *)&header.version,1);                         // Version
+	set_le32((unsigned char *)&header.format,1);                          // Image format : ProDOS sector order
+	set_le32((unsigned char *)&header.flags,0);                           // Flags
+	set_le32((unsigned char *)&header.prodos_blocks,data_size / 512);     // ProDOS blocks
+	set_le32((unsigned char *)&header.data_offset,sizeof(header));        // Data offset
+	set_le32((unsigned char *)&header.data_size,data_size);               // Data size
 	// No comment / creator data.
 
 	fseek(outfile,0,SEEK_SET);
-	fwrite(header,sizeof(header),1,outfile);
+	fwrite(&header,sizeof(header),1,outfile);
 
 	hxc_fclose(outfile);
 
