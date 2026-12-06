@@ -817,7 +817,7 @@ void browse_floppy_disk(filesystem_generator_window *fgw,int lastoperationerror)
 					}
 					else
 					{
-						fgw->txtout_freesize->value("Some Errors found during the Image reading ! Disk damaged ?");
+						fgw->txtout_freesize->value("Some errors were found during the image reading ! Is the disk damaged ?");
 						fgw->txtout_freesize->color(FL_RED);
 						fgw->txtout_freesize->redraw();
 
@@ -829,7 +829,7 @@ void browse_floppy_disk(filesystem_generator_window *fgw,int lastoperationerror)
 				}
 				else
 				{
-					fgw->txtout_freesize->value("Null sized DOS image ! Invalid disk !");
+					fgw->txtout_freesize->value("Null sized file system ! Invalid disk !");
 					fgw->txtout_freesize->color(FL_RED);
 					fgw->txtout_freesize->redraw();
 
@@ -842,7 +842,7 @@ void browse_floppy_disk(filesystem_generator_window *fgw,int lastoperationerror)
 			}
 			else
 			{
-				fgw->txtout_freesize->value("Some Errors found during the Image mounting ! DOS Disk ? Disk damaged ?");
+				fgw->txtout_freesize->value("Some errors were found during the image mounting! Is the disk damaged ?");
 				fgw->txtout_freesize->color(FL_RED);
 				fgw->txtout_freesize->redraw();
 
@@ -861,7 +861,7 @@ void browse_floppy_disk(filesystem_generator_window *fgw,int lastoperationerror)
 		fgw->fs_browser->redraw();
 		//fgw->fs_browser->show_self();
 
-		snprintf(statustxt,sizeof(statustxt),"No DOS Image Loaded !");
+		snprintf(statustxt,sizeof(statustxt),"No disk image loaded !");
 		fgw->txtout_freesize->value((const char*)statustxt);
 	}
 }

@@ -7,7 +7,7 @@ class filesystem_generator_window {open
   Function {filesystem_generator_window()} {open
   } {
     Fl_Window window {
-      label {DOS Floppy Disk File Browser} open
+      label {Floppy disk file browser} open
       xywh {365 142 705 415} type Double visible
     } {
       Fl_Button bt_injectdir {
