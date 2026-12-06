@@ -209,7 +209,7 @@ string_entry strings_list[]=
 	{ STR_FLOPPYVIEWERWINDOW_0026, "DEC RX02" },
 	{ STR_FLOPPYVIEWERWINDOW_0027, "Edit tools" },
 
-	{ STR_RAWLOADERWINDOW_0001, "RAW File format configuration" },
+	{ STR_RAWLOADERWINDOW_0001, "RAW file format configuration" },
 	{ STR_RAWLOADERWINDOW_0002, "Reverse side" },
 	{ STR_RAWLOADERWINDOW_0003, "Inter side sector numbering" },
 	{ STR_RAWLOADERWINDOW_0004, "Tracks of a side grouped in the file" },

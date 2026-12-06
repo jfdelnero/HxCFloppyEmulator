@@ -7,7 +7,7 @@ class rawfile_loader_window {open
   Function {rawfile_loader_window()} {open
   } {
     Fl_Window window {
-      label {RAW File format configuration}
+      label {RAW file format configuration}
       user_data this open
       xywh {334 204 455 350} type Double hide
     } {
