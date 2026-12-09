@@ -83,8 +83,8 @@ int write_meta_data_track(FILE * f,HXCFE_SECTORACCESS* ss,int32_t startidsector,
 			sect_meta.DSync = scfg->alternate_datamark;
 			sect_meta.Volume = (scfg->alternate_addressmark>>8) & 0xFF;
 			sect_meta.HSync  =  scfg->alternate_addressmark & 0xFF;
-			sect_meta.Valid_Bytes = BIGENDIAN_WORD(256);
-			sect_meta.Offset = BIGENDIAN_DWORD( 256 + (((trk * sectorpertrack) + sect) * sectorsize) ) ;
+			sect_meta.Valid_Bytes = BE16(256);
+			sect_meta.Offset = BE32( 256 + (((trk * sectorpertrack) + sect) * sectorsize) ) ;
 
 			hxcfe_freeSectorConfig( ss , scfg );
 		}
@@ -205,7 +205,7 @@ int H17_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char * 
 			nbside = 2;
 
 		blk.id = BLKID_DskF;
-		blk.lenght = BIGENDIAN_DWORD(sizeof(DskF));
+		blk.lenght = BE32(sizeof(DskF));
 		fwrite(&blk,sizeof(blk),1,h8dfile);
 		DskF.Tracks = nbtrack;
 		DskF.Sides = nbside;
@@ -213,7 +213,7 @@ int H17_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char * 
 		fwrite(&DskF,sizeof(DskF),1,h8dfile);
 
 		blk.id = BLKID_Parm;
-		blk.lenght = BIGENDIAN_DWORD(sizeof(Parm));
+		blk.lenght = BE32(sizeof(Parm));
 		fwrite(&blk,sizeof(blk),1,h8dfile);
 		Parm.Distribution_Disk = 0;
 		Parm.Source_of_Header_Data = 0;
@@ -221,13 +221,13 @@ int H17_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char * 
 
 		sprintf(str_tmp,"HxC Floppy Emulator software v%s\nhttps://hxc2001.com",STR_FILE_VERSION2);
 		blk.id = BLKID_Prog;
-		blk.lenght = BIGENDIAN_DWORD(strlen(str_tmp));
+		blk.lenght = BE32(strlen(str_tmp));
 		fwrite(&blk,sizeof(blk),1,h8dfile);
 		fwrite(&str_tmp,strlen(str_tmp),1,h8dfile);
 
 		strcpy(str_tmp,"");
 		blk.id = BLKID_Imgr;
-		blk.lenght = BIGENDIAN_DWORD(strlen(str_tmp));
+		blk.lenght = BE32(strlen(str_tmp));
 		fwrite(&blk,sizeof(blk),1,h8dfile);
 		fwrite(&str_tmp,strlen(str_tmp),1,h8dfile);
 
@@ -236,7 +236,7 @@ int H17_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char * 
 
 		sprintf(str_tmp,"%.4d-%.2d-%.2dT%.2d:%.2d:%.2d,000Z",ts->tm_year+1900,ts->tm_mon,ts->tm_mday,ts->tm_hour,ts->tm_min,ts->tm_sec);
 		blk.id = BLKID_Date;
-		blk.lenght = BIGENDIAN_DWORD(strlen(str_tmp));
+		blk.lenght = BE32(strlen(str_tmp));
 		fwrite(&blk,sizeof(blk),1,h8dfile);
 		fwrite(&str_tmp,strlen(str_tmp),1,h8dfile);
 
@@ -246,10 +246,10 @@ int H17_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char * 
 		{
 			blk.id = BLKID_Padd;
 			offset += sizeof(blk);
-			blk.lenght = BIGENDIAN_DWORD( (0x100 - ((offset + sizeof(blk)) & 0xFF)) & 0xFF );
+			blk.lenght = BE32( (0x100 - ((offset + sizeof(blk)) & 0xFF)) & 0xFF );
 			fwrite(&blk,sizeof(blk),1,h8dfile);
 			memset(str_tmp,0,sizeof(str_tmp));
-			fwrite(&str_tmp,BIGENDIAN_DWORD(blk.lenght),1,h8dfile);
+			fwrite(&str_tmp,BE32(blk.lenght),1,h8dfile);
 		}
 
 		blk.id = BLKID_H8DB;
@@ -267,7 +267,7 @@ int H17_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char * 
 		offset2 = ftell(h8dfile);
 		// update size
 		fseek(h8dfile,offset - sizeof(blk),SEEK_SET);
-		blk.lenght = BIGENDIAN_DWORD( offset2 - offset );
+		blk.lenght = BE32( offset2 - offset );
 		fwrite(&blk,sizeof(blk),1,h8dfile);
 		fseek(h8dfile,0,SEEK_END);
 
@@ -283,7 +283,7 @@ int H17_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char * 
 
 		// update size
 		fseek(h8dfile,offset - sizeof(blk),SEEK_SET);
-		blk.lenght = BIGENDIAN_DWORD( offset2 - offset );
+		blk.lenght = BE32( offset2 - offset );
 		fwrite(&blk,sizeof(blk),1,h8dfile);
 		fseek(h8dfile,0,SEEK_END);
 

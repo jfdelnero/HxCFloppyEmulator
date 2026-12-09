@@ -140,7 +140,7 @@ int STW_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 		{
 			hxcfe_imgCallProgressCallback(imgldr_ctx,i,(floppydisk->floppyNumberOfTrack*floppydisk->floppyNumberOfSide) );
 
-			fseek(f,sizeof(header)+(i*(sizeof(trackdesc)+(BIGENDIAN_WORD(header.bytes_per_tracks)*2))),SEEK_SET);
+			fseek(f,sizeof(header)+(i*(sizeof(trackdesc)+(BE16(header.bytes_per_tracks)*2))),SEEK_SET);
 			hxc_fread(&trackdesc,sizeof(trackdesc),f);
 
 			if(!floppydisk->tracks[trackdesc.track_number])
@@ -154,9 +154,9 @@ int STW_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 												trackdesc.track_number,
 												trackdesc.side_number,
 												ftell(f),
-												BIGENDIAN_WORD(header.bytes_per_tracks));
+												BE16(header.bytes_per_tracks));
 
-			currentcylinder->sides[trackdesc.side_number] = tg_alloctrack(floppydisk->floppyBitRate,ISOIBM_MFM_ENCODING,currentcylinder->floppyRPM,BIGENDIAN_WORD(header.bytes_per_tracks)*8*2,2500,-2500,0x00);
+			currentcylinder->sides[trackdesc.side_number] = tg_alloctrack(floppydisk->floppyBitRate,ISOIBM_MFM_ENCODING,currentcylinder->floppyRPM,BE16(header.bytes_per_tracks)*8*2,2500,-2500,0x00);
 			currentside=currentcylinder->sides[trackdesc.side_number];
 			currentside->number_of_sector=floppydisk->floppySectorPerTrack;
 

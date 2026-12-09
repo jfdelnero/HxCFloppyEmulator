@@ -117,9 +117,9 @@ static HXCFE_SIDE* VFDpatchtrack(HXCFE* floppycontext,unsigned char * trackdata,
 	i = 0;
 	while(idamoffset[i])
 	{
-		floppycontext->hxc_printf(MSG_DEBUG,"IDAM Code : 0x%.8X",BIGENDIAN_DWORD(idamoffset[i]));
+		floppycontext->hxc_printf(MSG_DEBUG,"IDAM Code : 0x%.8X",BE32(idamoffset[i]));
 
-		j = BIGENDIAN_DWORD(idamoffset[i]);
+		j = BE32(idamoffset[i]);
 		if(j<0x3200-4)
 		{
 			trackclk[j]=0x0A;

@@ -164,10 +164,10 @@ static HXCFE_SIDE* decodestream(HXCFE* floppycontext,FILE * f,int track,short * 
 
 	hxc_fread(&dfibh, sizeof(dfi_block_header), f);
 
-	floppycontext->hxc_printf(MSG_INFO_1,"cylinder : 0x%.2X",BIGENDIAN_WORD( dfibh.cylinder));
-	floppycontext->hxc_printf(MSG_INFO_1,"head : %d",BIGENDIAN_WORD( dfibh.head ));
-	floppycontext->hxc_printf(MSG_INFO_1,"sector : %d",BIGENDIAN_WORD( dfibh.sector ));
-	floppycontext->hxc_printf(MSG_INFO_1,"data_length : 0x%.4X",BIGENDIAN_DWORD( dfibh.data_length ));
+	floppycontext->hxc_printf(MSG_INFO_1,"cylinder : 0x%.2X",BE16( dfibh.cylinder));
+	floppycontext->hxc_printf(MSG_INFO_1,"head : %d",BE16( dfibh.head ));
+	floppycontext->hxc_printf(MSG_INFO_1,"sector : %d",BE16( dfibh.sector ));
+	floppycontext->hxc_printf(MSG_INFO_1,"data_length : 0x%.4X",BE32( dfibh.data_length ));
 
 	freq = hxcfe_getEnvVarValue( floppycontext, "DFILOADER_SAMPLE_FREQUENCY_MHZ" );
 	tick_period = 10000;  // 10 ns per tick
@@ -188,18 +188,18 @@ static HXCFE_SIDE* decodestream(HXCFE* floppycontext,FILE * f,int track,short * 
 
 		hxcfe_FxStream_setFilterParameters(fxs,filterpasses,filter);
 
-		block_buf = malloc(BIGENDIAN_DWORD( dfibh.data_length ));
+		block_buf = malloc(BE32( dfibh.data_length ));
 		if(block_buf)
 		{
-			if( fread(block_buf,BIGENDIAN_DWORD( dfibh.data_length ),1,f) == 1 )
+			if( fread(block_buf,BE32( dfibh.data_length ),1,f) == 1 )
 			{
-				pulses_cnt = dfi_rev2_decode( NULL, NULL, BIGENDIAN_DWORD( dfibh.data_length ), block_buf, NULL);
+				pulses_cnt = dfi_rev2_decode( NULL, NULL, BE32( dfibh.data_length ), block_buf, NULL);
 
 				trackbuf_dword = malloc((pulses_cnt+1)*sizeof(uint32_t));
 				if(trackbuf_dword)
 				{
 					memset(trackbuf_dword,0x00,(pulses_cnt+1)*sizeof(uint32_t));
-					dfi_rev2_decode( NULL, NULL, BIGENDIAN_DWORD( dfibh.data_length ), block_buf, trackbuf_dword);
+					dfi_rev2_decode( NULL, NULL, BE32( dfibh.data_length ), block_buf, trackbuf_dword);
 
 					hxcfe_FxStream_setResolution(fxs, tick_period);
 
@@ -208,7 +208,7 @@ static HXCFE_SIDE* decodestream(HXCFE* floppycontext,FILE * f,int track,short * 
 					{
 						hxcfe_FxStream_AddIndex(fxs,track_dump,0,0,FXSTRM_INDEX_MAININDEX);
 
-						dfi_rev2_decode( fxs, track_dump, BIGENDIAN_DWORD( dfibh.data_length ), block_buf, NULL);
+						dfi_rev2_decode( fxs, track_dump, BE32( dfibh.data_length ), block_buf, NULL);
 
 						hxcfe_FxStream_ChangeSpeed(fxs,track_dump,timecoef);
 
@@ -365,29 +365,29 @@ int DFI_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 
 			memset(&dfibh, 0, sizeof(dfi_block_header) );
 
-			while(!feof(f) && (int)(ftell(f) + BIGENDIAN_DWORD( dfibh.data_length )) < filesize )
+			while(!feof(f) && (int)(ftell(f) + BE32( dfibh.data_length )) < filesize )
 			{
 				hxc_fread(&dfibh, sizeof(dfi_block_header), f);
 
 				#ifdef DFIDEBUG
 				imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"Checking DFI block...");
-				imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"cylinder : 0x%.2X",BIGENDIAN_WORD( dfibh.cylinder));
-				imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"head : %d",BIGENDIAN_WORD( dfibh.head ));
-				imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"sector : %d",BIGENDIAN_WORD( dfibh.sector ));
-				imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"data_length : 0x%.4X",BIGENDIAN_DWORD( dfibh.data_length ));
+				imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"cylinder : 0x%.2X",BE16( dfibh.cylinder));
+				imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"head : %d",BE16( dfibh.head ));
+				imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"sector : %d",BE16( dfibh.sector ));
+				imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"data_length : 0x%.4X",BE32( dfibh.data_length ));
 				#endif
 
-				if(maxtrack < BIGENDIAN_WORD( dfibh.cylinder))
+				if(maxtrack < BE16( dfibh.cylinder))
 				{
-					maxtrack = BIGENDIAN_WORD( dfibh.cylinder);
+					maxtrack = BE16( dfibh.cylinder);
 				}
 
-				if(maxtrack < BIGENDIAN_WORD( dfibh.head ))
+				if(maxtrack < BE16( dfibh.head ))
 				{
-					maxside = BIGENDIAN_WORD( dfibh.head );
+					maxside = BE16( dfibh.head );
 				}
 
-				fseek(f,ftell(f) + BIGENDIAN_DWORD( dfibh.data_length ),SEEK_SET);
+				fseek(f,ftell(f) + BE32( dfibh.data_length ),SEEK_SET);
 			}
 
 			nbtrack=(maxtrack-mintrack)+1;

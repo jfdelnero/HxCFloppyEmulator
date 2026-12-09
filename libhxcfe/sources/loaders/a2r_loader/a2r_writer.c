@@ -139,8 +139,8 @@ static void a2r_wbuf_u16(a2r_wbuf_t * b, uint16_t v)
 {
 	uint8_t t[2];
 
-	t[0] = (uint8_t)v;
-	t[1] = (uint8_t)(v >> 8);
+	PUT_LE16(&t, v);
+
 	a2r_wbuf_put( b, t, 2 );
 }
 
@@ -148,19 +148,9 @@ static void a2r_wbuf_u32(a2r_wbuf_t * b, uint32_t v)
 {
 	uint8_t t[4];
 
-	t[0] = (uint8_t)v;
-	t[1] = (uint8_t)(v >> 8);
-	t[2] = (uint8_t)(v >> 16);
-	t[3] = (uint8_t)(v >> 24);
-	a2r_wbuf_put( b, t, 4 );
-}
+	PUT_LE32(&t, v);
 
-static void a2r_set_u32(uint8_t * p, uint32_t v)
-{
-	p[0] = (uint8_t)v;
-	p[1] = (uint8_t)(v >> 8);
-	p[2] = (uint8_t)(v >> 16);
-	p[3] = (uint8_t)(v >> 24);
+	a2r_wbuf_put( b, t, 4 );
 }
 
 // Packed flux value : 255 bytes for each 255 ticks, then the remainder.
@@ -532,7 +522,7 @@ static int a2r_write_chunk(FILE * f, const char * id, uint8_t * data, uint32_t s
 	uint8_t header[A2R_CHUNK_HEADER_SIZE];
 
 	memcpy( header, id, 4 );
-	a2r_set_u32( &header[4], size );
+	PUT_LE32( &header[4], size );
 
 	if( fwrite( header, A2R_CHUNK_HEADER_SIZE, 1, f ) != 1 )
 		return -1;

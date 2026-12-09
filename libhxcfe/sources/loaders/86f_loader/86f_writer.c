@@ -404,8 +404,7 @@ static int f86_write_u16(FILE * f, uint16_t value)
 {
 	uint8_t buf[2];
 
-	buf[0] = (uint8_t)( value & 0xFF );
-	buf[1] = (uint8_t)( (value >> 8) & 0xFF );
+	PUT_LE16(&buf, value);
 
 	return ( fwrite(buf, 2, 1, f) == 1 ) ? 0 : -1;
 }
@@ -414,10 +413,7 @@ static int f86_write_u32(FILE * f, uint32_t value)
 {
 	uint8_t buf[4];
 
-	buf[0] = (uint8_t)( value & 0xFF );
-	buf[1] = (uint8_t)( (value >> 8) & 0xFF );
-	buf[2] = (uint8_t)( (value >> 16) & 0xFF );
-	buf[3] = (uint8_t)( (value >> 24) & 0xFF );
+	PUT_LE32(&buf, value);
 
 	return ( fwrite(buf, 4, 1, f) == 1 ) ? 0 : -1;
 }

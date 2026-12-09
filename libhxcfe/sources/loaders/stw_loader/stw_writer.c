@@ -59,10 +59,10 @@ int STW_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char * 
 	if(stwfile)
 	{
 		sprintf((char*)&stwheader.headername,"STW");
-		stwheader.version = BIGENDIAN_WORD( 0x0100 );
+		stwheader.version = BE16( 0x0100 );
 		stwheader.number_of_track = floppy->floppyNumberOfTrack;
 		stwheader.number_of_side = floppy->floppyNumberOfSide;
-		stwheader.bytes_per_tracks = BIGENDIAN_WORD(6256);
+		stwheader.bytes_per_tracks = BE16(6256);
 
 		imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"%d Tracks, %d side(s)",stwheader.number_of_track,stwheader.number_of_side);
 
@@ -81,7 +81,7 @@ int STW_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char * 
 		else
 			mfmsize=mfmsize/8;
 
-		stwheader.bytes_per_tracks = BIGENDIAN_WORD(mfmsize/2);
+		stwheader.bytes_per_tracks = BE16(mfmsize/2);
 
 		fwrite(&stwheader,sizeof(stwheader),1,stwfile);
 

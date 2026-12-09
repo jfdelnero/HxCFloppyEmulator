@@ -204,7 +204,7 @@ static HXCFE_SIDE* decodestream(HXCFE* floppycontext,FILE * f,int track,uint32_t
 
 					for(i=0;i<totallength;i++)
 					{
-						trackbuf[i] = BIGENDIAN_WORD( trackbuf[i] );
+						trackbuf[i] = BE16( trackbuf[i] );
 					}
 
 					realnumberofpulses = 0;

@@ -150,7 +150,7 @@ uint32_t write_scp_track(HXCFE_IMGLDR* imgldr_ctx,FILE *f,HXCFE_SIDE * track,uin
 
 			total_time += trackbuffer[i];
 
-			trackbuffer[i] = BIGENDIAN_WORD( trackbuffer[i] );
+			trackbuffer[i] = BE16( trackbuffer[i] );
 
 			i = (i + 1) & 0xFF;
 
@@ -171,9 +171,9 @@ uint32_t write_scp_track(HXCFE_IMGLDR* imgldr_ctx,FILE *f,HXCFE_SIDE * track,uin
 
 		if(strconv->index_event)
 		{
-			trkh->index_position[index].index_time = LITTLEENDIAN_DWORD(total_time);
-			trkh->index_position[index].track_length = LITTLEENDIAN_DWORD(size/2);
-			trkh->index_position[index].track_offset = LITTLEENDIAN_DWORD(offset);
+			trkh->index_position[index].index_time = LE32(total_time);
+			trkh->index_position[index].track_length = LE32(size/2);
+			trkh->index_position[index].track_offset = LE32(offset);
 
 			index++;
 		}
@@ -370,12 +370,12 @@ int SCP_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char * 
 
 			if(floppy->floppyNumberOfSide == 2)
 			{
-				tracksoffset[i] = LITTLEENDIAN_DWORD(ftell(f));
+				tracksoffset[i] = LE32(ftell(f));
 				write_scp_track(imgldr_ctx,f,floppy->tracks[i>>1]->sides[i&1],&track_checksum,i,scph.number_of_revolution);
 			}
 			else
 			{
-				tracksoffset[i * 2] = LITTLEENDIAN_DWORD(ftell(f));
+				tracksoffset[i * 2] = LE32(ftell(f));
 				write_scp_track(imgldr_ctx,f,floppy->tracks[i]->sides[0],&track_checksum,i * 2,scph.number_of_revolution);
 			}
 
@@ -387,7 +387,7 @@ int SCP_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char * 
 		file_checksum = update_checksum(file_checksum,(unsigned char*)&tracksoffset,sizeof(tracksoffset));
 
 		fseek(f,0,SEEK_SET);
-		scph.file_data_checksum = LITTLEENDIAN_DWORD(file_checksum);
+		scph.file_data_checksum = LE32(file_checksum);
 		fwrite(&scph,sizeof(scp_header),1,f);
 
 		hxc_fclose(f);

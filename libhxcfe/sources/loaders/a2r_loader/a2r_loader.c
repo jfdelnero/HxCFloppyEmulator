@@ -110,16 +110,6 @@ typedef struct a2r_ctx_t_
 	int          info_found;
 }a2r_ctx_t;
 
-static uint16_t a2r_get_u16(uint8_t * p)
-{
-	return (uint16_t)( p[0] | ( p[1] << 8 ) );
-}
-
-static uint32_t a2r_get_u32(uint8_t * p)
-{
-	return (uint32_t)p[0] | ( (uint32_t)p[1] << 8 ) | ( (uint32_t)p[2] << 16 ) | ( (uint32_t)p[3] << 24 );
-}
-
 int A2R_libIsValidDiskFile( HXCFE_IMGLDR * imgldr_ctx, HXCFE_IMGLDR_FILEINFOS * imgfile )
 {
 	a2r_header * a2rh;
@@ -184,8 +174,8 @@ static int a2r_parse_strm(HXCFE * hxcfe, a2r_ctx_t * ctx, uint8_t * chunk, uint3
 		capt.source = A2R_SRC_STRM;
 		capt.location = chunk[ofs];
 		capt.type = chunk[ofs + 1];
-		capt.data_size = a2r_get_u32( &chunk[ofs + 2] );
-		capt.loop_point = a2r_get_u32( &chunk[ofs + 6] );
+		capt.data_size = GET_LE32( &chunk[ofs + 2] );
+		capt.loop_point = GET_LE32( &chunk[ofs + 6] );
 		capt.tick_ps = A2R2_TICK_PERIOD_PS;
 		ofs += A2R2_CAPTURE_HEADER_SIZE;
 
@@ -219,7 +209,7 @@ static int a2r_parse_rwcp_slvd(HXCFE * hxcfe, a2r_ctx_t * ctx, uint8_t * chunk, 
 	if( size < A2R3_CHUNK_SUBHEADER_SIZE )
 		return HXCFE_NOERROR;
 
-	tick_ps = a2r_get_u32( &chunk[1] );
+	tick_ps = GET_LE32( &chunk[1] );
 	if( !tick_ps )
 	{
 		hxcfe->hxc_printf(MSG_WARNING,"A2R %s : null resolution ! Using %d ps.",slvd?"SLVD":"RWCP",A2R3_DEFAULT_TICK_PERIOD_PS);
@@ -252,7 +242,7 @@ static int a2r_parse_rwcp_slvd(HXCFE * hxcfe, a2r_ctx_t * ctx, uint8_t * chunk, 
 
 			capt.source = A2R_SRC_SLVD;
 			capt.type = A2R_CAPTURE_TIMING;
-			capt.location = a2r_get_u16( &chunk[ofs + 1] );
+			capt.location = GET_LE16( &chunk[ofs + 1] );
 			capt.mirror_out = chunk[ofs + 3];
 			capt.mirror_in = chunk[ofs + 4];
 			capt.nb_index = chunk[ofs + 11];
@@ -265,7 +255,7 @@ static int a2r_parse_rwcp_slvd(HXCFE * hxcfe, a2r_ctx_t * ctx, uint8_t * chunk, 
 
 			capt.source = A2R_SRC_RWCP;
 			capt.type = chunk[ofs + 1];
-			capt.location = a2r_get_u16( &chunk[ofs + 2] );
+			capt.location = GET_LE16( &chunk[ofs + 2] );
 			capt.nb_index = chunk[ofs + 4];
 			ofs += 5;
 		}
@@ -279,7 +269,7 @@ static int a2r_parse_rwcp_slvd(HXCFE * hxcfe, a2r_ctx_t * ctx, uint8_t * chunk, 
 		capt.index = &chunk[ofs];
 		ofs += capt.nb_index * 4;
 
-		capt.data_size = a2r_get_u32( &chunk[ofs] );
+		capt.data_size = GET_LE32( &chunk[ofs] );
 		ofs += 4;
 
 		if( capt.data_size > size - ofs )
@@ -487,7 +477,7 @@ static HXCFE_SIDE * a2r_import_capture(HXCFE_IMGLDR * imgldr_ctx, a2r_ctx_t * ct
 			{
 				for( i = 0; i < (uint32_t)capt->nb_index && nb_idx < A2R_MAX_INDEX; i++ )
 				{
-					index_ticks[nb_idx] = a2r_get_u32( &capt->index[i * 4] );
+					index_ticks[nb_idx] = GET_LE32( &capt->index[i * 4] );
 					// Hard sectored disk : hsc + 1 signals per rotation.
 					index_main[nb_idx++] = ( hsc ? ( ( i % ( hsc + 1 ) ) == (uint32_t)hsc ) : 1 );
 				}
@@ -511,7 +501,7 @@ static HXCFE_SIDE * a2r_import_capture(HXCFE_IMGLDR * imgldr_ctx, a2r_ctx_t * ct
 				{
 					for( i = 0; i < (uint32_t)capt->nb_index && nb_idx < A2R_MAX_INDEX; i++ )
 					{
-						index_ticks[nb_idx] = (uint32_t)( ( a2r_get_u32( &capt->index[i * 4] ) % loop_ticks ) + ( k * loop_ticks ) );
+						index_ticks[nb_idx] = (uint32_t)( ( GET_LE32( &capt->index[i * 4] ) % loop_ticks ) + ( k * loop_ticks ) );
 						index_main[nb_idx++] = ( hsc ? ( ( i % ( hsc + 1 ) ) == (uint32_t)hsc ) : 1 );
 					}
 				}
@@ -786,7 +776,7 @@ int A2R_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 	foffset = A2R_HEADER_SIZE;
 	while( filesize - foffset >= A2R_CHUNK_HEADER_SIZE )
 	{
-		chunk_size = a2r_get_u32( &file_buffer[foffset + 4] );
+		chunk_size = GET_LE32( &file_buffer[foffset + 4] );
 		chunk = &file_buffer[foffset + A2R_CHUNK_HEADER_SIZE];
 
 		if( chunk_size > filesize - foffset - A2R_CHUNK_HEADER_SIZE )

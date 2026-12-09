@@ -509,7 +509,6 @@ int AFI_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char * 
 			tempcrc=getcrc(&afiinfo,sizeof(AFIIMGINFO),0,0);
 			fwrite(&tempcrc,sizeof(tempcrc),1,hxcafifile);            //temporary crc
 
-
 			temp_fileptr=ftell(hxcafifile);
 			fseek(hxcafifile,0,SEEK_SET);
 			afiheader.header_crc=getcrc(&afiheader,sizeof(afiheader)-2,0,0);

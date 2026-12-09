@@ -106,7 +106,7 @@ int CopyQm_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,
 	unsigned int filesize;
 	int ret;
 
-	int   i;
+	int i;
 	unsigned char* flatimg;
 	unsigned char  checksum;
 	uint32_t  crc,crc32,comentlen;
@@ -156,14 +156,14 @@ int CopyQm_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,
 		}
 
 		/* I'm guessing sector size is at 3. Expandqm thinks 7 */
-		rawcfg.sector_size = get_u16( fileheader, 0x03 );
+		rawcfg.sector_size = GET_LE16( &fileheader[0x03] );
 		/* Number of sectors 0x0B-0x0C, strange number for non-blind, often 116 */
-		//qm_self->qm_h_nbr_sectors = get_u16( header, 0x0b );
+		//qm_self->qm_h_nbr_sectors = GET_LE16( &fileheader[0x0b] );
 
 		/* Number of sectors per track */
-		rawcfg.number_of_sectors_per_track = get_u16( fileheader, 0x10 );
+		rawcfg.number_of_sectors_per_track = GET_LE16( &fileheader[0x10] );
 		/* Number of heads */
-		rawcfg.number_of_sides = get_u16( fileheader, 0x12 );
+		rawcfg.number_of_sides = GET_LE16( &fileheader[0x12] );
 		/* Blind or not */
 		//qm_self->qm_h_blind = fileheader[0x58];
 		/* Density - 0 is DD, 1 means HD */
@@ -180,9 +180,9 @@ int CopyQm_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,
 		/* Number of total tracks */
 		rawcfg.number_of_tracks = fileheader[0x5b];
 		/* CRC 0x5c - 0x5f */
-		crc32 = get_u32( fileheader, 0x5c );
+		crc32 = GET_LE32(&fileheader[0x5C]);
 		/* Length of comment */
-		comentlen = get_u16( fileheader, 0x6f );
+		comentlen = GET_LE16( &fileheader[0x6f] );
 		/* 0x71 is first sector number - 1 */
 		//qm_self->qm_h_secbase = (signed char)(fileheader[0x71]);
 		/* 0x74 is interleave, I think. Normally 1, but 0 for old copyqm */
@@ -262,7 +262,13 @@ int CopyQm_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,
 			}
 			else
 			{
-				int length = get_i16( lengthBuf, 0 );
+				unsigned short tmp_length;
+				short length;
+
+				// raw to signed conversion
+				tmp_length = GET_LE16(&lengthBuf);
+				memcpy(&length, &tmp_length, 2);
+
 				if ( length < 0 )
 				{
 					/* Negative number - next byte is repeated (-length) times */
@@ -356,5 +362,4 @@ int CopyQm_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,void * r
 			plug_ext
 			);
 }
-
 

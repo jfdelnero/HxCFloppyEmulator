@@ -103,14 +103,14 @@ int PRI_libIsValidDiskFile( HXCFE_IMGLDR * imgldr_ctx, HXCFE_IMGLDR_FILEINFOS * 
 	{
 		fileheader = (pri_chunk_header*)imgfile->file_header;
 
-		if( ( fileheader->chunk_id != CHUNKID_PRI ) || ( BIGENDIAN_DWORD(fileheader->size) != 4 ) )
+		if( ( fileheader->chunk_id != CHUNKID_PRI ) || ( BE32(fileheader->size) != 4 ) )
 		{
 			imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"PRI_libIsValidDiskFile : non PRI file (bad header)!");
 			return HXCFE_BADFILE;
 		}
 		else
 		{
-			crc32 = pri_crc ((void*)fileheader, sizeof(pri_chunk_header) + BIGENDIAN_DWORD(fileheader->size) + 4, 0x00000000);
+			crc32 = pri_crc ((void*)fileheader, sizeof(pri_chunk_header) + BE32(fileheader->size) + 4, 0x00000000);
 			if(!crc32)
 			{
 				imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"PRI_libIsValidDiskFile : PRI file !");
@@ -186,7 +186,7 @@ int PRI_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 
 		crc32 = 0;
 		ret = 1;
-		for(i=0;i<(sizeof(pri_chunk_header) + BIGENDIAN_DWORD(chunk.size) + 4) && ret;i++)
+		for(i=0;i<(sizeof(pri_chunk_header) + BE32(chunk.size) + 4) && ret;i++)
 		{
 			b = get_byte( &file, offset + i, &ret);
 			crc32 = pri_crc ((void*)&b, 1, crc32);
@@ -215,8 +215,8 @@ int PRI_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 
 				read_buf( &file, offset + sizeof(pri_chunk_header), &textbuf, sizeof(textbuf) );
 
-				if( BIGENDIAN_DWORD(chunk.size) < sizeof(textbuf) )
-					textbuf[BIGENDIAN_DWORD(chunk.size)] = 0;
+				if( BE32(chunk.size) < sizeof(textbuf) )
+					textbuf[BE32(chunk.size)] = 0;
 				else
 					textbuf[sizeof(textbuf) - 1] = 0;
 
@@ -228,10 +228,10 @@ int PRI_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 
 				read_buf( &file, offset + sizeof(pri_chunk_header), &track, sizeof(pri_track) );
 
-				track.cylinder = BIGENDIAN_DWORD(track.cylinder);
-				track.head = BIGENDIAN_DWORD(track.head);
-				track.track_len = BIGENDIAN_DWORD(track.track_len);
-				track.bitclock_rate = BIGENDIAN_DWORD(track.bitclock_rate);
+				track.cylinder = BE32(track.cylinder);
+				track.head = BE32(track.head);
+				track.track_len = BE32(track.track_len);
+				track.bitclock_rate = BE32(track.bitclock_rate);
 
 				imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"Chunk : Track");
 				imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"Cylinder : %d, Head : %d, Track lenght : %d, Rate : %d", track.cylinder, track.head, track.track_len, track.bitclock_rate );
@@ -259,12 +259,12 @@ int PRI_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 			break;
 
 			case CHUNKID_DATA:
-				imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"Chunk : DATA, Size : %d", BIGENDIAN_DWORD(chunk.size));
+				imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"Chunk : DATA, Size : %d", BE32(chunk.size));
 
-				currentcylinder->sides[track.head] = tg_alloctrack(track.bitclock_rate / 2, UNKNOWN_ENCODING, rpm, BIGENDIAN_DWORD(chunk.size)*8,2500,-2500,TG_ALLOCTRACK_ALLOCFLAKEYBUFFER|TG_ALLOCTRACK_ALLOCTIMIMGBUFFER);
+				currentcylinder->sides[track.head] = tg_alloctrack(track.bitclock_rate / 2, UNKNOWN_ENCODING, rpm, BE32(chunk.size)*8,2500,-2500,TG_ALLOCTRACK_ALLOCFLAKEYBUFFER|TG_ALLOCTRACK_ALLOCTIMIMGBUFFER);
 				curside = currentcylinder->sides[track.head];
 
-				for(i=0;i<BIGENDIAN_DWORD(chunk.size);i++)
+				for(i=0;i<BE32(chunk.size);i++)
 				{
 					curside->databuffer[i] = get_byte( &file, offset + sizeof(pri_chunk_header) + i, &ret);
 				}
@@ -273,14 +273,14 @@ int PRI_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 			case CHUNKID_WEAK:
 				imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"Chunk : WEAK");
 
-				uint32_t weakoffset = BIGENDIAN_DWORD( get_ulong( &file, offset + sizeof(pri_chunk_header), &ret) );
+				uint32_t weakoffset = BE32( get_ulong( &file, offset + sizeof(pri_chunk_header), &ret) );
 				uint32_t mask;
 
 				if( curside )
 				{
-					for(i=0;i<(BIGENDIAN_DWORD(chunk.size) - 4);i++)
+					for(i=0;i<(BE32(chunk.size) - 4);i++)
 					{
-						mask =  BIGENDIAN_DWORD(get_ulong( &file, offset + sizeof(pri_chunk_header) + 4 + i, &ret));
+						mask =  BE32(get_ulong( &file, offset + sizeof(pri_chunk_header) + 4 + i, &ret));
 						for(int j=0;j<8;j++)
 						{
 							if( mask & ( 0x80 >> j ) )
@@ -293,14 +293,14 @@ int PRI_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 			case CHUNKID_BCLK:
 				imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"Chunk : BCLK");
 
-				uint32_t bclkoffset = BIGENDIAN_DWORD( get_ulong( &file, offset + sizeof(pri_chunk_header), &ret) );
+				uint32_t bclkoffset = BE32( get_ulong( &file, offset + sizeof(pri_chunk_header), &ret) );
 				uint32_t bclk;
 
 				if( curside )
 				{
-					for(i=0;i<(BIGENDIAN_DWORD(chunk.size) - 4) / 4;i++)
+					for(i=0;i<(BE32(chunk.size) - 4) / 4;i++)
 					{
-						bclk =  BIGENDIAN_DWORD(get_ulong( &file, offset + sizeof(pri_chunk_header) + 4 + i, &ret));
+						bclk =  BE32(get_ulong( &file, offset + sizeof(pri_chunk_header) + 4 + i, &ret));
 						if(bclk)
 						{
 							curside->timingbuffer[((bclkoffset + i)>>3) % curside->tracklen] = (uint32_t)(((float)bclk / (float)65536) * (float)track.bitclock_rate);
@@ -318,7 +318,7 @@ int PRI_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 			break;
 		}
 
-		offset += ( sizeof(pri_chunk_header) + BIGENDIAN_DWORD(chunk.size) + 4);
+		offset += ( sizeof(pri_chunk_header) + BE32(chunk.size) + 4);
 	}
 
 	close_file(&file);

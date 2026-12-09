@@ -82,16 +82,6 @@ typedef struct f86_trkinfo_t_
 	uint8_t  * surface;
 }f86_trkinfo_t;
 
-static uint16_t f86_get_u16(uint8_t * p)
-{
-	return (uint16_t)( p[0] | (p[1] << 8) );
-}
-
-static uint32_t f86_get_u32(uint8_t * p)
-{
-	return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
-}
-
 // Track data array size in bytes. (86Box d86f_get_array_size())
 static uint32_t f86_get_array_size(uint16_t disk_flags, int32_t extra_bit_cells)
 {
@@ -413,7 +403,7 @@ int F86_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 		goto error;
 	}
 
-	disk_flags = f86_get_u16( &file_buffer[6] );
+	disk_flags = GET_LE16( &file_buffer[6] );
 
 	imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"86F revision : %d.%.2d, disk flags : 0x%.4X",file_buffer[5],file_buffer[4],disk_flags);
 
@@ -454,7 +444,7 @@ int F86_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 	nb_file_tracks = 0;
 	for( entry = 0; entry < nb_entries; entry++ )
 	{
-		offset = f86_get_u32( &file_buffer[ F86_HEADER_SIZE + (entry * 4) ] );
+		offset = GET_LE32( &file_buffer[ F86_HEADER_SIZE + (entry * 4) ] );
 		if( !offset )
 			continue;
 
@@ -470,13 +460,13 @@ int F86_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 		trk = &trks[entry];
 		p = &file_buffer[offset];
 
-		trk->flags = f86_get_u16( p );
+		trk->flags = GET_LE16( p );
 		p += 2;
 
 		extra_bit_cells = 0;
 		if( disk_flags & F86_DISKFLAG_BITCELL_COUNT )
 		{
-			extra_bit_cells = (int32_t)f86_get_u32( p );
+			extra_bit_cells = (int32_t)GET_LE32( p );
 			p += 4;
 
 			if( ( disk_flags & ( F86_DISKFLAG_TOTAL_BITCELLS | F86_DISKFLAG_RPM_MASK ) ) != F86_DISKFLAG_TOTAL_BITCELLS )
@@ -489,7 +479,7 @@ int F86_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 			}
 		}
 
-		trk->index_position = f86_get_u32( p );
+		trk->index_position = GET_LE32( p );
 		p += 4;
 
 		trk->array_size = f86_get_array_size( disk_flags, extra_bit_cells );

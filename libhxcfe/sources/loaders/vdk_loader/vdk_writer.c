@@ -93,7 +93,7 @@ int VDK_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char * 
 		memset(&header,0,sizeof(vdk_header));
 
 		memcpy(&header.signature,"dk",2);
-		header.header_size = LITTLEENDIAN_WORD(sizeof(vdk_header));
+		header.header_size = LE16(sizeof(vdk_header));
 		header.version = 0x10;
 		header.comp_version = 0x10;
 		header.file_source_id = 0x00;

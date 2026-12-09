@@ -164,8 +164,8 @@ int MSA_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char * 
 	msah.sign[0] = 0xE;
 	msah.sign[1] = 0xF;
 
-	msah.number_of_side = BIGENDIAN_WORD( (floppy->floppyNumberOfSide - 1));
-	msah.number_of_track = BIGENDIAN_WORD( (floppy->floppyNumberOfTrack - 1));
+	msah.number_of_side = BE16( (floppy->floppyNumberOfSide - 1));
+	msah.number_of_track = BE16( (floppy->floppyNumberOfTrack - 1));
 
 	nbsector = 0;
 
@@ -243,22 +243,22 @@ int MSA_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char * 
 		i--;
 	}while(i);
 
-	msah.number_of_sector_per_track = BIGENDIAN_WORD(nbsector);
-	msah.number_of_track = BIGENDIAN_WORD( maxtrack );
+	msah.number_of_sector_per_track = BE16(nbsector);
+	msah.number_of_track = BE16( maxtrack );
 
 	switch(sidesflags)
 	{
 		case 0x00:
-			msah.number_of_side = BIGENDIAN_WORD(0);
+			msah.number_of_side = BE16(0);
 		break;
 		case 0x01:
-			msah.number_of_side = BIGENDIAN_WORD(0);
+			msah.number_of_side = BE16(0);
 		break;
 		case 0x02:
-			msah.number_of_side = BIGENDIAN_WORD(0);
+			msah.number_of_side = BE16(0);
 		break;
 		case 0x03:
-			msah.number_of_side = BIGENDIAN_WORD(1);
+			msah.number_of_side = BE16(1);
 		break;
 	}
 
@@ -281,11 +281,11 @@ int MSA_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char * 
 			ss = hxcfe_initSectorAccess(imgldr_ctx->hxcfe,floppy);
 			if(ss)
 			{
-				for(j = 0; (j < (int)BIGENDIAN_WORD(msah.number_of_track)+1); j++)
+				for(j = 0; (j < (int)BE16(msah.number_of_track)+1); j++)
 				{
-					for(i = 0; i < (int)BIGENDIAN_WORD(msah.number_of_side)+1; i++)
+					for(i = 0; i < (int)BE16(msah.number_of_side)+1; i++)
 					{
-						hxcfe_imgCallProgressCallback(imgldr_ctx,(j<<1) | (i&1),BIGENDIAN_WORD(msah.number_of_track)*2 );
+						hxcfe_imgCallProgressCallback(imgldr_ctx,(j<<1) | (i&1),BE16(msah.number_of_track)*2 );
 
 						memset(packed_track,0,nbsector * 512 * 4);
 						memset(flat_track,0,nbsector * 512);

@@ -152,7 +152,7 @@ int H17_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 			case BLKID_DskF:
 				memset((void*)&DskF,0,sizeof(DskF));
 
-				size = BIGENDIAN_DWORD(blk.lenght);
+				size = BE32(blk.lenght);
 				if(size > sizeof(DskF) )
 					size = sizeof(DskF);
 
@@ -163,7 +163,7 @@ int H17_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 			case BLKID_Parm:
 				memset((void*)&Parm,0,sizeof(Parm));
 
-				size = BIGENDIAN_DWORD(blk.lenght);
+				size = BE32(blk.lenght);
 				if(size > sizeof(Parm) )
 					size = sizeof(Parm);
 
@@ -174,7 +174,7 @@ int H17_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 			case BLKID_Date:
 				memset((void*)&str_tmp,0,sizeof(str_tmp));
 
-				size = BIGENDIAN_DWORD(blk.lenght);
+				size = BE32(blk.lenght);
 				if(size >= sizeof(str_tmp) )
 					size = sizeof(str_tmp) - 1;
 
@@ -185,7 +185,7 @@ int H17_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 			case BLKID_Imgr:
 				memset((void*)&str_tmp,0,sizeof(str_tmp));
 
-				size = BIGENDIAN_DWORD(blk.lenght);
+				size = BE32(blk.lenght);
 				if(size >= sizeof(str_tmp) )
 					size = sizeof(str_tmp) - 1;
 
@@ -196,7 +196,7 @@ int H17_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 			case BLKID_Prog:
 				memset((void*)&str_tmp,0,sizeof(str_tmp));
 
-				size = BIGENDIAN_DWORD(blk.lenght);
+				size = BE32(blk.lenght);
 				if(size >= sizeof(str_tmp) )
 					size = sizeof(str_tmp) - 1;
 
@@ -213,7 +213,7 @@ int H17_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 			case BLKID_Labl:
 				memset((void*)&str_tmp,0,sizeof(str_tmp));
 
-				size = BIGENDIAN_DWORD(blk.lenght);
+				size = BE32(blk.lenght);
 				if(size >= sizeof(str_tmp) )
 					size = sizeof(str_tmp) - 1;
 
@@ -224,7 +224,7 @@ int H17_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 			case BLKID_Comm:
 				memset((void*)&str_tmp,0,sizeof(str_tmp));
 
-				size = BIGENDIAN_DWORD(blk.lenght);
+				size = BE32(blk.lenght);
 				if(size >= sizeof(str_tmp) )
 					size = sizeof(str_tmp) - 1;
 
@@ -235,7 +235,7 @@ int H17_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 			case BLKID_SecM:
 				imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"H17_libLoad_DiskFile : BLKID_SecM");
 
-				size = BIGENDIAN_DWORD(blk.lenght);
+				size = BE32(blk.lenght);
 				if(size)
 				{
 					sector_metadata = (uint8_t*)malloc(size);
@@ -254,7 +254,7 @@ int H17_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 			break;
 		}
 
-		block_pos += (sizeof(h17_block) + BIGENDIAN_DWORD(blk.lenght) );
+		block_pos += (sizeof(h17_block) + BE32(blk.lenght) );
 
 		fseek(f, block_pos, SEEK_SET);
 
@@ -406,7 +406,7 @@ int H17_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 									sectorconfig[k].alternate_datamark = 0x00;
 								}
 
-								fseek (f , BIGENDIAN_DWORD(sect_meta->Offset) , SEEK_SET);
+								fseek (f , BE32(sect_meta->Offset) , SEEK_SET);
 
 								hxc_fread(&trackdata[k*sectorsize],sectorsize,f);
 							}
@@ -431,7 +431,7 @@ int H17_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 			break;
 		}
 
-		block_pos += (sizeof(h17_block) + BIGENDIAN_DWORD(blk.lenght) );
+		block_pos += (sizeof(h17_block) + BE32(blk.lenght) );
 
 		fseek(f, block_pos, SEEK_SET);
 
