@@ -136,7 +136,7 @@ DISKLOADERPLUGINS = raw_amiga.o raw_iso.o copyqm_loader.o crctable.o adf_loader.
 					sdd_speccydos_loader.o arburg_raw_loader.o scp_loader.o bmp_loader.o northstar_loader.o  xml_loader.o flppcm_loader.o stw_loader.o \
 					vfddat_loader.o ana_loader.o atr_loader.o atr_writer.o hfev3_loader.o hfev3_trackgen.o heathkit_loader.o h17_loader.o sdu_loader.o xml_db_loader.o \
 					streamhfe_loader.o qd_loader.o ipf_loader.o ipf_decoder.o capslibloader.o hxcstream_loader.o hxcstream.o dfi_loader.o a2r_loader.o \
-					micraln_loader.o fdx_loader.o 86f_loader.o logicanalyzer_loader.o apple2_2mg_loader.o dim_x68k_loader.o woz_loader.o \
+					micraln_loader.o fdx_loader.o 86f_loader.o logicanalyzer_loader.o apple2_2mg_loader.o dim_x68k_loader.o dim_x68k_writer.o woz_loader.o \
 					mfi_loader.o pri_loader.o
 
 DISKWRITERPLUGINS = cpcdsk_writer.o flexdsk_writer.o hplif_writer.o mfm_writer.o hfe_writer.o raw_writer.o afi_writer.o exthfe_writer.o imd_writer.o vtr_writer.o \
@@ -765,6 +765,9 @@ hdm_loader.o : $(BASEDIR)/loaders/hdm_loader/hdm_loader.c $(BASEDIR)/loaders/hdm
 	$(CC) -o $@ -c $< $(CFLAGS)
 
 dim_x68k_loader.o : $(BASEDIR)/loaders/dim_x68k_loader/dim_x68k_loader.c $(BASEDIR)/loaders/dim_x68k_loader/dim_x68k_loader.h
+	$(CC) -o $@ -c $< $(CFLAGS)
+
+dim_x68k_writer.o : $(BASEDIR)/loaders/dim_x68k_loader/dim_x68k_writer.c $(BASEDIR)/loaders/dim_x68k_loader/dim_x68k_writer.h
 	$(CC) -o $@ -c $< $(CFLAGS)
 
 emuii_loader.o : $(BASEDIR)/loaders/emuii_loader/emuii_loader.c $(BASEDIR)/loaders/emuii_loader/emuii_loader.h

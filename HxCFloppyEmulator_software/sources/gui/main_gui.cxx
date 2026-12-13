@@ -174,6 +174,7 @@ const char * plugid_lst[]=
 	PLUGIN_APPLE2_PO,
 	PLUGIN_APPLE2_NIB,
 	PLUGIN_FDX68_FDX,
+	PLUGIN_X68000_DIM,
 	PLUGIN_APPLESAUCE_A2R,
 	PLUGIN_86BOX_86F,
 	PLUGIN_FLEX_DSK,
@@ -639,6 +640,7 @@ void save_file_image(Fl_Widget * w, void * fc_ptr)
 					"Apple II PO (ProDos) file\t*.po\n"
 					"Apple II NIB file\t*.nib\n"
 					"FDX68 file (raw)\t*.fdx\n"
+					"X68000 DIM file\t*.dim\n"
 					"AppleSauce A2R file (a2r)\t*.a2r\n"
 					"86Box 86F file\t*.86f\n"
 					"FLEX (6800/6809) raw DSK file\t*.dsk\n"

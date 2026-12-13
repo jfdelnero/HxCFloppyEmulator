@@ -145,6 +145,7 @@ ff_type ff_type_list[]=
 	{ FF_APPLEII_PO,"PO - Apple II file image (ProDos)",PLUGIN_APPLE2_PO,".po"},
 	{ FF_APPLEII_NIB,"NIB - Apple II nibble file image",PLUGIN_APPLE2_NIB,".nib"},
 	{ FF_FDX68_RAWFDX,"FDX - FDX68 raw file image (ProDos)",PLUGIN_FDX68_FDX,".fdx"},
+	{ FF_X68000_DIM,"DIM - X68000 DIM file format",PLUGIN_X68000_DIM,".dim"},
 	{ FF_A2R,"A2R - AppleSauce A2R",PLUGIN_APPLESAUCE_A2R,".a2r"},
 	{ FF_86F,"86F - 86Box 86F",PLUGIN_86BOX_86F,".86f"},
 	{ FF_FLEXDSK,"DSK - FLEX (6800/6809) raw file image",PLUGIN_FLEX_DSK,".dsk"},

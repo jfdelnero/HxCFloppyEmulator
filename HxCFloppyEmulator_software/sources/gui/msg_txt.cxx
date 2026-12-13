@@ -189,6 +189,7 @@ Fl_Menu_Item format_choices[]=
 	{ "PO - Apple II file image (ProDos)",0,format_choice_cb,(void*)PLUGIN_APPLE2_PO},
 	{ "NIB - Apple II nibble file image",0,format_choice_cb,(void*)PLUGIN_APPLE2_NIB},
 	{ "FDX - FDX68 raw file image (ProDos)",0,format_choice_cb,(void*)PLUGIN_FDX68_FDX},
+	{ "DIM - X68000 DIM file format",0,format_choice_cb,(void*)PLUGIN_X68000_DIM},
 	{ "A2R - AppleSauce A2R",0,format_choice_cb,(void*)PLUGIN_APPLESAUCE_A2R},
 	{ "86F - 86Box 86F",0,format_choice_cb,(void*)PLUGIN_86BOX_86F},
 	{ "DSK - FLEX (6800/6809) raw file image",0,format_choice_cb,(void*)PLUGIN_FLEX_DSK},
