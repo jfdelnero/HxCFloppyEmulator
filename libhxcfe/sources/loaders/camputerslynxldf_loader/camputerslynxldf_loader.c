@@ -57,6 +57,7 @@
 #include "floppy_utils.h"
 
 #include "camputerslynxldf_loader.h"
+#include "camputerslynxldf_writer.h"
 
 #include "libhxcadaptor.h"
 
@@ -133,9 +134,18 @@ int CAMPUTERSLYNX_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * flop
 
 		trackformat=IBMFORMAT_DD;
 		floppydisk->floppyiftype=GENERIC_SHUGART_DD_FLOPPYMODE;
-		floppydisk->tracks=(HXCFE_CYLINDER**)malloc(sizeof(HXCFE_CYLINDER*)*floppydisk->floppyNumberOfTrack+1);
+		// +1 : dummy track added at the end.
+		floppydisk->tracks=(HXCFE_CYLINDER**)calloc(1,sizeof(HXCFE_CYLINDER*)*(floppydisk->floppyNumberOfTrack+1));
 		imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"rpm %d bitrate:%d track:%d side:%d sector:%d",rpm,floppydisk->floppyBitRate,floppydisk->floppyNumberOfTrack,floppydisk->floppyNumberOfSide,floppydisk->floppySectorPerTrack);
-		trackdata=(unsigned char*)malloc(sectorsize*floppydisk->floppySectorPerTrack);
+		trackdata=(unsigned char*)calloc(1,sectorsize*floppydisk->floppySectorPerTrack);
+		if( !floppydisk->tracks || !trackdata )
+		{
+			free(floppydisk->tracks);
+			floppydisk->tracks = NULL;
+			free(trackdata);
+			hxc_fclose(f);
+			return HXCFE_INTERNALERROR;
+		}
 		i = 0;
 		for(j=0;j<floppydisk->floppyNumberOfTrack;j++)
 		{
@@ -205,7 +215,7 @@ int CAMPUTERSLYNX_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,v
 	{
 		(ISVALIDDISKFILE)   CAMPUTERSLYNX_libIsValidDiskFile,
 		(LOADDISKFILE)      CAMPUTERSLYNX_libLoad_DiskFile,
-		(WRITEDISKFILE)     0,
+		(WRITEDISKFILE)     CAMPUTERSLYNX_libWrite_DiskFile,
 		(GETPLUGININFOS)    CAMPUTERSLYNX_libGetPluginInfo
 	};
 

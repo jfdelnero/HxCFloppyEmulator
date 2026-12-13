@@ -130,7 +130,7 @@ DISKLOADERPLUGINS = raw_amiga.o raw_iso.o copyqm_loader.o crctable.o adf_loader.
 					ensoniq_mirage_loader.o sad_loader.o jv3_loader.o stt_loader.o prophet_loader.o teledisk_loader.o td0_lzss.o \
 					emuii_raw_loader.o emuii_raw_writer.o emuii_loader.o emui_raw_loader.o emui_raw_writer.o \
 					jvc_loader.o dim_loader.o ti99v9t9_loader.o d81_loader.o  acornadf_loader.o acornadf_writer.o \
-					camputerslynxldf_loader.o vegasdsk_loader.o dmk_loader.o oldextadf_loader.o extadf_loader.o fdi_loader.o fdi_nec_loader.o \
+					camputerslynxldf_loader.o camputerslynxldf_writer.o vegasdsk_loader.o dmk_loader.o oldextadf_loader.o extadf_loader.o fdi_loader.o fdi_nec_loader.o \
 					ssd_dsd_loader.o adl_loader.o krz_loader.o w30_loader.o fei_loader.o svd_loader.o gkh_loader.o imz_loader.o raw_loader.o \
 					system24_loader.o kryofluxstream_loader.o kryofluxstream.o fzf_loader.o apple2_nib_loader.o apple2_nib_writer.o apple2_do_loader.o \
 					sdd_speccydos_loader.o arburg_raw_loader.o scp_loader.o bmp_loader.o northstar_loader.o  xml_loader.o flppcm_loader.o stw_loader.o \
@@ -598,6 +598,9 @@ krz_loader.o : $(BASEDIR)/loaders/krz_loader/krz_loader.c $(BASEDIR)/loaders/krz
 	$(CC) -o $@ -c $< $(CFLAGS)
 
 camputerslynxldf_loader.o : $(BASEDIR)/loaders/camputerslynxldf_loader/camputerslynxldf_loader.c $(BASEDIR)/loaders/camputerslynxldf_loader/camputerslynxldf_loader.h
+	$(CC) -o $@ -c $< $(CFLAGS)
+
+camputerslynxldf_writer.o : $(BASEDIR)/loaders/camputerslynxldf_loader/camputerslynxldf_writer.c $(BASEDIR)/loaders/camputerslynxldf_loader/camputerslynxldf_writer.h
 	$(CC) -o $@ -c $< $(CFLAGS)
 
 vegasdsk_loader.o : $(BASEDIR)/loaders/vegasdsk_loader/vegasdsk_loader.c $(BASEDIR)/loaders/vegasdsk_loader/vegasdsk_loader.h
