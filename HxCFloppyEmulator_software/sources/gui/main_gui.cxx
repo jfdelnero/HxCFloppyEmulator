@@ -135,6 +135,7 @@ const char * plugid_lst[]=
 	PLUGIN_MAME_MFI,
 	PLUGIN_AMIGA_ADF,
 	PLUGIN_AMIGA_ADZ,
+	PLUGIN_ACORN_ADF,
 	PLUGIN_TI994A_V9T9,
 	PLUGIN_TRS80_JV3,
 	PLUGIN_TRS80_DMK,
@@ -596,6 +597,7 @@ void save_file_image(Fl_Widget * w, void * fc_ptr)
 					"MFI Mame file\t*.mfi\n"
 					"ADF file\t*.adf\n"
 					"ADZ file\t*.adz\n"
+					"Acorn ADF (ADFS D/E/F) file\t*.adf\n"
 					"TI99/4A V9T9 DSK file\t*.dsk\n"
 					"TRS80 JV3 file\t*.jv3\n"
 					"TRS80 DMK file\t*.dmk\n"

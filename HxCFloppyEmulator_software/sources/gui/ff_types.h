@@ -18,6 +18,7 @@ enum
 	FF_MFI,
 	FF_ADF,
 	FF_ADZ,
+	FF_ACORNADF,
 	FF_JV3,
 	FF_DMK,
 	FF_VDK,

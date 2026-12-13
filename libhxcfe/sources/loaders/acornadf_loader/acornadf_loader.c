@@ -57,6 +57,7 @@
 #include "loaders/common/raw_iso.h"
 
 #include "acornadf_loader.h"
+#include "acornadf_writer.h"
 
 
 int ACORNADF_libIsValidDiskFile( HXCFE_IMGLDR * imgldr_ctx, HXCFE_IMGLDR_FILEINFOS * imgfile )
@@ -128,7 +129,7 @@ int ACORNADF_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,void *
 	{
 		(ISVALIDDISKFILE)   ACORNADF_libIsValidDiskFile,
 		(LOADDISKFILE)      ACORNADF_libLoad_DiskFile,
-		(WRITEDISKFILE)     0,
+		(WRITEDISKFILE)     ACORNADF_libWrite_DiskFile,
 		(GETPLUGININFOS)    ACORNADF_libGetPluginInfo
 	};
 

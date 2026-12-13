@@ -148,6 +148,7 @@ Fl_Menu_Item format_choices[]=
 	{ "MFI - MFI Mame file format",0,format_choice_cb,(void*)PLUGIN_MAME_MFI},
 	{ "ADF - ADF sectors file format",0,format_choice_cb,(void*)PLUGIN_AMIGA_ADF},
 	{ "ADZ - ADZ sectors file format",0,format_choice_cb,(void*)PLUGIN_AMIGA_ADZ},
+	{ "ADF - Acorn ADFS D/E/F file format",0,format_choice_cb,(void*)PLUGIN_ACORN_ADF},
 	{ "JV3 - JV3 TRS80 file format",0,format_choice_cb,(void*)PLUGIN_TRS80_JV3},
 	{ "DMK - DMK TRS80 file format",0,format_choice_cb,(void*)PLUGIN_TRS80_DMK},
 	{ "VDK - VDK Dragon format",0,format_choice_cb,(void*)PLUGIN_DRAGON3264_VDK},

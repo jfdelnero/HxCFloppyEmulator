@@ -104,6 +104,7 @@ ff_type ff_type_list[]=
 	{ FF_MFI,"MFI - Mame MFI file format",PLUGIN_MAME_MFI,".mfi"},
 	{ FF_ADF,"ADF - ADF sectors file format",PLUGIN_AMIGA_ADF,".adf"},
 	{ FF_ADZ,"ADZ - ADZ sectors file format",PLUGIN_AMIGA_ADZ,".adz"},
+	{ FF_ACORNADF,"ADF - Acorn ADFS D/E/F file format",PLUGIN_ACORN_ADF,".adf"},
 	{ FF_JV3,"JV3 - JV3 TRS80 file format",PLUGIN_TRS80_JV3,".jv3"},
 	{ FF_DMK,"DMK - DMK TRS80 file format",PLUGIN_TRS80_DMK,".dmk"},
 	{ FF_VDK,"VDK - VDK Dragon format",PLUGIN_DRAGON3264_VDK,".vdk"},
