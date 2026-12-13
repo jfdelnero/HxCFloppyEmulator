@@ -58,6 +58,7 @@
 #include "loaders/common/raw_iso.h"
 
 #include "dim_x68k_loader.h"
+#include "dim_x68k_writer.h"
 #include "dim_x68k_format.h"
 
 int DIM_x68k_libIsValidDiskFile( HXCFE_IMGLDR * imgldr_ctx, HXCFE_IMGLDR_FILEINFOS * imgfile )
@@ -209,7 +210,7 @@ int DIM_x68k_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,void *
 	{
 		(ISVALIDDISKFILE)   DIM_x68k_libIsValidDiskFile,
 		(LOADDISKFILE)      DIM_x68k_libLoad_DiskFile,
-		(WRITEDISKFILE)     NULL,
+		(WRITEDISKFILE)     DIM_x68k_libWrite_DiskFile,
 		(GETPLUGININFOS)    DIM_x68k_libGetPluginInfo
 	};
 
