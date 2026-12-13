@@ -182,6 +182,7 @@ const char * plugid_lst[]=
 	PLUGIN_86BOX_86F,
 	PLUGIN_FLEX_DSK,
 	PLUGIN_HP_LIF,
+	PLUGIN_OBERHEIM_DPX,
 	PLUGIN_APPLE2_2MG,
 	PLUGIN_EMULATORI,
 	PLUGIN_EMULATORII,
@@ -651,6 +652,7 @@ void save_file_image(Fl_Widget * w, void * fc_ptr)
 					"86Box 86F file\t*.86f\n"
 					"FLEX (6800/6809) raw DSK file\t*.dsk\n"
 					"HP LIF raw file\t*.lif\n"
+					"Oberheim DPX-1 file\t*.dpx\n"
 					"Apple II / IIgs 2MG file (ProDos order)\t*.2mg\n"
 					"E-mu Emulator I raw file\t*.emufd\n"
 					"E-mu Emulator II raw file\t*.emuiifd\n"

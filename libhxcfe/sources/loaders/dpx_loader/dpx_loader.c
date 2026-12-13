@@ -57,6 +57,7 @@
 #include "floppy_utils.h"
 
 #include "dpx_loader.h"
+#include "dpx_writer.h"
 
 #include "libhxcadaptor.h"
 
@@ -102,7 +103,15 @@ int DPX_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 		interleave=1;
 		floppydisk->floppyNumberOfSide=2;
 		floppydisk->floppySectorPerTrack=6;
-		floppydisk->floppyNumberOfTrack=(filesize/(((numberofsector-1)*1024)+512)) / floppydisk->floppyNumberOfSide;
+		// Rounded up : a last track with only one side is loaded (the missing side is zero filled).
+		floppydisk->floppyNumberOfTrack=( (filesize/(((numberofsector-1)*1024)+512)) + (floppydisk->floppyNumberOfSide - 1) ) / floppydisk->floppyNumberOfSide;
+
+		if( floppydisk->floppyNumberOfTrack <= 0 )
+		{
+			imgldr_ctx->hxcfe->hxc_printf(MSG_ERROR,"file size=%d : too small !",filesize);
+			hxc_fclose(f);
+			return HXCFE_BADFILE;
+		}
 
 		if(1)
 		{
@@ -127,6 +136,8 @@ int DPX_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 
 				floppydisk->tracks[j]=allocCylinderEntry(rpm,floppydisk->floppyNumberOfSide);
 				currentcylinder=floppydisk->tracks[j];
+				if( !currentcylinder )
+					goto alloc_error;
 
 				for(i=0;i<floppydisk->floppyNumberOfSide;i++)
 				{
@@ -150,9 +161,14 @@ int DPX_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 					file_offset=( (((numberofsector-1)*1024)+512) * floppydisk->floppyNumberOfSide * j ) +
 								( (((numberofsector-1)*1024)+512) * i );
 
-					fseek (f , file_offset , SEEK_SET);
+					memset(trackdata,0,((numberofsector-1)*1024)+512);
 
-					hxc_fread(trackdata,(((numberofsector-1)*1024)+512),f);
+					if( file_offset < filesize )
+					{
+						fseek (f , file_offset , SEEK_SET);
+
+						hxc_fread(trackdata,(((numberofsector-1)*1024)+512),f);
+					}
 
 					currentcylinder->sides[i]=tg_generateTrackEx(floppydisk->floppySectorPerTrack,sectorconfig,1,0,floppydisk->floppyBitRate,rpm,trackformat,0,2500,-2500);
 				}
@@ -196,7 +212,7 @@ int DPX_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,void * retu
 	{
 		(ISVALIDDISKFILE)   DPX_libIsValidDiskFile,
 		(LOADDISKFILE)      DPX_libLoad_DiskFile,
-		(WRITEDISKFILE)     0,
+		(WRITEDISKFILE)     DPX_libWrite_DiskFile,
 		(GETPLUGININFOS)    DPX_libGetPluginInfo
 	};
 
