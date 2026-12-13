@@ -60,6 +60,7 @@
 #include "./loaders/akaifs_loader/akaifs_loader.h"
 #include "./loaders/ensoniqfs_loader/ensoniqfs_loader.h"
 #include "./loaders/irmx86fs_loader/irmx86fs_loader.h"
+#include "./loaders/korgdss1fs_loader/korgdss1fs_loader.h"
 #include "./loaders/img_loader/img_loader.h"
 #include "./loaders/copyqm_loader/copyqm_loader.h"
 #include "./loaders/oricdsk_loader/oricdsk_loader.h"
@@ -195,6 +196,7 @@ const GETPLUGININFOS staticplugins[]=
 	(GETPLUGININFOS)AKAIFS_libGetPluginInfo,
 	(GETPLUGININFOS)ENSONIQFS_libGetPluginInfo,
 	(GETPLUGININFOS)IRMX86FS_libGetPluginInfo,
+	(GETPLUGININFOS)KORGDSS1FS_libGetPluginInfo,
 	(GETPLUGININFOS)Prophet_libGetPluginInfo,
 	(GETPLUGININFOS)IMG_libGetPluginInfo,
 	(GETPLUGININFOS)F86_libGetPluginInfo,

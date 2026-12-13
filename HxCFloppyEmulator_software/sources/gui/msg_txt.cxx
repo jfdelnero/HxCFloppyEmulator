@@ -292,6 +292,7 @@ Fl_Menu_Item fs_choices[]=
 	{ "5\"25       320KB DSDD Intel iRMX 86",0,fs_choice_cb,(void*)FS_IRMX86_5DSDD},
 	{ "8\"         500KB SSDD Intel iRMX 86",0,fs_choice_cb,(void*)FS_IRMX86_8SSDD},
 	{ "3\"5        1.44MB DSHD Intel iRMX 86",0,fs_choice_cb,(void*)FS_IRMX86_3DSHD},
+	{ "3\"5        800KB DSDD Korg DSS-1",0,fs_choice_cb,(void*)FS_KORGDSS1_800KB},
 
 	{0}
 };
