@@ -57,6 +57,7 @@
 #include "floppy_utils.h"
 
 #include "apple2_nib_loader.h"
+#include "apple2_nib_writer.h"
 
 #include "libhxcadaptor.h"
 
@@ -194,7 +195,7 @@ int Apple2_nib_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,void
 	{
 		(ISVALIDDISKFILE)   Apple2_nib_libIsValidDiskFile,
 		(LOADDISKFILE)      Apple2_nib_libLoad_DiskFile,
-		(WRITEDISKFILE)     0,
+		(WRITEDISKFILE)     Apple2_nib_libWrite_DiskFile,
 		(GETPLUGININFOS)    Apple2_nib_libGetPluginInfo
 	};
 
