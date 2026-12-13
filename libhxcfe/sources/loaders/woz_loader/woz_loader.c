@@ -57,6 +57,7 @@
 #include "floppy_utils.h"
 
 #include "woz_loader.h"
+#include "woz_writer.h"
 
 #include "woz_format.h"
 
@@ -113,9 +114,13 @@ static int get_woz_chunk(unsigned char * buf,  int buf_size, int offset, uint32_
 	if( offset < sizeof(woz_fileheader))
 		offset = sizeof(woz_fileheader);
 
-	while( offset < buf_size)
+	while( offset + 8 <= buf_size)
 	{
 		chunk = (woz_chunk *)   &buf[offset];
+
+		// Truncated / corrupted chunk ?
+		if( chunk->size > (uint32_t)(buf_size - offset - 8) )
+			return -1;
 
 		if (chunk->id == chunk_id)
 		{
@@ -151,6 +156,7 @@ int WOZ_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 	int intertracks;
 	unsigned char woz_track;
 	unsigned char * track_dat;
+	uint32_t trks_size,bit_timing;
 
 	intertracks = 0;
 
@@ -211,7 +217,8 @@ int WOZ_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 
 	crc32 = std_crc32(0x00000000, &file_buffer[sizeof(woz_fileheader)], filesize - sizeof(woz_fileheader) );
 
-	if(crc32 != fileheader.crc32)
+	// CRC32 = 0 : CRC not computed (WOZ specification).
+	if( fileheader.crc32 && crc32 != fileheader.crc32 )
 	{
 		imgldr_ctx->hxcfe->hxc_printf(MSG_ERROR,"BAD CRC32, Corrupted file !",imgfile);
 		free(file_buffer);
@@ -219,9 +226,16 @@ int WOZ_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 	}
 
 	offset = sizeof(woz_fileheader);
-	while( offset < filesize)
+	while( offset + 8 <= filesize)
 	{
 		chunk = (woz_chunk *)&file_buffer[offset];
+
+		if( chunk->size > (uint32_t)(filesize - offset - 8) )
+		{
+			imgldr_ctx->hxcfe->hxc_printf(MSG_WARNING,"Truncated chunk 0x%.8X at 0x%.8X !",chunk->id,offset);
+			break;
+		}
+
 		switch(chunk->id)
 		{
 			case CHUNK_INFO:
@@ -295,6 +309,9 @@ int WOZ_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 	tmap_array_size = ((woz_chunk *)(&file_buffer[offset]))->size; // Should be 160.
 	tmap_array = (unsigned char*)&file_buffer[offset + 8];
 
+	if( tmap_array_size > 160 )
+		tmap_array_size = 160;
+
 	// Get the tracks data area
 	offset = get_woz_chunk(file_buffer,  filesize, 0, CHUNK_TRKS);
 	if( offset < 0 )
@@ -306,6 +323,14 @@ int WOZ_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 
 	trks = (woz_trk*)&file_buffer[offset + 8];
 	trks_v1 = (woz_trk_v1*)&file_buffer[offset + 8];
+	trks_size = ((woz_chunk *)(&file_buffer[offset]))->size;
+
+	// Bit cell timing (INFO v2+) : 32 x 125ns = 4us (5"1/4), 16 x 125ns = 2us (3"1/2).
+	bit_timing = 32;
+	if( info->version >= 2 && info->bit_timing )
+		bit_timing = info->bit_timing;
+	else if( info->disk_type == 2 )
+		bit_timing = 16;
 
 	max_track = 0;
 	switch( info->disk_type )
@@ -316,7 +341,7 @@ int WOZ_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 			{
 				if(tmap_array[i*4] != 0xFF)
 				{
-					max_track = i;
+					max_track = i + 1;
 				}
 			}
 
@@ -339,8 +364,8 @@ int WOZ_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 			{
 				if(tmap_array[i*2] != 0xFF || tmap_array[(i*2)+1] != 0xFF )
 				{
-					if( max_track < i )
-						max_track = i;
+					if( max_track < i + 1 )
+						max_track = i + 1;
 				}
 				i--;
 			}
@@ -362,7 +387,8 @@ int WOZ_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 
 	floppydisk->floppySectorPerTrack = -1;
 	floppydisk->floppyNumberOfTrack = max_track;
-	floppydisk->floppyBitRate = 250000;
+	// 2 cells per bit.
+	floppydisk->floppyBitRate = ( 250000 * 32 ) / bit_timing;
 	floppydisk->floppyiftype = GENERIC_SHUGART_DD_FLOPPYMODE;
 
 	floppydisk->tracks = (HXCFE_CYLINDER**)calloc( 1, sizeof(HXCFE_CYLINDER*)*floppydisk->floppyNumberOfTrack );
@@ -382,20 +408,55 @@ int WOZ_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 			hxcfe_imgCallProgressCallback(imgldr_ctx,(j<<1) + (i&1),floppydisk->floppyNumberOfTrack*2 );
 
 			if( info->disk_type == 2 )
-			{
-				woz_track = tmap_array[(j*2)+i];
-			}
+				k = (j*2)+i;
 			else
 			{
 				if(intertracks)
-					woz_track = tmap_array[j];
+					k = j;
 				else
-					woz_track = tmap_array[j*4];
+					k = j*4;
+			}
+
+			// Out of the TMAP array -> no track.
+			woz_track = 0xFF;
+			if( k < tmap_array_size )
+				woz_track = tmap_array[k];
+
+			// 5"1/4, whole tracks mode : unmapped whole track -> use the nearest
+			// mapped quarter track (+0.25, +0.5, -0.25), as a Disk II head on this
+			// track would read it (disks formatted on half tracks).
+			if( info->disk_type != 2 && !intertracks && woz_track == 0xFF )
+			{
+				if( k + 1 < tmap_array_size && tmap_array[k + 1] != 0xFF )
+					woz_track = tmap_array[k + 1];
+				else if( k + 2 < tmap_array_size && tmap_array[k + 2] != 0xFF )
+					woz_track = tmap_array[k + 2];
+				else if( k > 0 && k - 1 < tmap_array_size && tmap_array[k - 1] != 0xFF )
+					woz_track = tmap_array[k - 1];
+			}
+
+			// Track entry / data out of the file -> no track.
+			if( woz_track != 0xFF )
+			{
+				if( info->version == 1 || fileheader.version == '1' )
+				{
+					if( (uint32_t)(woz_track + 1) * sizeof(woz_trk_v1) > trks_size || trks_v1[woz_track].bit_count > sizeof(trks_v1[0].bitstream) * 8 )
+						woz_track = 0xFF;
+				}
+				else
+				{
+					if( (uint32_t)(woz_track + 1) * sizeof(woz_trk) > trks_size ||
+						( (uint32_t)trks[woz_track].starting_block * 512 ) + ( ( trks[woz_track].bit_count + 7 ) / 8 ) > (uint32_t)filesize )
+						woz_track = 0xFF;
+				}
+
+				if( woz_track == 0xFF )
+					imgldr_ctx->hxcfe->hxc_printf(MSG_WARNING,"Track %d side %d : bad track entry !",j,i);
 			}
 
 			if( woz_track != 0xFF )
 			{
-				if(info->version == 1)
+				if( info->version == 1 || fileheader.version == '1' )
 				{
 					currentcylinder->sides[i] = tg_alloctrack(floppydisk->floppyBitRate,UNKNOWN_ENCODING,rpm,trks_v1[woz_track].bit_count*2,3800,0,0);
 					currentside = currentcylinder->sides[i];
@@ -415,7 +476,7 @@ int WOZ_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 					currentcylinder->sides[i] = tg_alloctrack(floppydisk->floppyBitRate,UNKNOWN_ENCODING,rpm,trks[woz_track].bit_count*2,3800,0,0);
 					currentside = currentcylinder->sides[i];
 
-					if( trks[woz_track].starting_block * 512 < filesize)
+					if( trks[woz_track].starting_block * 512 < filesize )
 					{
 						track_dat = &file_buffer[(trks[woz_track].starting_block * 512)];
 
@@ -467,7 +528,7 @@ int WOZ_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,void * retu
 	{
 		(ISVALIDDISKFILE)   WOZ_libIsValidDiskFile,
 		(LOADDISKFILE)      WOZ_libLoad_DiskFile,
-		(WRITEDISKFILE)     NULL,
+		(WRITEDISKFILE)     WOZ_libWrite_DiskFile,
 		(GETPLUGININFOS)    WOZ_libGetPluginInfo
 	};
 

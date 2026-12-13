@@ -171,7 +171,7 @@ static uint32_t DeNybbleSector6and2(unsigned char * dataOut,unsigned char * inpu
 	unsigned char nibblebuf2[512];
 	unsigned char xor;
 	unsigned short k;
-	int bit_i,i;
+	int bit_i,i,nib,b,skip;
 
 #if 0
 	for(i=0;i<256;i++)
@@ -196,11 +196,27 @@ static uint32_t DeNybbleSector6and2(unsigned char * dataOut,unsigned char * inpu
 
 	memset(nibblebuf,0,512);
 
-	for(bit_i=0;bit_i<(1 + 342 + 1) * 8;bit_i++)
+	// Read the nibbles as the Disk II does : the data register is loaded when its
+	// bit 7 is set, the extra 0 bits between the nibbles (timing bits, 10 bits sync
+	// nibbles...) are skipped. Without this, an extra 0 bit in the data field (some
+	// disks have one after the D5 AA AD prologue) shifts all the following nibbles.
+	bit_i = 0;
+	for(nib=0;nib<(1 + 342 + 1);nib++)
 	{
-		if(getbit(input_data,(bit_offset + (bit_i*2) +1)%intput_data_size ) )
+		skip = 0;
+		while( !getbit(input_data,(bit_offset + (bit_i*2) +1)%intput_data_size ) && skip < 8 )
 		{
-			nibblebuf[bit_i>>3] = nibblebuf[bit_i>>3] | (0x80>>(bit_i&7));
+			bit_i++;
+			skip++;
+		}
+
+		for(b=0;b<8;b++)
+		{
+			if(getbit(input_data,(bit_offset + (bit_i*2) +1)%intput_data_size ) )
+			{
+				nibblebuf[nib] = nibblebuf[nib] | (0x80>>b);
+			}
+			bit_i++;
 		}
 	}
 
@@ -232,7 +248,8 @@ static uint32_t DeNybbleSector6and2(unsigned char * dataOut,unsigned char * inpu
 		dataOut[i] = (nibblebuf2[i]<<2) | ((byte&2)>>1) | ((byte&1)<<1);
 	}
 
-	return (bit_offset + (bit_i*2))%intput_data_size;
+	// End of the data field : nominal size (the sector search continues from here).
+	return (bit_offset + (((1 + 342 + 1) * 8)*2))%intput_data_size;
 }
 
 // 6 and 2 GCR encoding
