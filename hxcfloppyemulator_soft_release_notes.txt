@@ -408,6 +408,14 @@ AI Assisted modifications :
    disks (hxcfe_generateFloppy). Disk browser / File system generator :
    3"5 800KB DSDD Korg DSS-1 format added.
 
+-> mingw64 build : IMZ writer build fix (bundled zlib include path).
+
+-> adflib : adfRenameEntry() names buffers overflow fix (names longer than
+   30 characters).
+
+-> expat : 64-bit MinGW printf format fix (ptrdiff_t / size_t debug
+   messages).
+
 *********************************************************/
 
 /*********************************************************
