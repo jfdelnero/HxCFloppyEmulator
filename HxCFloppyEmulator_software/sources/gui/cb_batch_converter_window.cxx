@@ -147,6 +147,7 @@ ff_type ff_type_list[]=
 	{ FF_HPLIF,"LIF - HP LIF raw file image",PLUGIN_HP_LIF,".lif"},
 	{ FF_APPLEII_2MG,"2MG - Apple II / IIgs 2IMG file image (ProDos order)",PLUGIN_APPLE2_2MG,".2mg"},
 	{ FF_EMUI_RAW,"EMUFD - E-mu Emulator I raw file image",PLUGIN_EMULATORI,".emufd"},
+	{ FF_ENSONIQ_EDE,"EDE - Ensoniq EDE/EDA/EDS file image",PLUGIN_ENSONIQ_EDE,".ede"},
 	{ FF_EMUII_RAW,"EMUIIFD - E-mu Emulator II raw file image",PLUGIN_EMULATORII,".emuiifd"},
 	{ FF_SP1200_RAW,"SP1200FD - E-mu SP1200 raw file image",PLUGIN_EMULATORII,".sp1200fd"},
 	{ -1,"",0,0}

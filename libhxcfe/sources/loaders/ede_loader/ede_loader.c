@@ -57,6 +57,7 @@
 #include "floppy_utils.h"
 
 #include "ede_loader.h"
+#include "ede_writer.h"
 
 #include "libhxcadaptor.h"
 
@@ -443,7 +444,7 @@ int EDE_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,void * retu
 	{
 		(ISVALIDDISKFILE)   EDE_libIsValidDiskFile,
 		(LOADDISKFILE)      EDE_libLoad_DiskFile,
-		(WRITEDISKFILE)     0,
+		(WRITEDISKFILE)     EDE_libWrite_DiskFile,
 		(GETPLUGININFOS)    EDE_libGetPluginInfo
 	};
 

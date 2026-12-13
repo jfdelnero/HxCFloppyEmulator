@@ -191,6 +191,7 @@ Fl_Menu_Item format_choices[]=
 	{ "LIF - HP LIF raw file image",0,format_choice_cb,(void*)PLUGIN_HP_LIF},
 	{ "2MG - Apple II / IIgs 2IMG file image (ProDos order)",0,format_choice_cb,(void*)PLUGIN_APPLE2_2MG},
 	{ "EMUFD - E-mu Emulator I raw file image",0,format_choice_cb,(void*)PLUGIN_EMULATORI},
+	{ "EDE - Ensoniq EDE/EDA/EDS file image",0,format_choice_cb,(void*)PLUGIN_ENSONIQ_EDE},
 	{ "EMUIIFD - E-mu Emulator II raw file image",0,format_choice_cb,(void*)PLUGIN_EMULATORII},
 	{ "SP1200FD - E-mu SP1200 raw file image",0,format_choice_cb,(void*)PLUGIN_EMULATORII},
 	{0}

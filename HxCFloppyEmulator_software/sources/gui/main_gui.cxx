@@ -176,6 +176,7 @@ const char * plugid_lst[]=
 	PLUGIN_HP_LIF,
 	PLUGIN_APPLE2_2MG,
 	PLUGIN_EMULATORI,
+	PLUGIN_ENSONIQ_EDE,
 	PLUGIN_EMULATORII,
 	PLUGIN_EMULATORII
 };
@@ -637,6 +638,7 @@ void save_file_image(Fl_Widget * w, void * fc_ptr)
 					"HP LIF raw file\t*.lif\n"
 					"Apple II / IIgs 2MG file (ProDos order)\t*.2mg\n"
 					"E-mu Emulator I raw file\t*.emufd\n"
+					"Ensoniq EDE file\t*.ede\n"
 					"E-mu Emulator II raw file\t*.emuiifd\n"
 					"E-mu SP1200 raw file\t*.sp1200fd\n"
 					);
