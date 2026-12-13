@@ -101,6 +101,7 @@
 #define PLUGIN_HXC_QD               "HXC_QD"
 #define PLUGIN_APPLE2_DO            "APPLE2_DO"
 #define PLUGIN_APPLE2_PO            "APPLE2_PO"
+#define PLUGIN_APPLE2_NIB           "APPLE2_NIB"
 #define PLUGIN_APPLE2_2MG           "APPLE2_2MG"
 #define PLUGIN_FDX68_FDX            "FDX68_FDX"
 #define PLUGIN_MAME_MFI             "MAME_MFI"
