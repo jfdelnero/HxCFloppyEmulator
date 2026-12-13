@@ -106,3 +106,4 @@
 #define PLUGIN_MAME_MFI             "MAME_MFI"
 #define PLUGIN_86BOX_86F            "PC_86F"
 #define PLUGIN_APPLESAUCE_A2R       "A2R_FLUX_STREAM"
+#define PLUGIN_APPLEII_WOZ          "APPLEII_WOZ"

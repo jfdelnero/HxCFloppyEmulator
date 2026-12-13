@@ -57,6 +57,7 @@
 #include "floppy_utils.h"
 
 #include "woz_loader.h"
+#include "woz_writer.h"
 
 #include "woz_format.h"
 
@@ -467,7 +468,7 @@ int WOZ_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,void * retu
 	{
 		(ISVALIDDISKFILE)   WOZ_libIsValidDiskFile,
 		(LOADDISKFILE)      WOZ_libLoad_DiskFile,
-		(WRITEDISKFILE)     NULL,
+		(WRITEDISKFILE)     WOZ_libWrite_DiskFile,
 		(GETPLUGININFOS)    WOZ_libGetPluginInfo
 	};
 
