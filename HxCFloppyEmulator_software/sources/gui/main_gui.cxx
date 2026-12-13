@@ -132,6 +132,7 @@ const char * plugid_lst[]=
 	PLUGIN_AMSTRADCPC_DSK,
 	PLUGIN_ORIC_DSK,
 	PLUGIN_IMD_IMG,
+	PLUGIN_RAW_IMZ,
 	PLUGIN_MAME_MFI,
 	PLUGIN_AMIGA_ADF,
 	PLUGIN_AMIGA_ADZ,
@@ -593,6 +594,7 @@ void save_file_image(Fl_Widget * w, void * fc_ptr)
 					"CPC DSK file\t*.dsk\n"
 					"Oric DSK file\t*.dsk\n"
 					"IMD file\t*.imd\n"
+					"IMZ file (zipped PC image)\t*.imz\n"
 					"MFI Mame file\t*.mfi\n"
 					"ADF file\t*.adf\n"
 					"ADZ file\t*.adz\n"

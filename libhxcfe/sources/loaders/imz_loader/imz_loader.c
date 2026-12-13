@@ -58,6 +58,7 @@
 #include "floppy_utils.h"
 
 #include "imz_loader.h"
+#include "imz_writer.h"
 
 #include "thirdpartylibs/zlib/zlib.h"
 #include "thirdpartylibs/zlib/contrib/minizip/unzip.h"
@@ -184,7 +185,7 @@ int IMZ_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,void * retu
 	{
 		(ISVALIDDISKFILE)   IMZ_libIsValidDiskFile,
 		(LOADDISKFILE)      IMZ_libLoad_DiskFile,
-		(WRITEDISKFILE)     0,
+		(WRITEDISKFILE)     IMZ_libWrite_DiskFile,
 		(GETPLUGININFOS)    IMZ_libGetPluginInfo
 	};
 
