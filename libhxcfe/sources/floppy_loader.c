@@ -2405,6 +2405,8 @@ HXCFE_FLOPPY * hxcfe_generateFloppy( HXCFE* floppycontext, char* path, int32_t f
 			moduleID = hxcfe_imgGetLoaderID (imgldr_ctx,PLUGIN_ENSONIQ_FS);
 		else if( fsID == FS_IRMX86 || fsID == FS_IRMX86_5DSDD || fsID == FS_IRMX86_8SSDD || fsID == FS_IRMX86_3DSHD )
 			moduleID = hxcfe_imgGetLoaderID (imgldr_ctx,PLUGIN_IRMX86_FS);
+		else if( fsID == FS_KORGDSS1 || fsID == FS_KORGDSS1_800KB )
+			moduleID = hxcfe_imgGetLoaderID (imgldr_ctx,PLUGIN_KORGDSS1_FS);
 		else if( fsID == FS_CPM )
 			moduleID = hxcfe_imgGetLoaderID (imgldr_ctx,PLUGIN_CPM_FS);
 		else

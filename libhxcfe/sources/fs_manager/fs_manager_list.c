@@ -52,6 +52,7 @@
 #include "fs_akai/fs_akai.h"
 #include "fs_ensoniq/fs_ensoniq.h"
 #include "fs_irmx86/fs_irmx86.h"
+#include "fs_korgdss1/fs_korgdss1.h"
 
 const fn_fsmng_getplugininfos staticfsplugins[]=
 {
@@ -67,6 +68,7 @@ const fn_fsmng_getplugininfos staticfsplugins[]=
 	(fn_fsmng_getplugininfos)akai_libGetPluginInfo,
 	(fn_fsmng_getplugininfos)ensoniq_libGetPluginInfo,
 	(fn_fsmng_getplugininfos)irmx86_libGetPluginInfo,
+	(fn_fsmng_getplugininfos)korgdss1_libGetPluginInfo,
 	0
 };
 
