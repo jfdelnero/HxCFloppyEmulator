@@ -131,6 +131,7 @@ const char * plugid_lst[]=
 	PLUGIN_RAW_LOADER,
 	PLUGIN_AMSTRADCPC_DSK,
 	PLUGIN_ORIC_DSK,
+	PLUGIN_CAMPUTERSLYNX,
 	PLUGIN_IMD_IMG,
 	PLUGIN_MAME_MFI,
 	PLUGIN_AMIGA_ADF,
@@ -592,6 +593,7 @@ void save_file_image(Fl_Widget * w, void * fc_ptr)
 					"IMG file (RAW Sector file format)\t*.img\n"
 					"CPC DSK file\t*.dsk\n"
 					"Oric DSK file\t*.dsk\n"
+					"Camputers Lynx LDF file\t*.ldf\n"
 					"IMD file\t*.imd\n"
 					"MFI Mame file\t*.mfi\n"
 					"ADF file\t*.adf\n"

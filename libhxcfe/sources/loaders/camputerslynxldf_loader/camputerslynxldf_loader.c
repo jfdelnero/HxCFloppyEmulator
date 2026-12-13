@@ -57,6 +57,7 @@
 #include "floppy_utils.h"
 
 #include "camputerslynxldf_loader.h"
+#include "camputerslynxldf_writer.h"
 
 #include "libhxcadaptor.h"
 
@@ -205,7 +206,7 @@ int CAMPUTERSLYNX_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,v
 	{
 		(ISVALIDDISKFILE)   CAMPUTERSLYNX_libIsValidDiskFile,
 		(LOADDISKFILE)      CAMPUTERSLYNX_libLoad_DiskFile,
-		(WRITEDISKFILE)     0,
+		(WRITEDISKFILE)     CAMPUTERSLYNX_libWrite_DiskFile,
 		(GETPLUGININFOS)    CAMPUTERSLYNX_libGetPluginInfo
 	};
 
