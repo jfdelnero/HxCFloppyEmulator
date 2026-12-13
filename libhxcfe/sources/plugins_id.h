@@ -86,6 +86,7 @@
 #define PLUGIN_ARBURG               "ARBURG"
 #define PLUGIN_SPECCYSDD            "SPECCYDOS_SDD"
 #define PLUGIN_SCP                  "SCP_FLUX_STREAM"
+#define PLUGIN_DFI                  "DFI_FLUX_STREAM"
 #define PLUGIN_AUTOSELECT           "AUTOSELECT"
 #define PLUGIN_BMP                  "BMP_IMAGE"
 #define PLUGIN_PNG                  "PNG_IMAGE"

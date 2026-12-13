@@ -41,6 +41,7 @@ enum
 	FF_SKF,
 	FF_IPF,
 	FF_SCP,
+	FF_DFI,
 	FF_BMP,
 	FF_PNG,
 	FF_STREAM_BMP,

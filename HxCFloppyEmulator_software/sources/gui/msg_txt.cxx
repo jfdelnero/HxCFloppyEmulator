@@ -174,6 +174,7 @@ Fl_Menu_Item format_choices[]=
 	{ "Raw - Stream Kryoflux file format",0,format_choice_cb,(void*)PLUGIN_SKF},
 	{ "IPF - SPS IPF file format",0,format_choice_cb,(void*)PLUGIN_IPF},
 	{ "SCP - SCP stream file format",0,format_choice_cb,(void*)PLUGIN_SCP},
+	{ "DFI - DiscFerret DFI stream file format",0,format_choice_cb,(void*)PLUGIN_DFI},
 	{ "BMP - Tracks BMP file image",0,format_choice_cb,(void*)PLUGIN_BMP},
 	{ "PNG - Tracks PNG file image",0,format_choice_cb,(void*)PLUGIN_PNG},
 	{ "BMP - Stream Tracks BMP file image",0,format_choice_cb,(void*)PLUGIN_STREAM_BMP},

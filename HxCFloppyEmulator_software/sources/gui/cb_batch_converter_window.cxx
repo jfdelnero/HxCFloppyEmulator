@@ -130,6 +130,7 @@ ff_type ff_type_list[]=
 	{ FF_SKF,"Raw - Stream Kryoflux file format",PLUGIN_SKF,".raw"},
 	{ FF_IPF,"IPF - IPF file format",PLUGIN_IPF,".ipf"},
 	{ FF_SCP,"SCP - SCP file format",PLUGIN_SCP,".scp"},
+	{ FF_DFI,"DFI - DiscFerret DFI stream file format",PLUGIN_DFI,".dfi"},
 	{ FF_BMP,"Tracks BMP - BMP file image",PLUGIN_BMP,".bmp"},
 	{ FF_PNG,"Tracks PNG - PNG file image",PLUGIN_PNG,".png"},
 	{ FF_STREAM_BMP,"Stream Tracks BMP - BMP file image",PLUGIN_STREAM_BMP,".bmp"},
