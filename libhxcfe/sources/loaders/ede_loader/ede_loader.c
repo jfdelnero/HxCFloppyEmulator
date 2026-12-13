@@ -57,6 +57,7 @@
 #include "floppy_utils.h"
 
 #include "ede_loader.h"
+#include "ede_writer.h"
 
 #include "libhxcadaptor.h"
 
@@ -152,6 +153,15 @@ int EDE_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 	}
 
 	filesize = hxc_fgetsize(f);
+
+	memset(header_buffer,0,sizeof(header_buffer));
+
+	if( filesize < sizeof(header_buffer) )
+	{
+		imgldr_ctx->hxcfe->hxc_printf(MSG_ERROR,"BAD EDE file (too small) !");
+		hxc_fclose(f);
+		return HXCFE_BADFILE;
+	}
 
 	hxc_fread(header_buffer,0x200,f);
 
@@ -341,7 +351,7 @@ int EDE_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 		blocknum=0;
 		bitmask=0x80;
 
-		floppydisk->tracks = (HXCFE_CYLINDER**)malloc(sizeof(HXCFE_CYLINDER*)*floppydisk->floppyNumberOfTrack);
+		floppydisk->tracks = (HXCFE_CYLINDER**)calloc(1,sizeof(HXCFE_CYLINDER*)*floppydisk->floppyNumberOfTrack);
 		if( !floppydisk->tracks )
 		{
 			free(sectorconfig);
@@ -355,6 +365,13 @@ int EDE_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 		{
 			floppydisk->tracks[j] = allocCylinderEntry(rpm,floppydisk->floppyNumberOfSide);
 			currentcylinder=floppydisk->tracks[j];
+			if( !currentcylinder )
+			{
+				free(sectorconfig);
+				hxc_fclose(f);
+				hxcfe_freeFloppy(imgldr_ctx->hxcfe, floppydisk );
+				return HXCFE_INTERNALERROR;
+			}
 
 			for(i=0;i<floppydisk->floppyNumberOfSide;i++)
 			{
@@ -443,7 +460,7 @@ int EDE_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,void * retu
 	{
 		(ISVALIDDISKFILE)   EDE_libIsValidDiskFile,
 		(LOADDISKFILE)      EDE_libLoad_DiskFile,
-		(WRITEDISKFILE)     0,
+		(WRITEDISKFILE)     EDE_libWrite_DiskFile,
 		(GETPLUGININFOS)    EDE_libGetPluginInfo
 	};
 

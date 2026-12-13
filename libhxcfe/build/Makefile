@@ -126,7 +126,7 @@ DISKLOADERPLUGINS = raw_amiga.o raw_iso.o copyqm_loader.o crctable.o adf_loader.
 					msa_loader.o msx_loader.o smc_loader.o st_loader.o stx_loader.o img_loader.o dms_loader.o mfm_loader.o \
 					oricdsk_loader.o d64_loader.o trd_loader.o scl_loader.o fat12floppy_loader.o fat12.o \
 					hfe_loader.o imd_loader.o afi_loader.o sap_loader.o libsap.o jv1_loader.o vtr_loader.o d88_loader.o hdm_loader.o \
-					ti99pc99_loader.o apridisk_loader.o ede_loader.o fd_loader.o vdk_loader.o dpx_loader.o dpx_writer.o mgt_loader.o emax_loader.o \
+					ti99pc99_loader.o apridisk_loader.o ede_loader.o ede_writer.o fd_loader.o vdk_loader.o dpx_loader.o dpx_writer.o mgt_loader.o emax_loader.o \
 					ensoniq_mirage_loader.o sad_loader.o jv3_loader.o stt_loader.o prophet_loader.o teledisk_loader.o td0_lzss.o \
 					emuii_raw_loader.o emuii_raw_writer.o emuii_loader.o emui_raw_loader.o emui_raw_writer.o \
 					jvc_loader.o dim_loader.o ti99v9t9_loader.o d81_loader.o  acornadf_loader.o acornadf_writer.o \
@@ -364,6 +364,9 @@ apridisk_loader.o : $(BASEDIR)/loaders/apridisk_loader/apridisk_loader.c $(BASED
 	$(CC) -o $@ -c $< $(CFLAGS)
 
 ede_loader.o : $(BASEDIR)/loaders/ede_loader/ede_loader.c $(BASEDIR)/loaders/ede_loader/ede_loader.h
+	$(CC) -o $@ -c $< $(CFLAGS)
+
+ede_writer.o : $(BASEDIR)/loaders/ede_loader/ede_writer.c $(BASEDIR)/loaders/ede_loader/ede_writer.h
 	$(CC) -o $@ -c $< $(CFLAGS)
 
 gkh_loader.o : $(BASEDIR)/loaders/gkh_loader/gkh_loader.c $(BASEDIR)/loaders/gkh_loader/gkh_loader.h
