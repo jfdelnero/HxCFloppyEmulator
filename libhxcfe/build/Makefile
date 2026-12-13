@@ -120,7 +120,7 @@ FATIOLIB = fat_access.o fat_cache.o fat_filelib.o fat_format.o fat_misc.o fat_st
 
 LIBCPMFS = cpmfs.o cpmfs_check.o cpmfs_tools.o cpmfs_utils.o
 
-DISKLOADERPLUGINS = raw_amiga.o raw_iso.o copyqm_loader.o crctable.o adf_loader.o adz_loader.o amigadosfs_loader.o cpcfs_loader.o \
+DISKLOADERPLUGINS = raw_amiga.o raw_iso.o copyqm_loader.o copyqm_writer.o crctable.o adf_loader.o adz_loader.o amigadosfs_loader.o cpcfs_loader.o \
 					flexfs_loader.o liffs_loader.o thomsonfs_loader.o cpmfs_loader.o prodosfs_loader.o dos33fs_loader.o akaifs_loader.o \
 					ensoniqfs_loader.o irmx86fs_loader.o vfile.o cpcdsk_loader.o flexdsk_loader.o hplif_loader.o \
 					msa_loader.o msx_loader.o smc_loader.o st_loader.o stx_loader.o img_loader.o dms_loader.o mfm_loader.o \
@@ -469,6 +469,9 @@ hxcstream.o : $(BASEDIR)/loaders/hxcstream_loader/hxcstream.c $(BASEDIR)/loaders
 	$(CC) -o $@ -c $< $(CFLAGS)
 
 copyqm_loader.o : $(BASEDIR)/loaders/copyqm_loader/copyqm_loader.c $(BASEDIR)/loaders/copyqm_loader/crctable.c $(BASEDIR)/loaders/copyqm_loader/copyqm_loader.h
+	$(CC) -o $@ -c $< $(CFLAGS)
+
+copyqm_writer.o : $(BASEDIR)/loaders/copyqm_loader/copyqm_writer.c $(BASEDIR)/loaders/copyqm_loader/copyqm_writer.h
 	$(CC) -o $@ -c $< $(CFLAGS)
 
 ana_loader.o : $(BASEDIR)/loaders/ana_loader/ana_loader.c $(BASEDIR)/loaders/ana_loader/ana_loader.h

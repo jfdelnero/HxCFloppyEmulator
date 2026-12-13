@@ -27,6 +27,7 @@ enum
 	FF_SDDSPECCY,
 	FF_V9T9,
 	FF_D88,
+	FF_COPYQM,
 	FF_ST,
 	FF_MSA,
 	FF_DIM,
