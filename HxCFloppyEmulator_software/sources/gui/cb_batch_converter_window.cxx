@@ -101,6 +101,7 @@ ff_type ff_type_list[]=
 	{ FF_VTR,"VTR - VTrucco Floppy Emulator file format",PLUGIN_VTR_IMG,".vtr"},
 	{ FF_RAW,"RAW - RAW sectors file format",PLUGIN_RAW_LOADER,".img"},
 	{ FF_IMD,"IMD - IMD sectors file format",PLUGIN_IMD_IMG,".imd"},
+	{ FF_IMZ,"IMZ - IBM PC IMZ (zipped image) file format",PLUGIN_RAW_IMZ,".imz"},
 	{ FF_MFI,"MFI - Mame MFI file format",PLUGIN_MAME_MFI,".mfi"},
 	{ FF_ADF,"ADF - ADF sectors file format",PLUGIN_AMIGA_ADF,".adf"},
 	{ FF_ADZ,"ADZ - ADZ sectors file format",PLUGIN_AMIGA_ADZ,".adz"},

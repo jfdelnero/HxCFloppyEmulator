@@ -58,6 +58,7 @@
 #include "floppy_utils.h"
 
 #include "imz_loader.h"
+#include "imz_writer.h"
 
 #include "thirdpartylibs/zlib/zlib.h"
 #include "thirdpartylibs/zlib/contrib/minizip/unzip.h"
@@ -142,15 +143,23 @@ int IMZ_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 
 	filesize=file_info.uncompressed_size;
 
+	if( filesize <= 0 )
+	{
+		imgldr_ctx->hxcfe->hxc_printf(MSG_ERROR,"Empty image in the zip file !");
+		unzClose(uf);
+		return HXCFE_BADFILE;
+	}
+
 	flatimg=(unsigned char*)malloc(filesize);
 	if(!flatimg)
 	{
 		imgldr_ctx->hxcfe->hxc_printf(MSG_ERROR,"Alloc error!");
-		return HXCFE_BADFILE;
+		unzClose(uf);
+		return HXCFE_INTERNALERROR;
 	}
 
 	err=unzReadCurrentFile  (uf, flatimg, filesize);
-	if (err<0)
+	if (err != filesize)
 	{
 		imgldr_ctx->hxcfe->hxc_printf(MSG_ERROR,"error %d with zipfile in unzReadCurrentFile",err);
 		unzClose(uf);
@@ -184,7 +193,7 @@ int IMZ_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,void * retu
 	{
 		(ISVALIDDISKFILE)   IMZ_libIsValidDiskFile,
 		(LOADDISKFILE)      IMZ_libLoad_DiskFile,
-		(WRITEDISKFILE)     0,
+		(WRITEDISKFILE)     IMZ_libWrite_DiskFile,
 		(GETPLUGININFOS)    IMZ_libGetPluginInfo
 	};
 
