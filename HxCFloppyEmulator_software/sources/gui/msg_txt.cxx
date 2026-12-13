@@ -189,6 +189,7 @@ Fl_Menu_Item format_choices[]=
 	{ "86F - 86Box 86F",0,format_choice_cb,(void*)PLUGIN_86BOX_86F},
 	{ "DSK - FLEX (6800/6809) raw file image",0,format_choice_cb,(void*)PLUGIN_FLEX_DSK},
 	{ "LIF - HP LIF raw file image",0,format_choice_cb,(void*)PLUGIN_HP_LIF},
+	{ "DPX - Oberheim DPX-1 file image",0,format_choice_cb,(void*)PLUGIN_OBERHEIM_DPX},
 	{ "2MG - Apple II / IIgs 2IMG file image (ProDos order)",0,format_choice_cb,(void*)PLUGIN_APPLE2_2MG},
 	{ "EMUFD - E-mu Emulator I raw file image",0,format_choice_cb,(void*)PLUGIN_EMULATORI},
 	{ "EMUIIFD - E-mu Emulator II raw file image",0,format_choice_cb,(void*)PLUGIN_EMULATORII},

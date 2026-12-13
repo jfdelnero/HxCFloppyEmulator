@@ -57,6 +57,7 @@
 #include "floppy_utils.h"
 
 #include "dpx_loader.h"
+#include "dpx_writer.h"
 
 #include "libhxcadaptor.h"
 
@@ -196,7 +197,7 @@ int DPX_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,void * retu
 	{
 		(ISVALIDDISKFILE)   DPX_libIsValidDiskFile,
 		(LOADDISKFILE)      DPX_libLoad_DiskFile,
-		(WRITEDISKFILE)     0,
+		(WRITEDISKFILE)     DPX_libWrite_DiskFile,
 		(GETPLUGININFOS)    DPX_libGetPluginInfo
 	};
 
