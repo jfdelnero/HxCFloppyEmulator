@@ -187,6 +187,7 @@ Fl_Menu_Item format_choices[]=
 	{ "H8D - Heathkit file image",0,format_choice_cb,(void*)PLUGIN_HEATHKIT},
 	{ "H17 - H17 Heathkit file image",0,format_choice_cb,(void*)PLUGIN_H17HEATHKIT},
 	{ "QD  - HxC Quickdisk file format",0,format_choice_cb,(void*)PLUGIN_HXC_QD},
+	{ "EDM - Ensoniq Mirage file image",0,format_choice_cb,(void*)PLUGIN_ENSONIQ_EDM},
 	{ "DO - Apple II file image (Dos 3.3)",0,format_choice_cb,(void*)PLUGIN_APPLE2_DO},
 	{ "PO - Apple II file image (ProDos)",0,format_choice_cb,(void*)PLUGIN_APPLE2_PO},
 	{ "NIB - Apple II nibble file image",0,format_choice_cb,(void*)PLUGIN_APPLE2_NIB},

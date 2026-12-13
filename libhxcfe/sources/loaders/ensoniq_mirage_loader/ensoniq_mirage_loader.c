@@ -57,6 +57,7 @@
 #include "floppy_utils.h"
 
 #include "ensoniq_mirage_loader.h"
+#include "ensoniq_mirage_writer.h"
 
 #include "libhxcadaptor.h"
 
@@ -109,18 +110,36 @@ int Ensoniq_mirage_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * flo
 
 			floppydisk->floppyBitRate=250000;
 			floppydisk->floppyiftype=GENERIC_SHUGART_DD_FLOPPYMODE;
-			floppydisk->tracks=(HXCFE_CYLINDER**)malloc(sizeof(HXCFE_CYLINDER*)*floppydisk->floppyNumberOfTrack);
+			floppydisk->tracks=(HXCFE_CYLINDER**)calloc(1,sizeof(HXCFE_CYLINDER*)*floppydisk->floppyNumberOfTrack);
+			if( !floppydisk->tracks )
+			{
+				hxc_fclose(f);
+				return HXCFE_INTERNALERROR;
+			}
 
 			rpm=300; // normal rpm
 
 			imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"filesize:%dkB, %d tracks, %d side(s), %d sectors/track, gap3:%d, interleave:%d,rpm:%d",filesize/1024,floppydisk->floppyNumberOfTrack,floppydisk->floppyNumberOfSide,floppydisk->floppySectorPerTrack,gap3len,interleave,rpm);
 
 			trackdata=(unsigned char*)malloc(((numberofsector-1)*1024)+512);
+			if( !trackdata )
+			{
+				hxc_fclose(f);
+				hxcfe_freeFloppy(imgldr_ctx->hxcfe, floppydisk );
+				return HXCFE_INTERNALERROR;
+			}
 
 			for(j=0;j<floppydisk->floppyNumberOfTrack;j++)
 			{
 				floppydisk->tracks[j]=allocCylinderEntry(rpm,floppydisk->floppyNumberOfSide);
 				currentcylinder=floppydisk->tracks[j];
+				if( !currentcylinder )
+				{
+					free(trackdata);
+					hxc_fclose(f);
+					hxcfe_freeFloppy(imgldr_ctx->hxcfe, floppydisk );
+					return HXCFE_INTERNALERROR;
+				}
 
 				for(i=0;i<floppydisk->floppyNumberOfSide;i++)
 				{
@@ -177,7 +196,7 @@ int Ensoniq_mirage_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,
 	{
 		(ISVALIDDISKFILE)   Ensoniq_mirage_libIsValidDiskFile,
 		(LOADDISKFILE)      Ensoniq_mirage_libLoad_DiskFile,
-		(WRITEDISKFILE)     0,
+		(WRITEDISKFILE)     Ensoniq_mirage_libWrite_DiskFile,
 		(GETPLUGININFOS)    Ensoniq_mirage_libGetPluginInfo
 	};
 
