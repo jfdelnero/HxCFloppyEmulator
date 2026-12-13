@@ -95,15 +95,56 @@ int DFI_libIsValidDiskFile( HXCFE_IMGLDR * imgldr_ctx, HXCFE_IMGLDR_FILEINFOS * 
 	}
 }
 
+// Old style ("DFER") images : no index information.
+static int dfi_rev1_decode(HXCFE_FXSA * fxs, HXCFE_TRKSTREAM *track_dump,int size, unsigned char * src, uint32_t * dst)
+{
+	uint8_t byte;
+	int carry;
+	int i,pulses_cnt;
+
+	pulses_cnt = 0;
+	carry = 0;
+	for(i=0;i<size;i++)
+	{
+		byte = src[i];
+		if( !(byte & 0x7F) )
+		{
+			carry = carry + 127;
+		}
+		else
+		{
+			if(dst)
+				dst[pulses_cnt] = (byte & 0x7F) + carry;
+
+			pulses_cnt++;
+			carry = 0;
+		}
+	}
+
+	if( carry )
+	{
+		if(dst)
+			dst[pulses_cnt] = carry;
+
+		pulses_cnt++;
+	}
+
+	hxcfe_FxStream_AddIndex(fxs,track_dump,pulses_cnt-1,0,FXSTRM_INDEX_MAININDEX);
+
+	return pulses_cnt;
+}
+
 int dfi_rev2_decode(HXCFE_FXSA * fxs, HXCFE_TRKSTREAM *track_dump,int size, unsigned char * src, uint32_t * dst)
 {
 	uint8_t byte;
 	int carry,abspos;
 	int i,pulses_cnt;
+	int last_index_pos;
 
 	pulses_cnt = 0;
 	carry = 0;
 	abspos = 0;
+	last_index_pos = -1;
 	for(i=0;i<size;i++)
 	{
 		byte = src[i];
@@ -122,6 +163,8 @@ int dfi_rev2_decode(HXCFE_FXSA * fxs, HXCFE_TRKSTREAM *track_dump,int size, unsi
 				if(track_dump)
 					hxcfe_FxStream_AddIndex(fxs,track_dump,pulses_cnt,carry,FXSTRM_INDEX_MAININDEX);
 
+				last_index_pos = pulses_cnt;
+
 				//add_index_position(abspos)     // this store was caused by an index pulse: save its absolute position
 			}
 			else
@@ -138,9 +181,20 @@ int dfi_rev2_decode(HXCFE_FXSA * fxs, HXCFE_TRKSTREAM *track_dump,int size, unsi
 		}
 	}
 
-	hxcfe_FxStream_AddIndex(fxs,track_dump,pulses_cnt-1,0,FXSTRM_INDEX_MAININDEX);
+	// End of the stream : add an index, except if the stream already ends with an index
+	// (a second index at the same position would make an empty revolution).
+	if( last_index_pos < pulses_cnt - 1 )
+		hxcfe_FxStream_AddIndex(fxs,track_dump,pulses_cnt-1,0,FXSTRM_INDEX_MAININDEX);
 
 	return pulses_cnt;
+}
+
+static int dfi_decode(int formatrev, HXCFE_FXSA * fxs, HXCFE_TRKSTREAM *track_dump,int size, unsigned char * src, uint32_t * dst)
+{
+	if( formatrev == 1 )
+		return dfi_rev1_decode( fxs, track_dump, size, src, dst );
+	else
+		return dfi_rev2_decode( fxs, track_dump, size, src, dst );
 }
 
 static HXCFE_SIDE* decodestream(HXCFE* floppycontext,FILE * f,int track,short * rpm,float timecoef,int phasecorrection,int revolution, int resolution,int bitrate,int filter,int filterpasses, int bmpexport, int formatrev)
@@ -194,13 +248,13 @@ static HXCFE_SIDE* decodestream(HXCFE* floppycontext,FILE * f,int track,short * 
 		{
 			if( fread(block_buf,BE32( dfibh.data_length ),1,f) == 1 )
 			{
-				pulses_cnt = dfi_rev2_decode( NULL, NULL, BE32( dfibh.data_length ), block_buf, NULL);
+				pulses_cnt = dfi_decode( formatrev, NULL, NULL, BE32( dfibh.data_length ), block_buf, NULL);
 
 				trackbuf_dword = malloc((pulses_cnt+1)*sizeof(uint32_t));
 				if(trackbuf_dword)
 				{
 					memset(trackbuf_dword,0x00,(pulses_cnt+1)*sizeof(uint32_t));
-					dfi_rev2_decode( NULL, NULL, BE32( dfibh.data_length ), block_buf, trackbuf_dword);
+					dfi_decode( formatrev, NULL, NULL, BE32( dfibh.data_length ), block_buf, trackbuf_dword);
 
 					hxcfe_FxStream_setResolution(fxs, tick_period);
 
@@ -209,7 +263,7 @@ static HXCFE_SIDE* decodestream(HXCFE* floppycontext,FILE * f,int track,short * 
 					{
 						hxcfe_FxStream_AddIndex(fxs,track_dump,0,0,FXSTRM_INDEX_MAININDEX);
 
-						dfi_rev2_decode( fxs, track_dump, BE32( dfibh.data_length ), block_buf, NULL);
+						dfi_decode( formatrev, fxs, track_dump, BE32( dfibh.data_length ), block_buf, NULL);
 
 						hxcfe_FxStream_ChangeSpeed(fxs,track_dump,timecoef);
 
@@ -366,9 +420,10 @@ int DFI_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 
 			memset(&dfibh, 0, sizeof(dfi_block_header) );
 
-			while(!feof(f) && (int)(ftell(f) + BE32( dfibh.data_length )) < filesize )
+			while(!feof(f) && (int)(ftell(f) + sizeof(dfi_block_header)) <= filesize )
 			{
-				hxc_fread(&dfibh, sizeof(dfi_block_header), f);
+				if( fread(&dfibh, sizeof(dfi_block_header), 1, f) != 1 )
+					break;
 
 				#ifdef DFIDEBUG
 				imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"Checking DFI block...");
@@ -383,7 +438,7 @@ int DFI_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 					maxtrack = BE16( dfibh.cylinder);
 				}
 
-				if(maxtrack < BE16( dfibh.head ))
+				if(maxside < BE16( dfibh.head ))
 				{
 					maxside = BE16( dfibh.head );
 				}
