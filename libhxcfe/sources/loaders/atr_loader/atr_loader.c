@@ -57,6 +57,7 @@
 #include "floppy_utils.h"
 
 #include "atr_loader.h"
+#include "atr_writer.h"
 
 #include "atr_format.h"
 
@@ -315,7 +316,7 @@ int ATR_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,void * retu
 	{
 		(ISVALIDDISKFILE)   ATR_libIsValidDiskFile,
 		(LOADDISKFILE)      ATR_libLoad_DiskFile,
-		(WRITEDISKFILE)     0,
+		(WRITEDISKFILE)     ATR_libWrite_DiskFile,
 		(GETPLUGININFOS)    ATR_libGetPluginInfo
 	};
 

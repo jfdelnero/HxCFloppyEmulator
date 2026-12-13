@@ -134,7 +134,7 @@ DISKLOADERPLUGINS = raw_amiga.o raw_iso.o copyqm_loader.o crctable.o adf_loader.
 					ssd_dsd_loader.o adl_loader.o krz_loader.o w30_loader.o fei_loader.o svd_loader.o gkh_loader.o imz_loader.o raw_loader.o \
 					system24_loader.o kryofluxstream_loader.o kryofluxstream.o fzf_loader.o apple2_nib_loader.o apple2_do_loader.o \
 					sdd_speccydos_loader.o arburg_raw_loader.o scp_loader.o bmp_loader.o northstar_loader.o  xml_loader.o flppcm_loader.o stw_loader.o \
-					vfddat_loader.o ana_loader.o atr_loader.o hfev3_loader.o hfev3_trackgen.o heathkit_loader.o h17_loader.o sdu_loader.o xml_db_loader.o \
+					vfddat_loader.o ana_loader.o atr_loader.o atr_writer.o hfev3_loader.o hfev3_trackgen.o heathkit_loader.o h17_loader.o sdu_loader.o xml_db_loader.o \
 					streamhfe_loader.o qd_loader.o ipf_loader.o ipf_decoder.o capslibloader.o hxcstream_loader.o hxcstream.o dfi_loader.o a2r_loader.o \
 					micraln_loader.o fdx_loader.o 86f_loader.o logicanalyzer_loader.o apple2_2mg_loader.o dim_x68k_loader.o woz_loader.o \
 					mfi_loader.o pri_loader.o
@@ -517,6 +517,9 @@ dim_writer.o : $(BASEDIR)/loaders/dim_loader/dim_writer.c $(BASEDIR)/loaders/dim
 	$(CC) -o $@ -c $< $(CFLAGS)
 
 atr_loader.o : $(BASEDIR)/loaders/atr_loader/atr_loader.c $(BASEDIR)/loaders/atr_loader/atr_loader.h
+	$(CC) -o $@ -c $< $(CFLAGS)
+
+atr_writer.o : $(BASEDIR)/loaders/atr_loader/atr_writer.c $(BASEDIR)/loaders/atr_loader/atr_writer.h
 	$(CC) -o $@ -c $< $(CFLAGS)
 
 stt_loader.o : $(BASEDIR)/loaders/stt_loader/stt_loader.c $(BASEDIR)/loaders/stt_loader/stt_loader.h

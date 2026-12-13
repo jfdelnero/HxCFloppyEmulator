@@ -116,6 +116,7 @@ ff_type ff_type_list[]=
 	{ FF_DIM, "DIM - ATARI ST DIM file format",PLUGIN_ATARIST_DIM,".dim"},
 	{ FF_STX, "STX - ATARI ST STX file format",PLUGIN_ATARIST_STX,".stx"},
 	{ FF_STW, "STW - ATARI ST STW file format",PLUGIN_ATARIST_STW,".stw"},
+	{ FF_ATARI_ATR,"ATR - Atari 8-bit ATR file format",PLUGIN_ATARI_ATR,".atr"},
 	{ FF_FD, "FD - Thomson file image format",PLUGIN_THOMSON_FD,".fd"},
 	{ FF_AMSTRADDSK, "DSK - Amstrad CPC DSK file format",PLUGIN_AMSTRADCPC_DSK,".dsk"},
 	{ FF_ORICDSK, "DSK - Oric DSK file format",PLUGIN_ORIC_DSK,".dsk"},

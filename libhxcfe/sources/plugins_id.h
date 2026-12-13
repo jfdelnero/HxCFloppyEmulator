@@ -20,6 +20,7 @@
 #define PLUGIN_ATARIST_DIM          "ATARIST_DIM"
 #define PLUGIN_ATARIST_STX          "ATARIST_STX"
 #define PLUGIN_ATARIST_STW          "ATARIST_STW"
+#define PLUGIN_ATARI_ATR            "ATARI_ATR"
 #define PLUGIN_ATARIST_STT          "ATARIST_STT"
 #define PLUGIN_COPYQM               "COPYQM"
 #define PLUGIN_TELEDISK_TD0         "TELEDISK_TD0"

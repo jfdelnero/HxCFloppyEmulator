@@ -30,6 +30,7 @@ enum
 	FF_DIM,
 	FF_STX,
 	FF_STW,
+	FF_ATARI_ATR,
 	FF_FD,
 	FF_HDDDA2_HFE,
 	FF_EHFE,
