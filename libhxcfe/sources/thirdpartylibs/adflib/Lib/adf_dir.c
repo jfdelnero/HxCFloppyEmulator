@@ -62,9 +62,9 @@ RETCODE adfRenameEntry(struct Volume *vol, SECTNUM pSect, char *oldName,
         return RC_OK;
     
     intl = isINTL(vol->dosType) || isDIRCACHE(vol->dosType);
-    len = strlen(newName);
+    len = min(strlen(newName), MAXNAMELEN);
     myToUpper((unsigned char*)name2, (unsigned char*)newName, len, intl);
-    myToUpper((unsigned char*)name3, (unsigned char*)oldName, strlen(oldName), intl);
+    myToUpper((unsigned char*)name3, (unsigned char*)oldName, min(strlen(oldName), MAXNAMELEN), intl);
     /* newName == oldName ? */
 
     if (adfReadEntryBlock( vol, pSect, &parent )!=RC_OK)
@@ -79,7 +79,7 @@ RETCODE adfRenameEntry(struct Volume *vol, SECTNUM pSect, char *oldName,
     }
 
     /* change name and parent dir */
-    entry.nameLen = (char)min(31, strlen(newName));
+    entry.nameLen = (char)min(MAXNAMELEN, strlen(newName));
     memcpy(entry.name, newName, entry.nameLen);
     entry.parent = nPSect;
     tmpSect = entry.nextSameHash;
