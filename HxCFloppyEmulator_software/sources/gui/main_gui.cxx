@@ -156,6 +156,7 @@ const char * plugid_lst[]=
 	PLUGIN_SKF,
 	PLUGIN_IPF,
 	PLUGIN_SCP,
+	PLUGIN_DFI,
 	PLUGIN_BMP,
 	PLUGIN_PNG,
 	PLUGIN_STREAM_BMP,
@@ -617,6 +618,7 @@ void save_file_image(Fl_Widget * w, void * fc_ptr)
 					"KF Stream file\t*.raw\n"
 					"SPS IPF file (WIP)\t*.ipf\n"
 					"SCP file\t*.scp\n"
+					"DiscFerret DFI stream file\t*.dfi\n"
 					"Tracks BMP file\t*.bmp\n"
 					"Tracks PNG file\t*.png\n"
 					"Stream Tracks BMP file\t*.bmp\n"

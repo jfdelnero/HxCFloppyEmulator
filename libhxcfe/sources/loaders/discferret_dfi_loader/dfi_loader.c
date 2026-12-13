@@ -59,6 +59,7 @@
 #include "floppy_utils.h"
 
 #include "dfi_loader.h"
+#include "dfi_writer.h"
 #include "dfi_format.h"
 
 #include "libhxcadaptor.h"
@@ -557,7 +558,7 @@ int DFI_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,void * retu
 	{
 		(ISVALIDDISKFILE)   DFI_libIsValidDiskFile,
 		(LOADDISKFILE)      DFI_libLoad_DiskFile,
-		(WRITEDISKFILE)     NULL,
+		(WRITEDISKFILE)     DFI_libWrite_DiskFile,
 		(GETPLUGININFOS)    DFI_libGetPluginInfo
 	};
 

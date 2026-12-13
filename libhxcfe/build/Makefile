@@ -135,7 +135,7 @@ DISKLOADERPLUGINS = raw_amiga.o raw_iso.o copyqm_loader.o crctable.o adf_loader.
 					system24_loader.o kryofluxstream_loader.o kryofluxstream.o fzf_loader.o apple2_nib_loader.o apple2_do_loader.o \
 					sdd_speccydos_loader.o arburg_raw_loader.o scp_loader.o bmp_loader.o northstar_loader.o  xml_loader.o flppcm_loader.o stw_loader.o \
 					vfddat_loader.o ana_loader.o atr_loader.o hfev3_loader.o hfev3_trackgen.o heathkit_loader.o h17_loader.o sdu_loader.o xml_db_loader.o \
-					streamhfe_loader.o qd_loader.o ipf_loader.o ipf_decoder.o capslibloader.o hxcstream_loader.o hxcstream.o dfi_loader.o a2r_loader.o \
+					streamhfe_loader.o qd_loader.o ipf_loader.o ipf_decoder.o capslibloader.o hxcstream_loader.o hxcstream.o dfi_loader.o dfi_writer.o a2r_loader.o \
 					micraln_loader.o fdx_loader.o 86f_loader.o logicanalyzer_loader.o apple2_2mg_loader.o dim_x68k_loader.o woz_loader.o \
 					mfi_loader.o pri_loader.o
 
@@ -397,6 +397,9 @@ scp_writer.o : $(BASEDIR)/loaders/scp_loader/scp_writer.c $(BASEDIR)/loaders/scp
 	$(CC) -o $@ -c $< $(CFLAGS)
 
 dfi_loader.o : $(BASEDIR)/loaders/discferret_dfi_loader/dfi_loader.c $(BASEDIR)/loaders/discferret_dfi_loader/dfi_loader.h
+	$(CC) -o $@ -c $< $(CFLAGS)
+
+dfi_writer.o : $(BASEDIR)/loaders/discferret_dfi_loader/dfi_writer.c $(BASEDIR)/loaders/discferret_dfi_loader/dfi_writer.h
 	$(CC) -o $@ -c $< $(CFLAGS)
 
 a2r_loader.o : $(BASEDIR)/loaders/a2r_loader/a2r_loader.c $(BASEDIR)/loaders/a2r_loader/a2r_loader.h $(BASEDIR)/loaders/a2r_loader/a2r_writer.h $(BASEDIR)/loaders/a2r_loader/a2r_format.h
