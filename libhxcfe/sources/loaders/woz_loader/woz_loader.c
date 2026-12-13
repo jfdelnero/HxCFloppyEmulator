@@ -422,6 +422,19 @@ int WOZ_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 			if( k < tmap_array_size )
 				woz_track = tmap_array[k];
 
+			// 5"1/4, whole tracks mode : unmapped whole track -> use the nearest
+			// mapped quarter track (+0.25, +0.5, -0.25), as a Disk II head on this
+			// track would read it (disks formatted on half tracks).
+			if( info->disk_type != 2 && !intertracks && woz_track == 0xFF )
+			{
+				if( k + 1 < tmap_array_size && tmap_array[k + 1] != 0xFF )
+					woz_track = tmap_array[k + 1];
+				else if( k + 2 < tmap_array_size && tmap_array[k + 2] != 0xFF )
+					woz_track = tmap_array[k + 2];
+				else if( k > 0 && k - 1 < tmap_array_size && tmap_array[k - 1] != 0xFF )
+					woz_track = tmap_array[k - 1];
+			}
+
 			// Track entry / data out of the file -> no track.
 			if( woz_track != 0xFF )
 			{
