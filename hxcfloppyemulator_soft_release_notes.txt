@@ -343,6 +343,71 @@ AI Assisted modifications :
    5"25 320KB DSDD, 8" 500KB SSDD and 3"5 1.44MB formats added (volume
    name from the folder name).
 
+-> New Writer : Acorn ADF files (*.adf) : ADFS D/E 800KB and F 1.6MB images.
+
+-> New Writer : Apple II NIB files (*.nib).
+
+-> New Writer : Atari ATR files (*.atr) : SD, ED, DD and double sided DD.
+
+-> ATR Loader : Enhanced density images loaded in MFM, double sided DD
+   images track 0 side 1 fix.
+
+-> New Writer : Camputers Lynx LDF files (*.ldf).
+
+-> Camputers Lynx LDF Loader : Fix a tracks array overflow.
+
+-> New Writer : X68000 DIM files (*.dim).
+
+-> New Writer : DiscFerret DFI flux stream files (*.dfi, DFE2 format).
+   (DFIEXPORT_NUMBER_OF_REVOLUTIONS, default 3)
+
+-> DFI Loader : Fix the index / last block handling, the side detection and
+   the old style (DFER) images support.
+
+-> Stream converter : Fix a buffer overflow in StreamConvert_moveOffset()
+   (SCP / KryoFlux / MFI / DFI stream writers).
+
+-> New Writer : IMZ files (*.imz, zipped PC floppy images).
+
+-> IMZ Loader : Fix a zip handle leak on allocation error, short read check.
+
+-> New Writer : Apple II WOZ 2 files (*.woz) : 5"25 (whole tracks or
+   quarter tracks with WOZLOADER_INTERTRACKSLOADING) and 3"5 disks.
+
+-> WOZ Loader : The last mapped track was not loaded, 3"5 disks bit timing
+   support, CRC32 = 0 accepted, bounds checks (corrupted files crashes).
+   Whole tracks mode : unmapped tracks use the nearest mapped quarter
+   track (half tracks formatted disks).
+
+-> Apple II 6&2 GCR decoder : Disk II like nibbles resynchronization in the
+   data fields (extra 0 bits gave wrong data with a valid checksum).
+
+-> New Writer : Oberheim DPX-1 files (*.dpx).
+
+-> Oberheim DPX-1 Loader : Small / odd sized files fix, allocation checks.
+
+-> New Writer : Ensoniq EDE files (*.ede/*.eda/*.eds) : Mirage, SQ-80, EPS,
+   VFX-SD, ASR-10 and TS-10/12 disks (disk type auto detection or
+   EDEEXPORT_DISK_TYPE).
+
+-> Ensoniq EDE Loader : Small files fix, allocation checks.
+
+-> New Writer : Ensoniq Mirage EDM files (*.edm).
+
+-> Ensoniq Mirage EDM Loader : Allocation checks.
+
+-> New Writer : CopyQM files (*.cqm).
+
+-> CopyQM Loader : Fix the CRC check (always reported as bad), ED density
+   support, first sector ID from the header, overflows with corrupted
+   files fixed.
+
+-> New file system : Korg DSS-1 (read/write).
+
+-> New loader : Korg DSS-1 disks generation (*.korgdss1fs folders) or blank
+   disks (hxcfe_generateFloppy). Disk browser / File system generator :
+   3"5 800KB DSDD Korg DSS-1 format added.
+
 *********************************************************/
 
 /*********************************************************
