@@ -161,6 +161,7 @@ Fl_Menu_Item format_choices[]=
 	{ "DIM - ATARI ST DIM file format",0,format_choice_cb,(void*)PLUGIN_ATARIST_DIM},
 	{ "STX - Pasti/STX file format",0,format_choice_cb,(void*)PLUGIN_ATARIST_STX},
 	{ "STW - STW file format",0,format_choice_cb,(void*)PLUGIN_ATARIST_STW},
+	{ "ATR - Atari 8-bit ATR file format",0,format_choice_cb,(void*)PLUGIN_ATARI_ATR},
 	{ "FD - Thomson FD file format",0,format_choice_cb,(void*)PLUGIN_THOMSON_FD},
 	{ "DSK - Amstrad CPC DSK file format",0,format_choice_cb,(void*)PLUGIN_AMSTRADCPC_DSK},
 	{ "DSK - Oric DSK file format",0,format_choice_cb,(void*)PLUGIN_ORIC_DSK},

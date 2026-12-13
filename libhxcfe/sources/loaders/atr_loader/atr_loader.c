@@ -57,6 +57,7 @@
 #include "floppy_utils.h"
 
 #include "atr_loader.h"
+#include "atr_writer.h"
 
 #include "atr_format.h"
 
@@ -185,7 +186,8 @@ int ATR_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 
 		if( filesize < 183952 )
 		{
-			trackformat=IBMFORMAT_SD;
+			// Enhanced density (1050) : 26 x 128 bytes MFM sectors.
+			trackformat=IBMFORMAT_DD;
 			floppydisk->floppySectorPerTrack = 26;
 			floppydisk->floppyNumberOfTrack = 40;
 
@@ -233,7 +235,8 @@ int ATR_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 
 				fseek (f, file_offset , SEEK_SET);
 
-				if( (j == 0) && mixedsectorsize)
+				// Only the 3 first sectors of the disk (track 0, side 0) are 128 bytes sectors in the image.
+				if( (j == 0) && (i == 0) && mixedsectorsize)
 					hxc_fread(trackdata,(sectorsize*(floppydisk->floppySectorPerTrack-3)) + 128*3,f);
 				else
 					hxc_fread(trackdata,sectorsize*floppydisk->floppySectorPerTrack,f);
@@ -250,7 +253,7 @@ int ATR_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 					sectorconfig[k].bitrate = floppydisk->floppyBitRate;
 					sectorconfig[k].gap3 = gap3len;
 
-					if( (j == 0) && k < 3 && mixedsectorsize)
+					if( (j == 0) && (i == 0) && k < 3 && mixedsectorsize)
 					{
 						memcpy(&tmp_sector[k*256],&trackdata[track_offset],128);
 						sectorconfig[k].input_data=&tmp_sector[k*256];
@@ -315,7 +318,7 @@ int ATR_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,void * retu
 	{
 		(ISVALIDDISKFILE)   ATR_libIsValidDiskFile,
 		(LOADDISKFILE)      ATR_libLoad_DiskFile,
-		(WRITEDISKFILE)     0,
+		(WRITEDISKFILE)     ATR_libWrite_DiskFile,
 		(GETPLUGININFOS)    ATR_libGetPluginInfo
 	};
 
