@@ -562,7 +562,7 @@ imz_loader.o : $(BASEDIR)/loaders/imz_loader/imz_loader.c $(BASEDIR)/loaders/imz
 	$(CC) -o $@ -c $< -I$(BASEDIR)/thirdpartylibs/zlib/ $(CFLAGS)
 
 imz_writer.o : $(BASEDIR)/loaders/imz_loader/imz_writer.c $(BASEDIR)/loaders/imz_loader/imz_writer.h
-	$(CC) -o $@ -c $< $(CFLAGS)
+	$(CC) -o $@ -c $< -I$(BASEDIR)/thirdpartylibs/zlib/ $(CFLAGS)
 
 d64_loader.o : $(BASEDIR)/loaders/d64_loader/d64_loader.c $(BASEDIR)/loaders/d64_loader/d64_loader.h
 	$(CC) -o $@ -c $< $(CFLAGS)
