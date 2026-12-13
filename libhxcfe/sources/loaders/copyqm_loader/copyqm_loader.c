@@ -58,6 +58,7 @@
 #include "loaders/common/raw_iso.h"
 
 #include "copyqm_loader.h"
+#include "copyqm_writer.h"
 #include "crctable.h"
 
 int CopyQm_libIsValidDiskFile( HXCFE_IMGLDR * imgldr_ctx, HXCFE_IMGLDR_FILEINFOS * imgfile )
@@ -348,7 +349,7 @@ int CopyQm_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,void * r
 	{
 		(ISVALIDDISKFILE)   CopyQm_libIsValidDiskFile,
 		(LOADDISKFILE)      CopyQm_libLoad_DiskFile,
-		(WRITEDISKFILE)     0,
+		(WRITEDISKFILE)     CopyQm_libWrite_DiskFile,
 		(GETPLUGININFOS)    CopyQm_libGetPluginInfo
 	};
 
