@@ -167,14 +167,21 @@ int CopyQm_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,
 		rawcfg.number_of_sides = GET_LE16( &fileheader[0x12] );
 		/* Blind or not */
 		//qm_self->qm_h_blind = fileheader[0x58];
-		/* Density - 0 is DD, 1 means HD */
-		if(fileheader[0x59])
+		/* Density - 0 is DD, 1 means HD, 2 means ED */
+		switch(fileheader[0x59])
 		{
-			rawcfg.bitrate = 500000;
-		}
-		else
-		{
-			rawcfg.bitrate = 250000;
+			case 0:
+				rawcfg.bitrate = 250000;
+				rawcfg.interface_mode = GENERIC_SHUGART_DD_FLOPPYMODE;
+			break;
+			case 2:
+				rawcfg.bitrate = 1000000;
+				rawcfg.interface_mode = IBMPC_ED_FLOPPYMODE;
+			break;
+			default:
+				rawcfg.bitrate = 500000;
+				rawcfg.interface_mode = IBMPC_HD_FLOPPYMODE;
+			break;
 		}
 		/* Number of used tracks */
 		rawcfg.number_of_tracks = fileheader[0x5a];
@@ -185,11 +192,20 @@ int CopyQm_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,
 		/* Length of comment */
 		comentlen = GET_LE16( &fileheader[0x6f] );
 		/* 0x71 is first sector number - 1 */
-		//qm_self->qm_h_secbase = (signed char)(fileheader[0x71]);
+		rawcfg.start_sector_id = (signed char)(fileheader[0x71]) + 1;
 		/* 0x74 is interleave, I think. Normally 1, but 0 for old copyqm */
 		rawcfg.interleave = fileheader[0x74];
 		/* 0x75 is skew. Normally 0. Negative number for alternating sides */
 		//qm_self->qm_h_skew = header[0x75];
+
+		if( rawcfg.sector_size <= 0 || rawcfg.sector_size > 16384 || rawcfg.number_of_sectors_per_track <= 0 || rawcfg.number_of_sectors_per_track > 255 ||
+			rawcfg.number_of_sides <= 0 || rawcfg.number_of_sides > 2 || rawcfg.number_of_tracks <= 0 )
+		{
+			imgldr_ctx->hxcfe->hxc_printf(MSG_ERROR,"Bad disk geometry : %d tracks, %d sides, %d sectors/track, %d bytes/sector !",
+					rawcfg.number_of_tracks,rawcfg.number_of_sides,rawcfg.number_of_sectors_per_track,rawcfg.sector_size);
+			hxc_fclose(f_img);
+			return HXCFE_BADFILE;
+		}
 
 		if (comentlen)
 		{
@@ -221,7 +237,8 @@ int CopyQm_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,
 		/* Set the position after the header and comment */
 		res = fseek( f_img, QM_HEADER_SIZE + comentlen, SEEK_SET );
 
-		crc=0xFFFFFFFF;
+		/* CopyQM CRC : initial value 0 (verified with CopyQM files) */
+		crc=0x00000000;
 		if ( res < 0 )
 		{
 			imgldr_ctx->hxcfe->hxc_printf(MSG_ERROR,"file corrupt!");
@@ -269,6 +286,24 @@ int CopyQm_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,
 				// raw to signed conversion
 				tmp_length = GET_LE16(&lengthBuf);
 				memcpy(&length, &tmp_length, 2);
+
+				/* Block beyond the image end -> truncated */
+				if ( length < 0 )
+				{
+					if ( (size_t)(-length) > image_size - curwritepos )
+					{
+						imgldr_ctx->hxcfe->hxc_printf(MSG_WARNING,"Copyqm loader: data beyond the image end !");
+						length = -(short)(image_size - curwritepos);
+					}
+				}
+				else
+				{
+					if ( (size_t)length > image_size - curwritepos )
+					{
+						imgldr_ctx->hxcfe->hxc_printf(MSG_WARNING,"Copyqm loader: data beyond the image end !");
+						length = (short)(image_size - curwritepos);
+					}
+				}
 
 				if ( length < 0 )
 				{
@@ -324,7 +359,6 @@ int CopyQm_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,
 
 		rawcfg.gap3 = 255;
 		rawcfg.interleave=1;
-		rawcfg.interface_mode = GENERIC_SHUGART_DD_FLOPPYMODE;
 		rawcfg.track_format = IBMFORMAT_DD;
 		rawcfg.rpm = 300;
 
