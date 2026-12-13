@@ -128,6 +128,9 @@
 #  elif ULONG_MAX == 18446744073709551615u // 2^64-1
 #    define EXPAT_FMT_PTRDIFF_T(midpart) "%" midpart "ld"
 #    define EXPAT_FMT_SIZE_T(midpart) "%" midpart "lu"
+#  elif defined(_WIN64) // 64bit MinGW with ANSI stdio (LLP64 : long is 32bit)
+#    define EXPAT_FMT_PTRDIFF_T(midpart) "%" midpart "lld"
+#    define EXPAT_FMT_SIZE_T(midpart) "%" midpart "llu"
 #  elif defined(EMSCRIPTEN) // 32bit mode Emscripten
 #    define EXPAT_FMT_PTRDIFF_T(midpart) "%" midpart "ld"
 #    define EXPAT_FMT_SIZE_T(midpart) "%" midpart "zu"
