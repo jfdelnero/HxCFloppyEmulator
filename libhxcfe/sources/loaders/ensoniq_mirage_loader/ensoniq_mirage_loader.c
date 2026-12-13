@@ -57,6 +57,7 @@
 #include "floppy_utils.h"
 
 #include "ensoniq_mirage_loader.h"
+#include "ensoniq_mirage_writer.h"
 
 #include "libhxcadaptor.h"
 
@@ -177,7 +178,7 @@ int Ensoniq_mirage_libGetPluginInfo(HXCFE_IMGLDR * imgldr_ctx,uint32_t infotype,
 	{
 		(ISVALIDDISKFILE)   Ensoniq_mirage_libIsValidDiskFile,
 		(LOADDISKFILE)      Ensoniq_mirage_libLoad_DiskFile,
-		(WRITEDISKFILE)     0,
+		(WRITEDISKFILE)     Ensoniq_mirage_libWrite_DiskFile,
 		(GETPLUGININFOS)    Ensoniq_mirage_libGetPluginInfo
 	};
 

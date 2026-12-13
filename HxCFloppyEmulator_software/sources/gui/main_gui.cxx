@@ -167,6 +167,7 @@ const char * plugid_lst[]=
 	PLUGIN_HEATHKIT,
 	PLUGIN_H17HEATHKIT,
 	PLUGIN_HXC_QD,
+	PLUGIN_ENSONIQ_EDM,
 	PLUGIN_APPLE2_DO,
 	PLUGIN_APPLE2_PO,
 	PLUGIN_FDX68_FDX,
@@ -628,6 +629,7 @@ void save_file_image(Fl_Widget * w, void * fc_ptr)
 					"H8D file\t*.h8d\n"
 					"H17 file\t*.h17\n"
 					"QD file (Quickdisk HxC Floppy Emulator file format)\t*.qd\n"
+					"Ensoniq Mirage EDM file\t*.edm\n"
 					"Apple II DO (Dos 3.3) file\t*.do\n"
 					"Apple II PO (ProDos) file\t*.po\n"
 					"FDX68 file (raw)\t*.fdx\n"
