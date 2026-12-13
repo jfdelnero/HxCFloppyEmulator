@@ -291,6 +291,13 @@ uint32_t StreamConvert_moveOffset(streamconv * sc, float offset)
 				}
 
 				sc->bitstream_pos++;
+
+				// End of the track buffer : next revolution.
+				if( sc->bitstream_pos >= (uint32_t)sc->track->tracklen )
+				{
+					sc->bitstream_pos = 0;
+					sc->current_revolution++;
+				}
 			}
 
 			StreamConvert_update_index_event(sc);
