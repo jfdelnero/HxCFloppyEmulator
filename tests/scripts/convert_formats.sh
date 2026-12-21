@@ -1,8 +1,7 @@
 # Platform specific image formats tests.
 #
-# The source images are random data images (pseudo random generator), small
-# crafted headers + random data, images from the test data archive or images
-# built by the file system generators.
+# The source images are random data images (pseudo random generator), images
+# from the test data archive or images built by the file system generators.
 #
 # roundtrip : source image -> format writer               -> must be identical to the source image.
 #             source image -> HFE (or other) -> format writer -> must be identical to the source image.
@@ -147,45 +146,23 @@ roundtrip HEATHKIT RT_heathkit.h8d HXC_HFEV3
 check RT_heathkit_2.h8d RT_heathkit.h8d "H17_HEATHKIT : RT_heathkit.h8d -> H17_HEATHKIT -> HXC_HFEV3 -> H17_HEATHKIT -> HEATHKIT"
 
 ################################################################################
-# Images with headers (crafted header + random data)
-
-# Atari ST DIM : 80 tracks, 2 sides, 11 sectors
+# Atari ST DIM : 80 tracks, 2 sides, 11 sectors (from the random ST image)
 ./hxcfe -finput:RT_st_11s.st -conv:ATARIST_DIM -foutput:RT_st_11s.dim >> convert_formats.log 2>&1
 roundtrip ATARIST_DIM RT_st_11s.dim
 convback RT_st_11s.st ATARIST_DIM dim ATARIST_ST
 
-# Speccy DOS SDD : "TRKY2" boot sector signature, DD, 80 tracks, 2 sides, 16 sectors
-rand_img RT_speccydos.sdd 655360
-printf 'TRKY2\0\0\0\0\0\0\0\0\000\320\020' | dd of=RT_speccydos.sdd conv=notrunc 2> /dev/null
-roundtrip SPECCYDOS_SDD RT_speccydos.sdd
-
-# X68000 DIM : 2HD (77 cylinders, 2 sides, 8 x 1024 bytes sectors), 256 bytes header
-{
-	printf '\000'
-	for i in $(seq 154); do printf '\001'; done
-	for i in $(seq 16); do printf '\000'; done
-	printf 'DIFC HEADER  '
-	for i in $(seq 70); do printf '\000'; done
-	printf '\026\000'
-} > RT_x68k.dim
-rand_img RT_x68k.bin 1261568
-cat RT_x68k.bin >> RT_x68k.dim
-roundtrip X68000_DIM RT_x68k.dim
-
-# Atari 8-bit ATR : single density (720 x 128 bytes)
-printf '\226\002\200\026\200\000\000\000\000\000\000\000\000\000\000\000' > RT_atari_sd.atr
-rand_img RT_atari_sd.bin 92160
-cat RT_atari_sd.bin >> RT_atari_sd.atr
-roundtrip ATARI_ATR RT_atari_sd.atr
-
-# Atari 8-bit ATR : double density (3 x 128 + 717 x 256 bytes)
-printf '\226\002\350\054\000\001\000\000\000\000\000\000\000\000\000\000' > RT_atari_dd.atr
-rand_img RT_atari_dd.bin 183936
-cat RT_atari_dd.bin >> RT_atari_dd.atr
-roundtrip ATARI_ATR RT_atari_dd.atr
-
 ################################################################################
 # Test data archive images
+
+# Speccy DOS SDD : "TRKY2" boot sector, DD, 80 tracks, 2 sides, 16 x 256 bytes sectors
+roundtrip SPECCYDOS_SDD speccydos_ds80.sdd
+
+# X68000 DIM : 2HD (77 cylinders, 2 sides, 8 x 1024 bytes sectors)
+roundtrip X68000_DIM x68000_2hd.dim
+
+# Atari 8-bit ATR : single density (720 x 128 bytes) and double density (3 x 128 + 717 x 256 bytes)
+roundtrip ATARI_ATR atari_sd.atr
+roundtrip ATARI_ATR atari_dd.atr
 
 roundtrip DRAGON3264_VDK hbd.vdk
 roundtrip ACORN_ADF Acorn_Horizon.adf
