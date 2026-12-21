@@ -93,10 +93,37 @@ fs_test()
 	fs_put_test $1 $2 $3
 }
 
+# Usage : ./run.sh [asan]
+#
+# asan : AddressSanitizer mode. hxcfe, libhxcfe and libusbhxcfe must be built with
+#        the AddressSanitizer :
+#
+#        cd build && make clean && make DEBUG_ASAN=1 DEBUG_INFOS=1
+#
+#        The reports are stored in run/asan_report.log (summary + full reports).
+#        The memory errors abort the tests, the memory leaks are only reported.
+#        Additional AddressSanitizer options can be set with ASAN_OPTIONS.
+
 if [[ $PWD != */tests ]]
 then
 	echo "Run it from */tests/ !";
 	exit -1
+fi
+
+asan_mode=0
+if [ "$1" = "asan" ]
+then
+	asan_mode=1
+
+	for i in ../build/hxcfe ../build/libhxcfe.so
+	do
+		if ! grep -a -q "__asan_init" "$i"
+		then
+			echo "$i is not built with the AddressSanitizer !"
+			echo "Build it with : cd build && make clean && make DEBUG_ASAN=1 DEBUG_INFOS=1"
+			exit 1
+		fi
+	done
 fi
 
 echo Starting tests
@@ -118,6 +145,20 @@ gcc ../scripts/prand_gen.c -o prand_gen -O3 || exit 1
 unzip -o ../data/disks_images.zip || exit 1
 
 rm -f tests_results.txt
+
+if [ "$asan_mode" -eq "1" ]
+then
+	mkdir asan_logs
+	export ASAN_OPTIONS="log_path=$PWD/asan_logs/asan:detect_leaks=1${ASAN_OPTIONS:+:$ASAN_OPTIONS}"
+
+	# The memory leaks are reported but don't change the hxcfe exit code.
+	export LSAN_OPTIONS="exitcode=0${LSAN_OPTIONS:+:$LSAN_OPTIONS}"
+
+	# Merge the reports at the end of the tests (also if a test fails).
+	trap '../scripts/asan_report.sh asan_logs asan_report.log' EXIT
+
+	echo "AddressSanitizer mode (ASAN_OPTIONS=$ASAN_OPTIONS LSAN_OPTIONS=$LSAN_OPTIONS)"
+fi
 
 echo Program and data files in place.
 
@@ -200,6 +241,12 @@ gen_rand_txt 12 5120 4096 || exit 1
 fs_test korgdss1fs 12
 
 echo
+
+if [ "$asan_mode" -eq "1" ]
+then
+	trap - EXIT
+	../scripts/asan_report.sh asan_logs asan_report.log
+fi
 
 echo ------------------------------------
 echo --------- Final results ------------
