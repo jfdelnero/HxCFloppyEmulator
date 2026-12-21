@@ -98,6 +98,7 @@ int ApriDisk_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydis
 	int totalfilesize,k;
 	unsigned char * file_buffer;
 	int fileindex,newtrack;
+	int old_number_of_side;
 
 	imgldr_ctx->hxcfe->hxc_printf(MSG_DEBUG,"ApriDisk_libLoad_DiskFile %s",imgfile);
 
@@ -290,21 +291,42 @@ int ApriDisk_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydis
 
 			currentcylinder = NULL;
 
-			if(floppydisk->tracks)
-				currentcylinder = floppydisk->tracks[floppydisk->floppyNumberOfTrack-1];
+			// Only the current cylinder (i) : no sector on this cylinder means
+			// no track to generate (don't overwrite the previous cylinder sides).
+			if(floppydisk->tracks && (floppydisk->floppyNumberOfTrack == i+1) )
+				currentcylinder = floppydisk->tracks[i];
 
 			if( currentcylinder )
 			{
+				old_number_of_side = currentcylinder->number_of_side;
+				if(!currentcylinder->sides)
+					old_number_of_side = 0;
+
 				currentcylinder->number_of_side = floppydisk->floppyNumberOfSide;
 				currentcylinder->sides = (HXCFE_SIDE**)realloc(currentcylinder->sides,sizeof(HXCFE_SIDE*)*currentcylinder->number_of_side);
-				//memset(currentcylinder->sides,0,sizeof(HXCFE_SIDE*)*currentcylinder->number_of_side);
 
 				currentcylinder->floppyRPM = rpm;
 				if(currentcylinder->sides)
 				{
+					for(k=old_number_of_side;k<currentcylinder->number_of_side;k++)
+						currentcylinder->sides[k] = NULL;
+
+					// Side 0 without any sector and sectors on the side 1 : empty side 0.
+					if( j && !currentcylinder->sides[0] )
+						currentcylinder->sides[0] = tg_generateTrackEx(0,NULL,interleave,0,floppydisk->floppyBitRate,rpm,IBMFORMAT_DD,0,2500 | NO_SECTOR_UNDER_INDEX,-2500);
+
 					currentside = tg_generateTrackEx((unsigned short)number_of_sector,sectorconfig,interleave,0,floppydisk->floppyBitRate,rpm,IBMFORMAT_DD,0,2500 | NO_SECTOR_UNDER_INDEX,-2500);
 					if(currentcylinder->number_of_side>j)
+					{
+						if(currentcylinder->sides[j])
+							hxcfe_freeSide(imgldr_ctx->hxcfe,currentcylinder->sides[j]);
+
 						currentcylinder->sides[j] = currentside;
+					}
+					else
+					{
+						hxcfe_freeSide(imgldr_ctx->hxcfe,currentside);
+					}
 				}
 			}
 

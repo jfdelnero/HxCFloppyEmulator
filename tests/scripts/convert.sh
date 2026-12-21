@@ -99,7 +99,7 @@ echo "b13de32fd7a97d817744bf2dd71d5479  C007.DO" | md5sum -c - >> convert2_res.t
 echo "b13de32fd7a97d817744bf2dd71d5479  C008.DO" | md5sum -c - >> convert2_res.txt
 
 ./hxcfe -finput:apridisk.dsk -foutput:C009.IMG -conv:RAW_LOADER
-echo "f35a690248f7afebc5180b4e81cceb88  C009.IMG" | md5sum -c - >> convert2_res.txt
+echo "17f630b2d39399d2283f538c03a0687b  C009.IMG" | md5sum -c - >> convert2_res.txt
 
 export success_cnt2=`cat convert2_res.txt | grep ": OK" | wc -l`
 
