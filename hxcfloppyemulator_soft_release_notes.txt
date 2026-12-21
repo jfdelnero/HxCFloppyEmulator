@@ -416,6 +416,20 @@ AI Assisted modifications :
 -> expat : 64-bit MinGW printf format fix (ptrdiff_t / size_t debug
    messages).
 
+-> Atari ST DIM Loader : Use the header number of sides (double sided DD
+   images were loaded as single sided), 11 sectors tracks detection fix.
+
+-> Speccy DOS SDD Loader/Writer : 256 bytes sectors (the images were loaded
+   with 512 bytes sectors and the writer did not write any file), the writer
+   skips the unformatted tracks at the end of the disk.
+
+-> CP/M file system (libcpmfs) : partial sector write fix (the end of the
+   last file sector was filled with the previous sector content).
+
+-> H17 Writer : Image creation date month fix.
+
+-> Tests : missing formats and file systems tests added.
+
 *********************************************************/
 
 /*********************************************************
