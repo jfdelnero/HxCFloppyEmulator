@@ -1,4 +1,11 @@
-rm text*.txt md5res.txt
+# Get the files back from a disk image and check them (md5).
+# $1 : disk image, $2 : number of files, $3 : files extension (default : txt)
+# The Ensoniq EFE files (efe extension) headers are rebuilt by the file system :
+# only the files data (after the 512 bytes header) are checked.
+
+ext=${3:-txt}
+
+rm -f text*.$ext md5res.txt
 
 ./hxcfe -finput:$1 -list || exit 1
 
@@ -6,16 +13,21 @@ num=1
 while [ "$num" -le "$2" ]; do
 
 	foo=$(printf "%02d" $num)
-	./hxcfe -finput:$1 -getfile:/text$foo.txt
+	./hxcfe -finput:$1 -getfile:/text$foo.$ext
 
 	num=$((num + 1))
 done
 
 echo > md5res.txt
 
-md5sum text*.txt > md5res.txt
+if [ "$ext" = "efe" ]
+then
+	for i in text*.efe; do tail -c +513 "$i" | md5sum | sed "s/-$/$i/"; done > md5res.txt
+else
+	md5sum text*.$ext > md5res.txt
+fi
 
-rm text*.txt
+rm -f text*.$ext
 
 if [ ! -f "md5res.txt" ]; then
 

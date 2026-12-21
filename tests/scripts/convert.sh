@@ -1,4 +1,4 @@
-rm *_T.IMG
+rm -f *_T.IMG I031*.raw
 
 ./hxcfe -finput:$1 -foutput:I001.IMG -conv:RAW_LOADER
 ./hxcfe -finput:$1 -foutput:I002.FDX -conv:FDX68_FDX
@@ -22,9 +22,15 @@ rm *_T.IMG
 ./hxcfe -finput:$1 -foutput:I020.A2R -conv:A2R_FLUX_STREAM
 ./hxcfe -finput:$1 -foutput:I021.86F -conv:PC_86F
 ./hxcfe -finput:$1 -foutput:I022.MFI -conv:MAME_MFI
-
-#./hxcfe -finput:$1 -foutput:I019.DIM -conv:ATARIST_DIM
-#./hxcfe -finput:$1 -foutput:I020.TRD -conv:ZXSPECTRUM_TRD
+./hxcfe -finput:$1 -foutput:I023.DIM -conv:ATARIST_DIM
+./hxcfe -finput:$1 -foutput:I024.ST  -conv:ATARIST_ST
+./hxcfe -finput:$1 -foutput:I025.IMZ -conv:RAW_IMZ
+./hxcfe -finput:$1 -foutput:I026.CQM -conv:COPYQM
+./hxcfe -finput:$1 -foutput:I027.DSK -conv:ORIC_DSK
+./hxcfe -finput:$1 -foutput:I028.VTR -conv:VTR_IMG
+./hxcfe -finput:$1 -foutput:I029.DFI -conv:DFI_FLUX_STREAM
+./hxcfe -finput:$1 -foutput:I030.QD  -conv:HXC_QD
+./hxcfe -finput:$1 -foutput:I031.raw -conv:KRYOFLUXSTREAM
 
 
 ./hxcfe -finput:I001.IMG -foutput:I001_T.IMG -conv:RAW_LOADER
@@ -49,6 +55,15 @@ rm *_T.IMG
 ./hxcfe -finput:I020.A2R -foutput:I020_T.IMG -conv:RAW_LOADER
 ./hxcfe -finput:I021.86F -foutput:I021_T.IMG -conv:RAW_LOADER
 ./hxcfe -finput:I022.MFI -foutput:I022_T.IMG -conv:RAW_LOADER
+./hxcfe -finput:I023.DIM -foutput:I023_T.IMG -conv:RAW_LOADER
+./hxcfe -finput:I024.ST  -foutput:I024_T.IMG -conv:RAW_LOADER
+./hxcfe -finput:I025.IMZ -foutput:I025_T.IMG -conv:RAW_LOADER
+./hxcfe -finput:I026.CQM -foutput:I026_T.IMG -conv:RAW_LOADER
+./hxcfe -finput:I027.DSK -foutput:I027_T.IMG -conv:RAW_LOADER
+./hxcfe -finput:I028.VTR -foutput:I028_T.IMG -conv:RAW_LOADER
+./hxcfe -finput:I029.DFI -foutput:I029_T.IMG -conv:RAW_LOADER
+./hxcfe -finput:I030.QD  -foutput:I030_T.IMG -conv:RAW_LOADER
+./hxcfe -finput:I03100.0.raw -foutput:I031_T.IMG -conv:RAW_LOADER
 
 echo > convert_res.txt
 echo > convert2_res.txt
@@ -91,7 +106,7 @@ export success_cnt2=`cat convert2_res.txt | grep ": OK" | wc -l`
 export total_success=$(echo $(( $success_cnt + $success_cnt2 )))
 echo Convert success count : $total_success
 
-if [ "$total_success" -ne "31" ]
+if [ "$total_success" -ne "40" ]
 then
 	echo "CONVERT $1 : FAILED" >> tests_results.txt
 	echo "One or more tests have failed !";

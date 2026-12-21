@@ -196,6 +196,11 @@ int main (int argc, char ** argv)
 			{
 				fwrite( work_buffer, i & (sizeof(work_buffer)-1), 1, out_file );
 			}
+			else
+			{
+				if( i )
+					fwrite( work_buffer, sizeof(work_buffer), 1, out_file );
+			}
 
 			fclose(out_file);
 			out_file = NULL;
