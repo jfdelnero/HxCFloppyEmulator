@@ -791,6 +791,7 @@ int displaydir(HXCFE_FSMNG  * fsmng,char * folder,int level)
 			}
 			else
 			{
+				hxcfe_closeDir(fsmng,dirhandle);
 				return 0;
 			}
 
@@ -860,9 +861,11 @@ int imagedir(HXCFE* hxcfe,char * infile)
 				if (fsmng)
 				{
 					hxcfe_selectFS(fsmng, 0);
-					hxcfe_mountImage(fsmng, floppydisk);
-
-					displaydir(fsmng,"/",0);
+					if( hxcfe_mountImage(fsmng, floppydisk) == HXCFE_NOERROR )
+					{
+						displaydir(fsmng,"/",0);
+						hxcfe_umountImage(fsmng);
+					}
 					hxcfe_deinitFsManager(fsmng);
 				}
 
@@ -886,6 +889,7 @@ int getfile(HXCFE* hxcfe,char * infile,char *path)
 	HXCFE_FLOPPY * floppydisk;
 	int ifmode;
 	HXCFE_FSMNG  * fsmng;
+	int mounted;
 
 	FILE * f;
 	unsigned char * buffer;
@@ -935,7 +939,7 @@ int getfile(HXCFE* hxcfe,char * infile,char *path)
 				if (fsmng)
 				{
 					hxcfe_selectFS(fsmng, 0);
-					hxcfe_mountImage(fsmng, floppydisk);
+					mounted = ( hxcfe_mountImage(fsmng, floppydisk) == HXCFE_NOERROR );
 
 					printf("\nGet %s\n",path);
 
@@ -978,6 +982,9 @@ int getfile(HXCFE* hxcfe,char * infile,char *path)
 						printf("ERROR : Cannot open the file !\n");
 					}
 
+					if( mounted )
+						hxcfe_umountImage(fsmng);
+
 					hxcfe_deinitFsManager(fsmng);
 
 					printf("\n--------------------------\n");
@@ -1001,6 +1008,7 @@ int putfile(HXCFE* hxcfe,char * infile,char *path)
 	HXCFE_FLOPPY * floppydisk;
 	int ifmode;
 	HXCFE_FSMNG  * fsmng;
+	int mounted;
 
 	FILE * f;
 	unsigned char * buffer;
@@ -1054,7 +1062,7 @@ int putfile(HXCFE* hxcfe,char * infile,char *path)
 				if (fsmng)
 				{
 					hxcfe_selectFS(fsmng, 0);
-					hxcfe_mountImage(fsmng, floppydisk);
+					mounted = ( hxcfe_mountImage(fsmng, floppydisk) == HXCFE_NOERROR );
 
 					printf("\nPut %s\n",path);
 
@@ -1106,6 +1114,9 @@ int putfile(HXCFE* hxcfe,char * infile,char *path)
 					{
 						printf("ERROR : Cannot open the file !\n");
 					}
+
+					if( mounted )
+						hxcfe_umountImage(fsmng);
 
 					hxcfe_deinitFsManager(fsmng);
 
