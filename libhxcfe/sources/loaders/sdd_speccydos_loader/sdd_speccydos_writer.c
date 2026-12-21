@@ -46,6 +46,7 @@ int SDDSpeccyDos_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * flopp
 {
 	int i,j,k,id;
 	int nbsector;
+	int nbtrack;
 	int sectorsize;
 	int ret;
 
@@ -59,6 +60,7 @@ int SDDSpeccyDos_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * flopp
 
 	sectorsize = 256;
 	nbsector = 0;
+	nbtrack = 0;
 
 	// Get the number of sector per track.
 	ss = hxcfe_initSectorAccess(imgldr_ctx->hxcfe,floppy);
@@ -85,12 +87,23 @@ int SDDSpeccyDos_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * flopp
 			id++;
 		}while(sc);
 
+		// Number of tracks : skip the unformatted tracks at the end of the disk.
+		for(j = (int)floppy->floppyNumberOfTrack - 1; j >= 0 && !nbtrack; j--)
+		{
+			sc = hxcfe_searchSector(ss,j,0,1,ISOIBM_MFM_ENCODING);
+			if(sc)
+			{
+				nbtrack = j + 1;
+				hxcfe_freeSectorConfig( ss, sc );
+			}
+		}
+
 		hxcfe_deinitSectorAccess(ss);
 	}
 
 	ret = HXCFE_BADFILE;
 
-	if(nbsector)
+	if(nbsector && nbtrack)
 	{
 		ret = HXCFE_INTERNALERROR;
 
@@ -109,9 +122,9 @@ int SDDSpeccyDos_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * flopp
 				{
 					for(i = 0; i < (int)floppy->floppyNumberOfSide; i++)
 					{
-						for(j = 0; (j < (int)floppy->floppyNumberOfTrack); j++)
+						for(j = 0; (j < nbtrack); j++)
 						{
-							hxcfe_imgCallProgressCallback(imgldr_ctx, j + (i*floppy->floppyNumberOfTrack),floppy->floppyNumberOfTrack*2);
+							hxcfe_imgCallProgressCallback(imgldr_ctx, j + (i*nbtrack),nbtrack*2);
 							for(k=0;k<(int)(sectorsize/16)*nbsector;k++)
 							{
 								memcpy(&flat_track[k*16],"<MISSINGSECTOR!>",16);

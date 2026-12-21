@@ -72,6 +72,7 @@ int sdd_getfloppyconfig(unsigned char * img,raw_iso_cfg *rawcfg)
 
 	if(!strncmp((char*)uimg->SIGN,"TRKY2",5))
 	{
+		rawcfg->sector_size = 256;
 		rawcfg->gap3 = 64;
 		rawcfg->interleave = 1;
 		rawcfg->number_of_sectors_per_track = uimg->nb_sector_per_track;
