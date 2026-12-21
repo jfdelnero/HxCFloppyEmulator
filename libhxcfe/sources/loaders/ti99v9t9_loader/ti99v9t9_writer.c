@@ -155,7 +155,12 @@ int TI99V9T9_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,ch
 			{
 				sc = hxcfe_searchSector(ss,0,0,0,density);
 
-				if (!sc)
+				if (sc)
+				{
+					hxcfe_freeSectorConfig(ss,sc);
+					sc = NULL;
+				}
+				else
 				{
 					imgldr_ctx->hxcfe->hxc_printf(MSG_INFO_1,"DSDD MFM probe failed, trying DSSD FM.");
 					numberoftrack = 80;
@@ -165,6 +170,7 @@ int TI99V9T9_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,ch
 					tmp_ptr = realloc(diskimage, imagesize);
 					if (!tmp_ptr)
 					{
+						hxcfe_deinitSectorAccess(ss);
 						free(diskimage);
 						return HXCFE_INTERNALERROR;
 					}
