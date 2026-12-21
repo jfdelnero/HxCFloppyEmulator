@@ -187,9 +187,10 @@ static int write_sector(struct cpm_fs *fs,
 	if (count + offset > fs->attr.sector_size)
 		return 1;
 
-	/* If we're writing in the middle of a sector, read the existing data
-	 * beforehand as not to overwrite the data at the start. */
-	if (offset)
+	/* If we're writing in the middle of a sector or a partial sector, read
+	 * the existing data beforehand as not to overwrite the data at the start
+	 * and not to write the previous cache content at the end. */
+	if (offset || count < fs->attr.sector_size)
 		if (fs->read_sector(fs->userdata, c, h, s, fs->cache) != 0)
 			return CPM_ERR_SECTOR_READ;
 
