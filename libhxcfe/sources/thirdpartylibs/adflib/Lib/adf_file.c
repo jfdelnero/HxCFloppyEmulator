@@ -230,38 +230,61 @@ RETCODE adfWriteFileHdrBlock(struct Volume *vol, SECTNUM nSect, struct bFileHead
  */
 void adfFileSeek(struct File *file, uint32_t pos)
 {
-    SECTNUM extBlock, nSect;
-    uint32_t nPos;
-    int i;
-    
-    nPos = min(pos, file->fileHdr->byteSize);
-    file->pos = nPos;
-    extBlock = adfPos2DataBlock(nPos, file->volume->datablockSize,
-        &(file->posInExtBlk), &(file->posInDataBlk), &(file->curDataPtr) );
-    if (extBlock==-1) {
-        adfReadDataBlock(file->volume,
-            file->fileHdr->dataBlocks[MAX_DATABLK-1-file->curDataPtr],
-            file->currentData);
+    SECTNUM nSect;
+    int32_t blockSize, nBlock, extBlock, i;
+
+    file->pos = min(pos, file->fileHdr->byteSize);
+    file->eof = (file->pos==file->fileHdr->byteSize);
+
+    /* Position 0 : the next read starts with the first data block */
+    if (file->pos==0) {
+        file->nDataBlock = 0;
+        file->posInDataBlk = 0;
+        file->posInExtBlk = 0;
+        return;
+    }
+
+    /* Load the data block containing the byte (pos-1) : the next read
+       continues in this block or reads the next one (as adfReadFile does) */
+    blockSize = file->volume->datablockSize;
+    nBlock = (file->pos-1) / blockSize;
+
+    if (nBlock<MAX_DATABLK) {
+        nSect = file->fileHdr->dataBlocks[MAX_DATABLK-1-nBlock];
+        file->posInExtBlk = 0;
     }
     else {
-        nSect = file->fileHdr->extension;
-
-		if(!file->currentExt)
-		{
-			file->currentExt=(struct bFileExtBlock*)calloc(1,sizeof(struct bFileExtBlock));
-				if (!file->currentExt) (*adfEnv.eFct)("adfReadNextFileBlock : malloc");
-		}
-
-        i = 0;
-        while( i<extBlock && nSect!=0 ) {
-            adfReadFileExtBlock(file->volume, nSect, file->currentExt );
-            nSect = file->currentExt->extension;
+        if (!file->currentExt) {
+            file->currentExt=(struct bFileExtBlock*)calloc(1,sizeof(struct bFileExtBlock));
+            if (!file->currentExt) {
+                (*adfEnv.eFct)("adfFileSeek : malloc");
+                return;
+            }
         }
-        if (i!=extBlock)
-            (*adfEnv.wFct)("error");
-        adfReadDataBlock(file->volume,
-            file->currentExt->dataBlocks[file->posInExtBlk], file->currentData);
+
+        extBlock = (nBlock-MAX_DATABLK) / MAX_DATABLK;
+
+        nSect = file->fileHdr->extension;
+        for (i=0; i<=extBlock && nSect!=0; i++) {
+            if (adfReadFileExtBlock(file->volume, nSect, file->currentExt)!=RC_OK)
+                nSect = 0;
+            else if (i<extBlock)
+                nSect = file->currentExt->extension;
+        }
+
+        if (nSect==0) {
+            (*adfEnv.wFct)("adfFileSeek : extension block not found");
+            return;
+        }
+
+        file->posInExtBlk = ((nBlock-MAX_DATABLK) % MAX_DATABLK) + 1;
+        nSect = file->currentExt->dataBlocks[MAX_DATABLK-file->posInExtBlk];
     }
+
+    adfReadDataBlock(file->volume, nSect, file->currentData);
+
+    file->nDataBlock = nBlock + 1;
+    file->posInDataBlk = file->pos - (nBlock * blockSize);
 }
 
 
@@ -447,7 +470,8 @@ RETCODE adfReadNextFileBlock(struct File* file)
             nSect = file->fileHdr->dataBlocks[MAX_DATABLK-1-file->nDataBlock];
         else {
             if (file->nDataBlock==MAX_DATABLK) {
-                file->currentExt=(struct bFileExtBlock*)calloc(1,sizeof(struct bFileExtBlock));
+                if (!file->currentExt)
+                    file->currentExt=(struct bFileExtBlock*)calloc(1,sizeof(struct bFileExtBlock));
                 if (!file->currentExt) (*adfEnv.eFct)("adfReadNextFileBlock : malloc");
                 adfReadFileExtBlock(file->volume, file->fileHdr->extension,
                     file->currentExt);
