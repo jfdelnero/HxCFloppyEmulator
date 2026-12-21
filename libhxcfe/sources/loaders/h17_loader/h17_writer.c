@@ -234,7 +234,7 @@ int H17_libWrite_DiskFile(HXCFE_IMGLDR* imgldr_ctx,HXCFE_FLOPPY * floppy,char * 
 		currenttime=time (NULL);
 		ts=localtime(&currenttime);
 
-		sprintf(str_tmp,"%.4d-%.2d-%.2dT%.2d:%.2d:%.2d,000Z",ts->tm_year+1900,ts->tm_mon,ts->tm_mday,ts->tm_hour,ts->tm_min,ts->tm_sec);
+		sprintf(str_tmp,"%.4d-%.2d-%.2dT%.2d:%.2d:%.2d,000Z",ts->tm_year+1900,ts->tm_mon+1,ts->tm_mday,ts->tm_hour,ts->tm_min,ts->tm_sec);
 		blk.id = BLKID_Date;
 		blk.lenght = BE32(strlen(str_tmp));
 		fwrite(&blk,sizeof(blk),1,h8dfile);
