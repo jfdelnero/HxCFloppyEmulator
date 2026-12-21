@@ -41,7 +41,7 @@ gen_rand_efe()
 
 		foo=$(printf "%02d" $num)
 		{
-			printf '\r\nEps File:       TEXT%s      Instr            \r\n\x1a\x03' $foo
+			printf '\r\nEps File:       TEXT%s      Instr            \r\n\032\003' $foo
 			head -c 461 /dev/zero
 		} > "text$foo.efe"
 		../prand_gen -seed_str:"seed_$foo" -outfile:"data.bin" -out_size:$fsize 2> /dev/null || exit 1

@@ -156,30 +156,30 @@ convback RT_st_11s.st ATARIST_DIM dim ATARIST_ST
 
 # Speccy DOS SDD : "TRKY2" boot sector signature, DD, 80 tracks, 2 sides, 16 sectors
 rand_img RT_speccydos.sdd 655360
-printf 'TRKY2\0\0\0\0\0\0\0\0\x00\xd0\x10' | dd of=RT_speccydos.sdd conv=notrunc 2> /dev/null
+printf 'TRKY2\0\0\0\0\0\0\0\0\000\320\020' | dd of=RT_speccydos.sdd conv=notrunc 2> /dev/null
 roundtrip SPECCYDOS_SDD RT_speccydos.sdd
 
 # X68000 DIM : 2HD (77 cylinders, 2 sides, 8 x 1024 bytes sectors), 256 bytes header
 {
-	printf '\x00'
-	for i in $(seq 154); do printf '\x01'; done
-	for i in $(seq 16); do printf '\x00'; done
+	printf '\000'
+	for i in $(seq 154); do printf '\001'; done
+	for i in $(seq 16); do printf '\000'; done
 	printf 'DIFC HEADER  '
-	for i in $(seq 70); do printf '\x00'; done
-	printf '\x16\x00'
+	for i in $(seq 70); do printf '\000'; done
+	printf '\026\000'
 } > RT_x68k.dim
 rand_img RT_x68k.bin 1261568
 cat RT_x68k.bin >> RT_x68k.dim
 roundtrip X68000_DIM RT_x68k.dim
 
 # Atari 8-bit ATR : single density (720 x 128 bytes)
-printf '\x96\x02\x80\x16\x80\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00' > RT_atari_sd.atr
+printf '\226\002\200\026\200\000\000\000\000\000\000\000\000\000\000\000' > RT_atari_sd.atr
 rand_img RT_atari_sd.bin 92160
 cat RT_atari_sd.bin >> RT_atari_sd.atr
 roundtrip ATARI_ATR RT_atari_sd.atr
 
 # Atari 8-bit ATR : double density (3 x 128 + 717 x 256 bytes)
-printf '\x96\x02\xe8\x2c\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00' > RT_atari_dd.atr
+printf '\226\002\350\054\000\001\000\000\000\000\000\000\000\000\000\000' > RT_atari_dd.atr
 rand_img RT_atari_dd.bin 183936
 cat RT_atari_dd.bin >> RT_atari_dd.atr
 roundtrip ATARI_ATR RT_atari_dd.atr
