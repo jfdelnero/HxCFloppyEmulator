@@ -135,7 +135,6 @@ int DIM_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 		rawcfg.interface_mode = ATARIST_DD_FLOPPYMODE;
 		rawcfg.skew_per_track = 4;
 		rawcfg.skew_per_side = 2;
-		rawcfg.number_of_sides = 1;
 	}
 	else
 	{
@@ -143,10 +142,9 @@ int DIM_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydisk,cha
 		rawcfg.interface_mode = ATARIST_HD_FLOPPYMODE;
 		rawcfg.skew_per_track = 8;
 		rawcfg.skew_per_side = 4;
-		rawcfg.number_of_sides = 2;
 	}
 
-	if(floppydisk->floppySectorPerTrack==11)
+	if(header.nbsector==11)
 	{
 		rawcfg.track_format = ISOFORMAT_DD11S;
 		rawcfg.gap3 = 3;
