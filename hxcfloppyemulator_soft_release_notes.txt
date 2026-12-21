@@ -430,6 +430,21 @@ AI Assisted modifications :
 
 -> Tests : missing formats and file systems tests added.
 
+-> Tests : AddressSanitizer mode (./run.sh asan). The binaries must be built
+   with "make DEBUG_ASAN=1 DEBUG_INFOS=1", the reports are stored in
+   tests/run/asan_report.log.
+
+-> AmigaDOS file system (adflib) : file seek fix (heap use-after-free and
+   wrong data read after a seek).
+
+-> ApriDisk Loader : the last cylinder sectors were lost (overwritten by empty
+   tracks).
+
+-> hxcfe (command line) : memory leaks fixed (file system not unmounted with
+   -list, -getfile and -putfile).
+
+-> TI99 V9T9 Writer : memory leak fix.
+
 *********************************************************/
 
 /*********************************************************
