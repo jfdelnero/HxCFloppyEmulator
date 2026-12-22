@@ -29,7 +29,9 @@ Features :
 
  - Import and convert many floppy image file formats.
  - Import, analyze and convert floppy stream files images.
- - Create/Browse DOS and AmigaDOS floppy images.
+ - Create/Browse floppy file systems :
+   DOS, AmigaDOS, AMSDOS, CP/M, Apple DOS, Flex, iRMX86, Thomson,
+   LIF, Akai, Ensoniq, ...
  - Create floppy disk images with custom sector layout.
  - Low level track and disk inspection.
  - Floppy disk read function.
