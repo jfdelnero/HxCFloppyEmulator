@@ -30,7 +30,7 @@ Sources  : https://github.com/jfdelnero/HxCFloppyEmulator
 
 -> FLTK updated to v1.4.5
 
--> zlib updated to v1.3.2
+-> zlib updated to v1.4.0
 
 -> adflib : gcc 15.x build fixed
 
