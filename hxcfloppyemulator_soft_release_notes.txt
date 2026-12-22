@@ -32,6 +32,8 @@ Sources  : https://github.com/jfdelnero/HxCFloppyEmulator
 
 -> zlib updated to v1.4.0
 
+-> lz4 lib updated to v1.11.1.
+
 -> adflib : gcc 15.x build fixed
 
 -> macOS : Fix macOS dynamic libraries loading for better CAPSImage + CLI relocation support
