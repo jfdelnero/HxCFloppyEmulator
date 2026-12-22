@@ -15,7 +15,7 @@ Sources  : https://github.com/jfdelnero/HxCFloppyEmulator
 -------------------------------------------------------------------------------
 
 /*********************************************************
-6 December 2026 : HxCFloppyEmulator beta version (v2.22.1.1)
+22 December 2026 : HxCFloppyEmulator beta version (v2.22.2.1)
 
 -> New loader/writer : H17Disk Heathkit H17 Hard-sectored Disk Image (*.h17)
 
@@ -108,12 +108,6 @@ AI Assisted modifications :
                 (A2REXPORT_NUMBER_OF_REVOLUTIONS, A2REXPORT_DRIVE_TYPE,
                  A2REXPORT_NO_RAW_CAPTURES, A2REXPORT_NO_SOLVED_TRACKS)
 
--> SCP Loader : Fix the double step mode (out-of-bounds access, bad tracks
-                count).
-
--> SCP Writer : Fix a stack overflow with the single sided disks having more
-                than 83 tracks.
-
 -> STX Writer : The WD1772 "Read Track" image of each track is now exported (Issue #14).
                 The track images are generated with a WD1772 read track emulation
                 (A1/C2 sync behavior) on the track resampled at the nominal bitrate.
@@ -157,8 +151,6 @@ AI Assisted modifications :
 -> Disk browser / File system generator : Amstrad CPC AMSDOS DATA and SYSTEM
    formats added.
 
--> File system manager : Fix a memory leak at the file system manager deinit.
-
 -> New file system manager : FLEX (6800/6809 TSC FLEX) file system support (fs_flex).
     - Single/double sided, single/double density (FM track 0 + MFM tracks) disks.
     - Browse, read, write and delete files (FLEX free sectors chain and
@@ -190,8 +182,6 @@ AI Assisted modifications :
    1232KB and 770KB (HP 16500) formats added.
 
 -> New XML disk layout : LIF 3"5 770KB (HP 16500, 5 x 1024 bytes sectors).
-
--> libhxcfe Makefile : xml_disk.o rebuilt when a XML disk layout changes.
 
 -> New file system manager : Thomson MO5/TO7/TO8 (BASIC DOS) file system
    support (fs_thomson).
@@ -233,9 +223,6 @@ AI Assisted modifications :
 -> FAT12 file system manager : stricter mount check (boot sector BPB or
    DOS 1.x FAT signature required).
 
--> libcpmfs fixes : extent number of the new 16K logical extents, record
-   count (RC) of the full extents.
-
 -> Apple II DO / PO Loader / Writer : Apple 3"1/2 400KB (1 side) and 800KB
    (2 sides) ProDOS images support (80 tracks, 512 bytes sectors, 12 to 8
    sectors per track, 5 speed zones from 394 to 590 RPM, 2:1 interleave).
@@ -253,7 +240,7 @@ AI Assisted modifications :
 -> New Writer : Apple II 2MG files (*.2mg, ProDOS order, 140KB, 400KB and
    800KB disks). Added to the GUI export and batch converter formats.
 
--> Apple II DO / PO Writer : Fix the sectors list log and a memory leak.
+-> Apple II DO / PO Writer : Fix the sectors list log.
 
 -> New file system manager : Apple II ProDOS (fs_apple_prodos) : 5"1/4 140KB
    and 3"1/2 400KB / 800KB disks. Browse, read, write and delete files, create
@@ -276,13 +263,22 @@ AI Assisted modifications :
 -> Apple II GCR sectors write support (hxcfe_writeSectorData) : 5"1/4 6&2
    and 3"1/2 Macintosh / Apple IIgs sectors.
 
--> Sector search fix : the Apple II / Macintosh GCR sectors search cache
-   returned the next sector (wrong data, possible buffer overflow in
-   hxcfe_readSectorData). The cached sector ID is now checked.
-
 -> Apple II DO / PO Loader : 5"1/4 images sector order auto-detection
    (ProDOS volume directory, DOS 3.3 catalog and T/S lists) : the DOS ordered
    "*.po" images and the ProDOS ordered "*.do" images are loaded correctly.
+
+-> New Writer : Apple II NIB files (*.nib).
+
+-> New Writer : Apple II WOZ 2 files (*.woz) : 5"25 (whole tracks or
+   quarter tracks with WOZLOADER_INTERTRACKSLOADING) and 3"5 disks.
+
+-> WOZ Loader : The last mapped track was not loaded, 3"5 disks bit timing
+   support, CRC32 = 0 accepted, bounds checks (corrupted files crashes).
+   Whole tracks mode : unmapped tracks use the nearest mapped quarter
+   track (half tracks formatted disks).
+
+-> Apple II 6&2 GCR decoder : Disk II like nibbles resynchronization in the
+   data fields (extra 0 bits gave wrong data with a valid checksum).
 
 -> New file system manager : Akai S900 / S950 / S1000 samplers floppy disks
    (fs_akai) : 800KB DD and 1.6MB HD disks. Browse, read, write and delete
@@ -295,15 +291,9 @@ AI Assisted modifications :
    800KB, S950 1.6MB and S1000 1.6MB formats added (S1000 volume label from
    the folder name).
 
--> HFE Loader : Fix an out of bounds read with the interface modes above
-   EMU_SHUGART_FLOPPYMODE (Akai S950 modes...).
-
 -> New Writers : E-mu Emulator I (*.emufd) and E-mu Emulator II / SP1200
    (*.emuiifd, *.sp1200fd) raw images. GUI export and batch converter
    entries added.
-
--> GUI : Export disk/Save As : the 2MG file type was missing in the file
-   types list.
 
 -> New file system manager : Ensoniq EPS / EPS-16+ / ASR / VFX-SD / SD-1 /
    TS-10 / TS-12 disks (fs_ensoniq) : 800KB DD and 1.6MB HD disks. Browse,
@@ -316,18 +306,6 @@ AI Assisted modifications :
    or blank disks (hxcfe_generateFloppy). Disk browser / File system
    generator : EPS/EPS-16+/ASR 800KB, VFX-SD/SD-1 800KB, TS-10/TS-12 800KB
    and 1.6MB formats added (disk label from the folder name).
-
--> Memory leaks fixes : XML disk layouts deinit, hxcfe_generateDisk(),
-   AmigaDOS file system manager and generator (AdfLib environment, volumes
-   and devices), global environment variables buffer.
-
--> Memory leaks fixes : AdfLib mount of non AmigaDOS floppies, flux stream
-   analyzer (SCP, A2R, KryoFlux, Stream HFE, MFI, FDX... loading), Stream
-   HFE loader, MFI / KryoFlux stream / Raw / Arburg / JV3 writers, track
-   display deinit (BMP/PNG track and disk image writers).
-
--> HFE v3 writer : Fix a memory leak (several MB lost at each HFE v3 export
-   with the GUI / batch converter).
 
 -> QD Loader : Fix the single sided images loading (tracks/sides mixed up).
 
@@ -344,8 +322,6 @@ AI Assisted modifications :
    name from the folder name).
 
 -> New Writer : Acorn ADF files (*.adf) : ADFS D/E 800KB and F 1.6MB images.
-
--> New Writer : Apple II NIB files (*.nib).
 
 -> New Writer : Atari ATR files (*.atr) : SD, ED, DD and double sided DD.
 
@@ -369,38 +345,15 @@ AI Assisted modifications :
 
 -> New Writer : IMZ files (*.imz, zipped PC floppy images).
 
--> IMZ Loader : Fix a zip handle leak on allocation error, short read check.
-
--> New Writer : Apple II WOZ 2 files (*.woz) : 5"25 (whole tracks or
-   quarter tracks with WOZLOADER_INTERTRACKSLOADING) and 3"5 disks.
-
--> WOZ Loader : The last mapped track was not loaded, 3"5 disks bit timing
-   support, CRC32 = 0 accepted, bounds checks (corrupted files crashes).
-   Whole tracks mode : unmapped tracks use the nearest mapped quarter
-   track (half tracks formatted disks).
-
--> Apple II 6&2 GCR decoder : Disk II like nibbles resynchronization in the
-   data fields (extra 0 bits gave wrong data with a valid checksum).
-
 -> New Writer : Oberheim DPX-1 files (*.dpx).
-
--> Oberheim DPX-1 Loader : Small / odd sized files fix, allocation checks.
 
 -> New Writer : Ensoniq EDE files (*.ede/*.eda/*.eds) : Mirage, SQ-80, EPS,
    VFX-SD, ASR-10 and TS-10/12 disks (disk type auto detection or
    EDEEXPORT_DISK_TYPE).
 
--> Ensoniq EDE Loader : Small files fix, allocation checks.
-
 -> New Writer : Ensoniq Mirage EDM files (*.edm).
 
--> Ensoniq Mirage EDM Loader : Allocation checks.
-
 -> New Writer : CopyQM files (*.cqm).
-
--> CopyQM Loader : Fix the CRC check (always reported as bad), ED density
-   support, first sector ID from the header, overflows with corrupted
-   files fixed.
 
 -> New file system : Korg DSS-1 (read/write).
 
@@ -408,13 +361,27 @@ AI Assisted modifications :
    disks (hxcfe_generateFloppy). Disk browser / File system generator :
    3"5 800KB DSDD Korg DSS-1 format added.
 
--> mingw64 build : IMZ writer build fix (bundled zlib include path).
+-> SCP Loader : Fix the double step mode (out-of-bounds access, bad tracks
+                count).
 
--> adflib : adfRenameEntry() names buffers overflow fix (names longer than
-   30 characters).
+-> SCP Writer : Fix a stack overflow with the single sided disks having more
+                than 83 tracks.
+
+-> mingw64 build : IMZ writer build fix (bundled zlib include path).
 
 -> expat : 64-bit MinGW printf format fix (ptrdiff_t / size_t debug
    messages).
+
+-> GUI : Export disk/Save As : the 2MG file type was missing in the file
+   types list.
+
+-> IMZ Loader : short read check.
+
+-> Ensoniq EDE Loader : Small files fix, allocation checks.
+
+-> Ensoniq Mirage EDM Loader : Allocation checks.
+
+-> Oberheim DPX-1 Loader : Small / odd sized files fix, allocation checks.
 
 -> Atari ST DIM Loader : Use the header number of sides (double sided DD
    images were loaded as single sided), 11 sectors tracks detection fix.
@@ -423,16 +390,14 @@ AI Assisted modifications :
    with 512 bytes sectors and the writer did not write any file), the writer
    skips the unformatted tracks at the end of the disk.
 
--> CP/M file system (libcpmfs) : partial sector write fix (the end of the
-   last file sector was filled with the previous sector content).
-
 -> H17 Writer : Image creation date month fix.
 
--> Tests : missing formats and file systems tests added.
+-> HFE Loader : Fix an out of bounds read with the interface modes above
+   EMU_SHUGART_FLOPPYMODE (Akai S950 modes...).
 
--> Tests : AddressSanitizer mode (./run.sh asan). The binaries must be built
-   with "make DEBUG_ASAN=1 DEBUG_INFOS=1", the reports are stored in
-   tests/run/asan_report.log.
+-> Sector search fix : the Apple II / Macintosh GCR sectors search cache
+   returned the next sector (wrong data, possible buffer overflow in
+   hxcfe_readSectorData). The cached sector ID is now checked.
 
 -> AmigaDOS file system (adflib) : file seek fix (heap use-after-free and
    wrong data read after a seek).
@@ -440,10 +405,43 @@ AI Assisted modifications :
 -> ApriDisk Loader : the last cylinder sectors were lost (overwritten by empty
    tracks).
 
--> hxcfe (command line) : memory leaks fixed (file system not unmounted with
-   -list, -getfile and -putfile).
+-> CopyQM Loader : Fix the CRC check (always reported as bad), ED density
+   support, first sector ID from the header, overflows with corrupted
+   files fixed.
 
--> TI99 V9T9 Writer : memory leak fix.
+-> adflib : adfRenameEntry() names buffers overflow fix (names longer than
+   30 characters).
+
+-> CP/M file system (libcpmfs) : extent number of the new 16K logical
+   extents, record count (RC) of the full extents.
+
+-> CP/M file system (libcpmfs) : partial sector write fix (the end of the
+   last file sector was filled with the previous sector content).
+
+-> Memory leaks fixes :
+        - AdfLib mount of non AmigaDOS floppies
+        - AmigaDOS file system manager and generator (AdfLib environment, volumes and devices)
+        - flux stream analyzer (SCP, A2R, KryoFlux, Stream HFE, MFI, FDX...)
+        - Stream HFE loader
+        - MFI / KryoFlux stream / Raw / Arburg / JV3 writers
+        - track display deinit (BMP/PNG track and disk image writers)
+        - TI99 V9T9 Writer
+        - XML disk layouts deinit
+        - hxcfe_generateDisk(),
+        - global environment variables buffer
+        - Apple II DO / PO Writer
+        - HFE v3 writer (several MB lost at each HFE v3 export with the GUI / batch converter)
+        - IMZ Loader : Fix a zip handle leak on allocation error
+        - File system manager : Fix a memory leak at the file system manager deinit.
+        - hxcfe (command line) : memory leaks fixed (file system not unmounted with -list, -getfile and -putfile).
+
+-> Tests : missing formats and file systems tests added.
+
+-> Tests : AddressSanitizer mode (./run.sh asan). The binaries must be built
+   with "make DEBUG_ASAN=1 DEBUG_INFOS=1", the reports are stored in
+   tests/run/asan_report.log.
+
+-> libhxcfe Makefile : xml_disk.o rebuilt when a XML disk layout changes.
 
 *********************************************************/
 
