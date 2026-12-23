@@ -15,7 +15,7 @@ Sources  : https://github.com/jfdelnero/HxCFloppyEmulator
 -------------------------------------------------------------------------------
 
 /*********************************************************
-22 December 2026 : HxCFloppyEmulator beta version (v2.22.2.1)
+22 December 2026 : HxCFloppyEmulator v2.22.2.1
 
 -> New loader/writer : H17Disk Heathkit H17 Hard-sectored Disk Image (*.h17)
 
