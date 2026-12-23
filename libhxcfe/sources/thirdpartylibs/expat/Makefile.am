@@ -6,7 +6,7 @@
 #                      \___/_/\_\ .__/ \__,_|\__|
 #                               |_| XML parser
 #
-# Copyright (c) 2017-2025 Sebastian Pipping <sebastian@pipping.org>
+# Copyright (c) 2017-2026 Sebastian Pipping <sebastian@pipping.org>
 # Copyright (c) 2018      KangLin <kl222@126.com>
 # Copyright (c) 2022      Johnny Jazeix <jazeix@gmail.com>
 # Copyright (c) 2023      Sony Corporation / Snild Dolkow <snild@sony.com>
@@ -33,13 +33,6 @@
 # OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
 # USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-AUTOMAKE_OPTIONS = \
-    dist-bzip2 \
-    dist-lzip \
-    dist-xz \
-    foreign \
-    subdir-objects
-
 ACLOCAL_AMFLAGS = -I m4
 LIBTOOLFLAGS = --verbose
 
@@ -51,7 +44,7 @@ if WITH_TESTS
 SUBDIRS += tests  
 endif
 if WITH_XMLWF
-SUBDIRS += xmlwf doc
+SUBDIRS += gennmtab xmlwf doc
 endif
 
 pkgconfig_DATA = expat.pc
@@ -75,7 +68,8 @@ _EXTRA_DIST_CMAKE = \
     cmake/autotools/expat-noconfig__macos.cmake.in \
     cmake/autotools/expat-noconfig__windows.cmake.in \
     cmake/autotools/expat-package-init.cmake \
-    cmake/mingw-toolchain.cmake \
+    cmake/mingw-toolchain-win32.cmake \
+    cmake/mingw-toolchain-win64.cmake \
     \
     CMakeLists.txt \
     CMake.README \
@@ -94,7 +88,6 @@ EXTRA_DIST = \
     $(_EXTRA_DIST_CMAKE) \
     $(_EXTRA_DIST_WINDOWS) \
     \
-    conftools/expat.m4 \
     conftools/get-version.sh \
     \
     fuzz/xml_lpm_fuzzer.cpp \
@@ -147,7 +140,7 @@ run-benchmark:
 download-xmlts-zip:
 	if test "$(XMLTS_ZIP)" = ""; then \
 		wget --output-document=tests/xmlts.zip \
-			https://www.w3.org/XML/Test/xmlts20080827.zip; \
+			https://www.w3.org/XML/Test/xmlts20130923.zip; \
 	else \
 		cp $(XMLTS_ZIP) tests/xmlts.zip; \
 	fi

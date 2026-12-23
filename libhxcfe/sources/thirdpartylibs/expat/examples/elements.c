@@ -14,7 +14,7 @@
    Copyright (c) 2001-2003 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>
    Copyright (c) 2004-2006 Karl Waclawek <karl@waclawek.net>
    Copyright (c) 2005-2007 Steven Solie <steven@solie.ca>
-   Copyright (c) 2016-2022 Sebastian Pipping <sebastian@pipping.org>
+   Copyright (c) 2016-2026 Sebastian Pipping <sebastian@pipping.org>
    Copyright (c) 2017      Rhodri James <rhodri@wildebeest.org.uk>
    Copyright (c) 2019      Zhongyuan Zhou <zhouzhongyuan@huawei.com>
    Licensed under the MIT license:
@@ -37,16 +37,13 @@
    DAMAGES OR  OTHER LIABILITY, WHETHER  IN AN  ACTION OF CONTRACT,  TORT OR
    OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
    USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+   SPDX-License-Identifier: MIT
 */
 
+#include <inttypes.h> // PRIu64
 #include <stdio.h>
 #include <expat.h>
-
-#ifdef XML_LARGE_SIZE
-#  define XML_FMT_INT_MOD "ll"
-#else
-#  define XML_FMT_INT_MOD "l"
-#endif
 
 #ifdef XML_UNICODE_WCHAR_T
 #  define XML_FMT_STR "ls"
@@ -54,13 +51,14 @@
 #  define XML_FMT_STR "s"
 #endif
 
+#define BUFFER_SIZE (1024 * 32)
+
 static void XMLCALL
 startElement(void *userData, const XML_Char *name, const XML_Char **atts) {
-  int i;
-  int *const depthPtr = (int *)userData;
+  size_t *const depthPtr = userData;
   (void)atts;
 
-  for (i = 0; i < *depthPtr; i++)
+  for (size_t i = 0; i < *depthPtr; i++)
     putchar('\t');
   printf("%" XML_FMT_STR "\n", name);
   *depthPtr += 1;
@@ -68,7 +66,7 @@ startElement(void *userData, const XML_Char *name, const XML_Char **atts) {
 
 static void XMLCALL
 endElement(void *userData, const XML_Char *name) {
-  int *const depthPtr = (int *)userData;
+  size_t *const depthPtr = userData;
   (void)name;
 
   *depthPtr -= 1;
@@ -77,8 +75,8 @@ endElement(void *userData, const XML_Char *name) {
 int
 main(void) {
   XML_Parser parser = XML_ParserCreate(NULL);
-  int done;
-  int depth = 0;
+  XML_Bool done;
+  size_t depth = 0;
 
   if (! parser) {
     fprintf(stderr, "Couldn't allocate memory for parser\n");
@@ -89,14 +87,14 @@ main(void) {
   XML_SetElementHandler(parser, startElement, endElement);
 
   do {
-    void *const buf = XML_GetBuffer(parser, BUFSIZ);
+    void *const buf = XML_GetBuffer(parser, BUFFER_SIZE);
     if (! buf) {
       fprintf(stderr, "Couldn't allocate memory for buffer\n");
       XML_ParserFree(parser);
       return 1;
     }
 
-    const size_t len = fread(buf, 1, BUFSIZ, stdin);
+    const size_t len = fread(buf, 1, BUFFER_SIZE, stdin);
 
     if (ferror(stdin)) {
       fprintf(stderr, "Read error\n");
@@ -104,12 +102,11 @@ main(void) {
       return 1;
     }
 
-    done = feof(stdin);
+    done = feof(stdin) ? XML_TRUE : XML_FALSE;
 
-    if (XML_ParseBuffer(parser, (int)len, done) == XML_STATUS_ERROR) {
-      fprintf(stderr,
-              "Parse error at line %" XML_FMT_INT_MOD "u:\n%" XML_FMT_STR "\n",
-              XML_GetCurrentLineNumber(parser),
+    if (XML_ParseBuffer64(parser, len, done) == XML_STATUS_ERROR) {
+      fprintf(stderr, "Parse error at line %" PRIu64 ":\n%" XML_FMT_STR "\n",
+              XML_GetCurrentLineNumber64(parser),
               XML_ErrorString(XML_GetErrorCode(parser)));
       XML_ParserFree(parser);
       return 1;

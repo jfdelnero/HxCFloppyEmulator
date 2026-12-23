@@ -15,7 +15,7 @@ Sources  : https://github.com/jfdelnero/HxCFloppyEmulator
 -------------------------------------------------------------------------------
 
 /*********************************************************
-22 December 2026 : HxCFloppyEmulator v2.22.2.1
+22 December 2026 : HxCFloppyEmulator v2.22.2.2
 
 -> New loader/writer : H17Disk Heathkit H17 Hard-sectored Disk Image (*.h17)
 
@@ -40,7 +40,7 @@ Sources  : https://github.com/jfdelnero/HxCFloppyEmulator
 
 -> AnaDisk file loader (*.ana) fixed.
 
--> libexpat updated to v2.7.3
+-> libexpat updated to v2.11.0
 
 -> FAT/DOS Disk browser : Don't cache fat table -> Fix issues with damaged / protected disks.
 

@@ -12,10 +12,11 @@
    Copyright (c) 2001-2003 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>
    Copyright (c) 2004-2006 Karl Waclawek <karl@waclawek.net>
    Copyright (c) 2005-2007 Steven Solie <steven@solie.ca>
-   Copyright (c) 2016-2024 Sebastian Pipping <sebastian@pipping.org>
+   Copyright (c) 2016-2026 Sebastian Pipping <sebastian@pipping.org>
    Copyright (c) 2017      Rhodri James <rhodri@wildebeest.org.uk>
    Copyright (c) 2019      Zhongyuan Zhou <zhouzhongyuan@huawei.com>
    Copyright (c) 2024      Hanno Böck <hanno@gentoo.org>
+   Copyright (c) 2026      Matthew Fernandez <matthew.fernandez@gmail.com>
    Licensed under the MIT license:
 
    Permission is  hereby granted,  free of charge,  to any  person obtaining
@@ -36,18 +37,15 @@
    DAMAGES OR  OTHER LIABILITY, WHETHER  IN AN  ACTION OF CONTRACT,  TORT OR
    OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
    USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+   SPDX-License-Identifier: MIT
 */
 
+#include <inttypes.h> // PRIu64, PRIuPTR
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <expat.h>
-
-#ifdef XML_LARGE_SIZE
-#  define XML_FMT_INT_MOD "ll"
-#else
-#  define XML_FMT_INT_MOD "l"
-#endif
 
 #ifdef XML_UNICODE_WCHAR_T
 #  define XML_FMT_STR "ls"
@@ -55,16 +53,18 @@
 #  define XML_FMT_STR "s"
 #endif
 
+#define BUFFER_SIZE (1024 * 32)
+
 // While traversing the XML_Content tree, we avoid recursion
 // to not be vulnerable to a denial of service attack.
 typedef struct StackStruct {
   const XML_Content *model;
-  unsigned level;
+  size_t level;
   struct StackStruct *prev;
 } Stack;
 
 static Stack *
-stackPushMalloc(Stack *stackTop, const XML_Content *model, unsigned level) {
+stackPushMalloc(Stack *stackTop, const XML_Content *model, size_t level) {
   Stack *const newStackTop = malloc(sizeof(Stack));
   if (! newStackTop) {
     return NULL;
@@ -82,7 +82,7 @@ stackPopFree(Stack *stackTop) {
   return newStackTop;
 }
 
-static char *
+static const char *
 contentTypeName(enum XML_Content_Type contentType) {
   switch (contentType) {
   case XML_CTYPE_EMPTY:
@@ -102,7 +102,7 @@ contentTypeName(enum XML_Content_Type contentType) {
   }
 }
 
-static char *
+static const char *
 contentQuantName(enum XML_Content_Quant contentQuant) {
   switch (contentQuant) {
   case XML_CQUANT_NONE:
@@ -119,16 +119,16 @@ contentQuantName(enum XML_Content_Quant contentQuant) {
 }
 
 static void
-dumpContentModelElement(const XML_Content *model, unsigned level,
+dumpContentModelElement(const XML_Content *model, size_t level,
                         const XML_Content *root) {
   // Indent
-  unsigned u = 0;
+  size_t u = 0;
   for (; u < level; u++) {
     printf("  ");
   }
 
   // Node
-  printf("[%u] type=%s(%u), quant=%s(%u)", (unsigned)(model - root),
+  printf("[%" PRIuPTR "] type=%s(%u), quant=%s(%u)", (uintptr_t)(model - root),
          contentTypeName(model->type), (unsigned int)model->type,
          contentQuantName(model->quant), (unsigned int)model->quant);
   if (model->name) {
@@ -150,7 +150,7 @@ dumpContentModel(const XML_Char *name, const XML_Content *root) {
 
   while (stackTop) {
     const XML_Content *const model = stackTop->model;
-    const unsigned level = stackTop->level;
+    const size_t level = stackTop->level;
 
     dumpContentModelElement(model, level, root);
 
@@ -178,7 +178,7 @@ dumpContentModel(const XML_Char *name, const XML_Content *root) {
 static void XMLCALL
 handleElementDeclaration(void *userData, const XML_Char *name,
                          XML_Content *model) {
-  XML_Parser parser = (XML_Parser)userData;
+  XML_Parser parser = userData;
   const bool success = dumpContentModel(name, model);
   XML_FreeContentModel(parser, model);
   if (! success) {
@@ -189,7 +189,7 @@ handleElementDeclaration(void *userData, const XML_Char *name,
 int
 main(void) {
   XML_Parser parser = XML_ParserCreate(NULL);
-  int done;
+  XML_Bool done;
 
   if (! parser) {
     fprintf(stderr, "Couldn't allocate memory for parser\n");
@@ -200,14 +200,14 @@ main(void) {
   XML_SetElementDeclHandler(parser, handleElementDeclaration);
 
   do {
-    void *const buf = XML_GetBuffer(parser, BUFSIZ);
+    void *const buf = XML_GetBuffer(parser, BUFFER_SIZE);
     if (! buf) {
       fprintf(stderr, "Couldn't allocate memory for buffer\n");
       XML_ParserFree(parser);
       return 1;
     }
 
-    const size_t len = fread(buf, 1, BUFSIZ, stdin);
+    const size_t len = fread(buf, 1, BUFFER_SIZE, stdin);
 
     if (ferror(stdin)) {
       fprintf(stderr, "Read error\n");
@@ -215,16 +215,15 @@ main(void) {
       return 1;
     }
 
-    done = feof(stdin);
+    done = feof(stdin) ? XML_TRUE : XML_FALSE;
 
-    if (XML_ParseBuffer(parser, (int)len, done) == XML_STATUS_ERROR) {
+    if (XML_ParseBuffer64(parser, len, done) == XML_STATUS_ERROR) {
       enum XML_Error errorCode = XML_GetErrorCode(parser);
       if (errorCode == XML_ERROR_ABORTED) {
         errorCode = XML_ERROR_NO_MEMORY;
       }
-      fprintf(stderr,
-              "Parse error at line %" XML_FMT_INT_MOD "u:\n%" XML_FMT_STR "\n",
-              XML_GetCurrentLineNumber(parser), XML_ErrorString(errorCode));
+      fprintf(stderr, "Parse error at line %" PRIu64 ":\n%" XML_FMT_STR "\n",
+              XML_GetCurrentLineNumber64(parser), XML_ErrorString(errorCode));
       XML_ParserFree(parser);
       return 1;
     }

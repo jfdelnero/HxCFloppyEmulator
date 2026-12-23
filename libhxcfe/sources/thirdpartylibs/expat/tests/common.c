@@ -10,7 +10,7 @@
    Copyright (c) 2003      Greg Stein <gstein@users.sourceforge.net>
    Copyright (c) 2005-2007 Steven Solie <steven@solie.ca>
    Copyright (c) 2005-2012 Karl Waclawek <karl@waclawek.net>
-   Copyright (c) 2016-2025 Sebastian Pipping <sebastian@pipping.org>
+   Copyright (c) 2016-2026 Sebastian Pipping <sebastian@pipping.org>
    Copyright (c) 2017-2022 Rhodri James <rhodri@wildebeest.org.uk>
    Copyright (c) 2017      Joe Orton <jorton@redhat.com>
    Copyright (c) 2017      José Gutiérrez de la Concha <jose@zeroc.com>
@@ -19,6 +19,8 @@
    Copyright (c) 2020      Tim Gates <tim.gates@iress.com>
    Copyright (c) 2021      Donghee Na <donghee.na@python.org>
    Copyright (c) 2023-2024 Sony Corporation / Snild Dolkow <snild@sony.com>
+   Copyright (c) 2026      Matthew Fernandez <matthew.fernandez@gmail.com>
+   Copyright (c) 2026      Basheer Al-Jarrah <basheermazari4@gmail.com>
    Licensed under the MIT license:
 
    Permission is  hereby granted,  free of charge,  to any  person obtaining
@@ -39,19 +41,24 @@
    DAMAGES OR  OTHER LIABILITY, WHETHER  IN AN  ACTION OF CONTRACT,  TORT OR
    OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
    USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+   SPDX-License-Identifier: MIT
 */
+
+#include "expat_config.h"
 
 #include <assert.h>
 #include <errno.h>
-#include <stdint.h> // for SIZE_MAX
+#include <inttypes.h> // for PRIu64
+#include <stdint.h>   // for SIZE_MAX
 #include <stdio.h>
 #include <string.h>
 
-#include "expat_config.h"
 #include "expat.h"
 #include "internal.h"
 #include "chardata.h"
 #include "minicheck.h"
+#include "memcheck.h"
 #include "common.h"
 #include "handlers.h"
 
@@ -142,7 +149,7 @@ XML_Bool g_resumable = XML_FALSE;
 /* Used to control abort checks in some tests */
 XML_Bool g_abortable = XML_FALSE;
 
-/* Used to control _XML_Parse_SINGLE_BYTES() chunk size */
+/* Used to control XML_Parse_SINGLE_BYTES() chunk size */
 int g_chunkSize = 1;
 
 /* Common test functions */
@@ -184,19 +191,18 @@ _xml_failure(XML_Parser parser, const char *file, int line) {
   char buffer[1024];
   enum XML_Error err = XML_GetErrorCode(parser);
   snprintf(buffer, sizeof(buffer),
-           "    %d: %" XML_FMT_STR " (line %" XML_FMT_INT_MOD
-           "u, offset %" XML_FMT_INT_MOD "u)\n    reported from %s, line %d\n",
-           err, XML_ErrorString(err), XML_GetCurrentLineNumber(parser),
-           XML_GetCurrentColumnNumber(parser), file, line);
+           "    %d: %" XML_FMT_STR " (line %" PRIu64 ", offset %" PRIu64
+           ")\n    reported from %s, line %d\n",
+           err, XML_ErrorString(err), XML_GetCurrentLineNumber64(parser),
+           XML_GetCurrentColumnNumber64(parser), file, line);
   _fail(file, line, buffer);
 }
 
 enum XML_Status
-_XML_Parse_SINGLE_BYTES(XML_Parser parser, const char *s, int len,
-                        int isFinal) {
+XML_Parse_SINGLE_BYTES(XML_Parser parser, const char *s, int len, int isFinal) {
   // This ensures that tests have to run pathological parse cases
   // (e.g. when `s` is NULL) against plain XML_Parse rather than
-  // chunking _XML_Parse_SINGLE_BYTES.
+  // chunking XML_Parse_SINGLE_BYTES.
   assert((parser != NULL) && (s != NULL) && (len >= 0));
   const int chunksize = g_chunkSize;
   if (chunksize > 0) {
@@ -205,7 +211,7 @@ _XML_Parse_SINGLE_BYTES(XML_Parser parser, const char *s, int len,
       enum XML_Status res = XML_Parse(parser, s, chunksize, XML_FALSE);
       if (res != XML_STATUS_OK) {
         if ((res == XML_STATUS_SUSPENDED) && (len > chunksize)) {
-          fail("Use of function _XML_Parse_SINGLE_BYTES with a chunk size "
+          fail("Use of function XML_Parse_SINGLE_BYTES with a chunk size "
                "greater than 0 (from g_chunkSize) does not work well with "
                "suspension. Please consider use of plain XML_Parse at this "
                "place in your test, instead.");
@@ -218,10 +224,90 @@ _XML_Parse_SINGLE_BYTES(XML_Parser parser, const char *s, int len,
   return XML_Parse(parser, s, len, isFinal);
 }
 
+enum XML_Status
+XML_Parse64_SINGLE_BYTES(XML_Parser parser, const char *s, size_t len,
+                         XML_Bool isFinal) {
+  // This ensures that tests have to run pathological parse cases
+  // (e.g. when `s` is NULL) against plain XML_Parse rather than
+  // chunking XML_Parse_SINGLE_BYTES.
+  assert((parser != NULL) && (s != NULL));
+  const size_t chunksize = g_chunkSize;
+  if (chunksize > 0) {
+    // parse in chunks of `chunksize` bytes as long as not exhausting
+    for (; len > chunksize; len -= chunksize, s += chunksize) {
+      enum XML_Status res = XML_Parse64(parser, s, chunksize, XML_FALSE);
+      if (res != XML_STATUS_OK) {
+        if ((res == XML_STATUS_SUSPENDED) && (len > chunksize)) {
+          fail("Use of function XML_Parse_SINGLE_BYTES with a chunk size "
+               "greater than 0 (from g_chunkSize) does not work well with "
+               "suspension. Please consider use of plain XML_Parse at this "
+               "place in your test, instead.");
+        }
+        return res;
+      }
+    }
+  }
+  // parse the final chunk, the size of which will be <= chunksize
+  return XML_Parse64(parser, s, len, isFinal);
+}
+
+enum XML_Status XMLCALL
+XML_ParseBuffer_SINGLE_BYTES(XML_Parser parser, int len, int isFinal) {
+  // This ensures that tests have to run pathological parse cases
+  // (e.g. when `s` is NULL) against plain XML_Parse rather than
+  // chunking XML_Parse_SINGLE_BYTES.
+  assert((parser != NULL) && (len >= 0));
+  const int chunksize = g_chunkSize;
+  if (chunksize > 0) {
+    // parse in chunks of `chunksize` bytes as long as not exhausting
+    for (; len > chunksize; len -= chunksize) {
+      enum XML_Status res = XML_ParseBuffer(parser, chunksize, XML_FALSE);
+      if (res != XML_STATUS_OK) {
+        if ((res == XML_STATUS_SUSPENDED) && (len > chunksize)) {
+          fail("Use of function XML_Parse_SINGLE_BYTES with a chunk size "
+               "greater than 0 (from g_chunkSize) does not work well with "
+               "suspension. Please consider use of plain XML_Parse at this "
+               "place in your test, instead.");
+        }
+        return res;
+      }
+    }
+  }
+  // parse the final chunk, the size of which will be <= chunksize
+  return XML_ParseBuffer(parser, len, isFinal);
+}
+
+enum XML_Status XMLCALL
+XML_ParseBuffer64_SINGLE_BYTES(XML_Parser parser, size_t len,
+                               XML_Bool isFinal) {
+  // This ensures that tests have to run pathological parse cases
+  // (e.g. when `s` is NULL) against plain XML_Parse rather than
+  // chunking XML_Parse_SINGLE_BYTES.
+  assert(parser != NULL);
+  const size_t chunksize = g_chunkSize;
+  if (chunksize > 0) {
+    // parse in chunks of `chunksize` bytes as long as not exhausting
+    for (; len > chunksize; len -= chunksize) {
+      enum XML_Status res = XML_ParseBuffer64(parser, chunksize, XML_FALSE);
+      if (res != XML_STATUS_OK) {
+        if ((res == XML_STATUS_SUSPENDED) && (len > chunksize)) {
+          fail("Use of function XML_Parse_SINGLE_BYTES with a chunk size "
+               "greater than 0 (from g_chunkSize) does not work well with "
+               "suspension. Please consider use of plain XML_Parse at this "
+               "place in your test, instead.");
+        }
+        return res;
+      }
+    }
+  }
+  // parse the final chunk, the size of which will be <= chunksize
+  return XML_ParseBuffer64(parser, len, isFinal);
+}
+
 void
 _expect_failure(const char *text, enum XML_Error errorCode,
                 const char *errorMessage, const char *file, int lineno) {
-  if (_XML_Parse_SINGLE_BYTES(g_parser, text, (int)strlen(text), XML_TRUE)
+  if (XML_Parse_SINGLE_BYTES(g_parser, text, (int)strlen(text), XML_TRUE)
       == XML_STATUS_OK)
     /* Hackish use of _fail() macro, but lets us report
        the right filename and line number. */
@@ -238,7 +324,7 @@ _run_character_check(const char *text, const XML_Char *expected,
   CharData_Init(&storage);
   XML_SetUserData(g_parser, &storage);
   XML_SetCharacterDataHandler(g_parser, accumulate_characters);
-  if (_XML_Parse_SINGLE_BYTES(g_parser, text, (int)strlen(text), XML_TRUE)
+  if (XML_Parse_SINGLE_BYTES(g_parser, text, (int)strlen(text), XML_TRUE)
       == XML_STATUS_ERROR)
     _xml_failure(g_parser, file, line);
   CharData_CheckXMLChars(&storage, expected);
@@ -252,7 +338,7 @@ _run_attribute_check(const char *text, const XML_Char *expected,
   CharData_Init(&storage);
   XML_SetUserData(g_parser, &storage);
   XML_SetStartElementHandler(g_parser, accumulate_attribute);
-  if (_XML_Parse_SINGLE_BYTES(g_parser, text, (int)strlen(text), XML_TRUE)
+  if (XML_Parse_SINGLE_BYTES(g_parser, text, (int)strlen(text), XML_TRUE)
       == XML_STATUS_ERROR)
     _xml_failure(g_parser, file, line);
   CharData_CheckXMLChars(&storage, expected);
@@ -261,13 +347,13 @@ _run_attribute_check(const char *text, const XML_Char *expected,
 void
 _run_ext_character_check(const char *text, ExtTest *test_data,
                          const XML_Char *expected, const char *file, int line) {
-  CharData *const storage = (CharData *)malloc(sizeof(CharData));
+  CharData *const storage = malloc(sizeof(CharData));
 
   CharData_Init(storage);
   test_data->storage = storage;
   XML_SetUserData(g_parser, test_data);
   XML_SetCharacterDataHandler(g_parser, ext_accumulate_characters);
-  if (_XML_Parse_SINGLE_BYTES(g_parser, text, (int)strlen(text), XML_TRUE)
+  if (XML_Parse_SINGLE_BYTES(g_parser, text, (int)strlen(text), XML_TRUE)
       == XML_STATUS_ERROR)
     _xml_failure(g_parser, file, line);
   CharData_CheckXMLChars(storage, expected);
@@ -290,7 +376,7 @@ duff_allocator(size_t size) {
     return NULL;
   if (g_allocation_count != ALLOC_ALWAYS_SUCCEED)
     g_allocation_count--;
-  return malloc(size);
+  return tracking_malloc(size);
 }
 
 /* Crocked reallocator for allocation failure tests */
@@ -300,7 +386,7 @@ duff_reallocator(void *ptr, size_t size) {
     return NULL;
   if (g_reallocation_count != REALLOC_ALWAYS_SUCCEED)
     g_reallocation_count--;
-  return realloc(ptr, size);
+  return tracking_realloc(ptr, size);
 }
 
 // Portable remake of strnlen(3) for C99
@@ -320,7 +406,7 @@ portable_strndup(const char *s, size_t n) {
 
   n = portable_strnlen(s, n);
 
-  char *const buffer = (char *)malloc(n + 1);
+  char *const buffer = malloc(n + 1);
   if (buffer == NULL) {
     errno = ENOMEM;
     return NULL;
@@ -333,4 +419,16 @@ portable_strndup(const char *s, size_t n) {
   buffer[n] = '\0';
 
   return buffer;
+}
+
+XML_Char *
+xcsdup_str(const char *s) {
+  const size_t len = strlen(s);
+  XML_Char *const buf = calloc(len + /*terminator*/ 1, sizeof(XML_Char));
+  if (! buf)
+    return NULL;
+  XML_Char *t = buf;
+  while (*s)
+    *t++ = *s++;
+  return buf;
 }

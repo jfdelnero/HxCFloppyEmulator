@@ -11,11 +11,14 @@
    Copyright (c) 2002-2003 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>
    Copyright (c) 2004-2006 Karl Waclawek <karl@waclawek.net>
    Copyright (c) 2005-2007 Steven Solie <steven@solie.ca>
-   Copyright (c) 2016-2025 Sebastian Pipping <sebastian@pipping.org>
+   Copyright (c) 2016-2026 Sebastian Pipping <sebastian@pipping.org>
    Copyright (c) 2017      Rhodri James <rhodri@wildebeest.org.uk>
    Copyright (c) 2019      David Loffredo <loffredo@steptools.com>
    Copyright (c) 2021      Donghee Na <donghee.na@python.org>
    Copyright (c) 2024      Hanno Böck <hanno@gentoo.org>
+   Copyright (c) 2025      Alfonso Gregory <gfunni234@gmail.com>
+   Copyright (c) 2026      Matthew Fernandez <matthew.fernandez@gmail.com>
+   Copyright (c) 2026      Kartik Kenchi <netliomax25@gmail.com>
    Licensed under the MIT license:
 
    Permission is  hereby granted,  free of charge,  to any  person obtaining
@@ -36,10 +39,13 @@
    DAMAGES OR  OTHER LIABILITY, WHETHER  IN AN  ACTION OF CONTRACT,  TORT OR
    OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
    USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+   SPDX-License-Identifier: MIT
 */
 
 #include "expat_config.h"
 
+#include <inttypes.h> // PRIu64
 #include <stdio.h>
 #include <stdlib.h>
 #include <stddef.h>
@@ -79,7 +85,7 @@
 #  endif
 #endif
 
-int g_read_size_bytes = 1024 * 8;
+int g_read_size_bytes = 1024 * 32; // i.e. the default buffer size
 
 typedef struct {
   XML_Parser parser;
@@ -93,23 +99,22 @@ reportError(XML_Parser parser, const XML_Char *filename) {
   enum XML_Error code = XML_GetErrorCode(parser);
   const XML_Char *message = XML_ErrorString(code);
   if (message)
-    ftprintf(stdout,
-             T("%s") T(":%") T(XML_FMT_INT_MOD) T("u") T(":%")
-                 T(XML_FMT_INT_MOD) T("u") T(": %s\n"),
-             filename, XML_GetCurrentLineNumber(parser),
-             XML_GetCurrentColumnNumber(parser), message);
+    ftprintf(stdout, T("%s") T(":%") T(PRIu64) T(":%") T(PRIu64) T(": %s\n"),
+             filename, XML_GetCurrentLineNumber64(parser),
+             XML_GetCurrentColumnNumber64(parser), message);
   else
     ftprintf(stderr, T("%s: (unknown message %u)\n"), filename,
              (unsigned int)code);
 }
 
-/* This implementation will give problems on files larger than INT_MAX. */
 static void
 processFile(const void *data, size_t size, const XML_Char *filename,
             void *args) {
-  XML_Parser parser = ((PROCESS_ARGS *)args)->parser;
-  int *retPtr = ((PROCESS_ARGS *)args)->retPtr;
-  if (XML_Parse(parser, (const char *)data, (int)size, 1) == XML_STATUS_ERROR) {
+  PROCESS_ARGS *const processArgs = args;
+  XML_Parser parser = processArgs->parser;
+  int *const retPtr = processArgs->retPtr;
+  if (XML_Parse64(parser, (const char *)data, size, XML_TRUE)
+      == XML_STATUS_ERROR) {
     reportError(parser, filename);
     *retPtr = 0;
   } else
@@ -137,8 +142,22 @@ resolveSystemId(const XML_Char *base, const XML_Char *systemId,
 #endif
   )
     return systemId;
-  *toFree = (XML_Char *)malloc((tcslen(base) + tcslen(systemId) + 2)
-                               * sizeof(XML_Char));
+
+  const size_t baseLen = tcslen(base);
+  const size_t systemIdLen = tcslen(systemId);
+
+  /* Detect and prevent integer overflow in the addition (without risking
+     underflow) */
+  if (baseLen > SIZE_MAX - systemIdLen || baseLen > SIZE_MAX - systemIdLen - 2)
+    return systemId;
+
+  const size_t charsRequired = baseLen + systemIdLen + 2;
+
+  /* Detect and prevent integer overflow in the multiplication */
+  if (charsRequired > SIZE_MAX / sizeof(XML_Char))
+    return systemId;
+
+  *toFree = malloc(charsRequired * sizeof(XML_Char));
   if (! *toFree)
     return systemId;
   tcscpy(*toFree, base);
@@ -160,7 +179,7 @@ externalEntityRefFilemap(XML_Parser parser, const XML_Char *context,
   int result;
   XML_Char *s;
   const XML_Char *filename;
-  XML_Parser entParser = XML_ExternalEntityParserCreate(parser, context, 0);
+  XML_Parser entParser = XML_ExternalEntityParserCreate(parser, context, NULL);
   int filemapRes;
   PROCESS_ARGS args;
   UNUSED_P(publicId);
@@ -215,7 +234,8 @@ processStream(const XML_Char *filename, XML_Parser parser) {
         close(fd);
       return 0;
     }
-    if (XML_ParseBuffer(parser, (int)nread, nread == 0) == XML_STATUS_ERROR) {
+    if (XML_ParseBuffer64(parser, nread, (nread == 0) ? XML_TRUE : XML_FALSE)
+        == XML_STATUS_ERROR) {
       reportError(parser, filename != NULL ? filename : T("STDIN"));
       if (filename != NULL)
         close(fd);
@@ -225,7 +245,6 @@ processStream(const XML_Char *filename, XML_Parser parser) {
       if (filename != NULL)
         close(fd);
       break;
-      ;
     }
   }
   return 1;
@@ -248,7 +267,7 @@ externalEntityRefStream(XML_Parser parser, const XML_Char *context,
   return ret;
 }
 
-int
+bool
 XML_ProcessFile(XML_Parser parser, const XML_Char *filename, unsigned flags) {
   int result;
 
@@ -281,5 +300,5 @@ XML_ProcessFile(XML_Parser parser, const XML_Char *filename, unsigned flags) {
     }
   } else
     result = processStream(filename, parser);
-  return result;
+  return (bool)result;
 }
