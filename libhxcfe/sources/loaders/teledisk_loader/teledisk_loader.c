@@ -106,98 +106,85 @@ int TeleDisk_libIsValidDiskFile( HXCFE_IMGLDR * imgldr_ctx, HXCFE_IMGLDR_FILEINF
 }
 
 
-int RLEExpander(unsigned char *src,unsigned char *dst,int blocklen)
+/* src: 2 bytes length (LE, type byte included), 1 byte type, data. Returns the expanded size, or -1 if the block does not fit. */
+int RLEExpander(unsigned char *src,unsigned int srclen,unsigned char *dst,unsigned int dstlen)
 {
-	unsigned char *s1,*s2,d1,d2;
+	unsigned int len,out,block,count,i;
 	unsigned char type;
-	unsigned short len,len2,rlen;
 
-	unsigned int uBlock;
-	unsigned int uCount;
-
-	if( !dst )
+	if( !dst || srclen < 3 )
 		return -1;
 
-	s2 = dst;
+	len = (src[1]<<8)|src[0];
+	if( len < 1 || len > srclen - 2 )
+		return -1;
 
-	len=(src[1]<<8)|src[0];
 	type = src[2];
 	len--;
 	src += 3;
+	out = 0;
 
 	switch ( type )
 	{
 		case 0:
+			if( len > dstlen )
+				return -1;
 			memcpy(dst,src,len);
-			rlen=len;
+			out = len;
 		break;
 
 		case 1:
-			len = (src[1]<<8) | src[0];
-			rlen = len<<1;
-			d1 = src[2];
-			d2 = src[3];
-			while (len--)
+			if( len < 4 )
+				return -1;
+			count = (src[1]<<8) | src[0];
+			if( count*2 > dstlen )
+				return -1;
+			for(i=0;i<count;i++)
 			{
-				*dst++ = d1;
-				*dst++ = d2;
+				dst[out++] = src[2];
+				dst[out++] = src[3];
 			}
-			src=src+4;
 		break;
 
 		case 2:
-			rlen=0;
-			len2=len;
-			s1=&src[0];
-			s2=dst;
-			do
+			while( len )
 			{
-				if( !s1[0])
+				if( len < 2 )
+					return -1;
+
+				if( !src[0] )
 				{
-					len2--;
-
-					len=s1[1];
-					s1 += 2;
-					len2--;
-
-					memcpy(s2,s1,len);
-					rlen=rlen+len;
-					s2 += len;
-					s1 += len;
-
-					len2=len2-len;
+					block = src[1];
+					count = 1;
 				}
 				else
 				{
-					uBlock = 1<<*s1;
-					s1++;
-					len2--;
-
-					uCount = *s1;
-					s1++;
-					len2--;
-
-					while(uCount)
-					{
-						memcpy(s2, s1, uBlock);
-						rlen=rlen+uBlock;
-						s2 += uBlock;
-						uCount--;
-					}
-
-					s1 += uBlock;
-					len2 = len2-uBlock;
+					if( src[0] > 15 )
+						return -1;
+					block = 1<<src[0];
+					count = src[1];
 				}
+				src += 2;
+				len -= 2;
 
-			}while(len2);
+				if( block > len || block*count > dstlen - out )
+					return -1;
+
+				while( count-- )
+				{
+					memcpy(&dst[out],src,block);
+					out += block;
+				}
+				src += block;
+				len -= block;
+			}
 		break;
 
 		default:
-			rlen=-1;
-		break;
+			return -1;
 	}
 
-	return rlen;
+	return (int)out;
 }
 
 
@@ -335,10 +322,12 @@ int TeleDisk_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydis
 			CRC16_Update(&CRC16_High,&CRC16_Low, ptr[i],(unsigned char*)crctable );
 		}
 
-		memcpy(&tempdata,&fileimage[fileimage_buffer_offset],td_comment->Len);
-		fileimage_buffer_offset += td_comment->Len;
-		if(fileimage_buffer_offset > filesize)
+		if( td_comment->Len >= sizeof(tempdata) || td_comment->Len > filesize - fileimage_buffer_offset )
 			goto error_bad_file;
+
+		memcpy(tempdata,&fileimage[fileimage_buffer_offset],td_comment->Len);
+		tempdata[td_comment->Len] = 0;
+		fileimage_buffer_offset += td_comment->Len;
 
 		ptr = (unsigned char*)&tempdata;
 		for(i=0;i<td_comment->Len;i++)
@@ -555,13 +544,17 @@ int TeleDisk_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydis
 			{
 				//fileimage_buffer_offset=fileimage_buffer_offset+sizeof(unsigned short);
 
-				datalen=(unsigned short*)&fileimage[fileimage_buffer_offset];
-				memcpy(&tempdata,&fileimage[fileimage_buffer_offset],(*datalen)+2);
-				fileimage_buffer_offset += ((*datalen)+2);
-				if(fileimage_buffer_offset > filesize)
+				if( filesize - fileimage_buffer_offset < 2 )
 					goto error_bad_file;
 
-				RLEExpander(tempdata,sectorconfig[i].input_data,(int)*datalen);
+				datalen=(unsigned short*)&fileimage[fileimage_buffer_offset];
+				if( (unsigned int)(*datalen) + 2 > filesize - fileimage_buffer_offset )
+					goto error_bad_file;
+
+				if( RLEExpander(&fileimage[fileimage_buffer_offset],(unsigned int)(*datalen)+2,sectorconfig[i].input_data,sectorconfig[i].sectorsize) < 0 )
+					goto error_bad_file;
+
+				fileimage_buffer_offset += ((*datalen)+2);
 			}
 			else
 			{
@@ -599,9 +592,6 @@ int TeleDisk_libLoad_DiskFile(HXCFE_IMGLDR * imgldr_ctx,HXCFE_FLOPPY * floppydis
 	return HXCFE_NOERROR;
 
 error_bad_file:
-	if(fileimage)
-		free(fileimage);
-
 	if(sectorconfig)
 	{
 		for ( i=0;i < td_track_header->SecPerTrk;i++ )
@@ -611,6 +601,10 @@ error_bad_file:
 
 		free(sectorconfig);
 	}
+
+	/* td_track_header points into fileimage: free it last */
+	if(fileimage)
+		free(fileimage);
 
 	imgldr_ctx->hxcfe->hxc_printf(MSG_ERROR,"TeleDisk_libLoad_DiskFile : Unexpected end of file ! : offset %d > file size (%d)",fileimage_buffer_offset,filesize);
 
