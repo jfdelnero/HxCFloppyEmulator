@@ -270,3 +270,66 @@ void tg_addNorthstarSectorToTrack(track_generator *tg,HXCFE_SECTCFG * sectorconf
 
 	currentside->number_of_sector++;
 }
+
+int write_MFM_Northstar_sectordata(HXCFE* floppycontext,HXCFE_SIDE * track,HXCFE_SECTCFG * sectorconfig,unsigned char * buffer,int buffersize)
+{
+	uint8_t  checksum;
+	int bit_offset,i;
+	unsigned char temp;
+
+	checksum = 0x00;
+
+	// Data index point right after the info byte.
+	bit_offset = sectorconfig->startdataindex;
+
+	if(buffersize > 512)
+		buffersize = 512;
+
+	// data
+	for(i=0;i<buffersize;i++)
+	{
+		temp = buffer[ i ];
+		bit_offset = bintomfm(track->databuffer,track->tracklen,&temp,1,bit_offset);
+		checksum ^= temp;
+		checksum = (checksum >> 7) | (checksum << 1);
+	}
+
+	for(;i<512;i++)
+	{
+		temp = 0;
+		bit_offset = bintomfm(track->databuffer,track->tracklen,&temp,1,bit_offset);
+		checksum ^= temp;
+		checksum = (checksum >> 7) | (checksum << 1);
+	}
+
+	// Data Checksum
+	switch(sectorconfig->use_alternate_data_crc)
+	{
+		case 0x01:
+			// Data Checksum
+			temp = checksum ^ 0x42;
+		break;
+
+		case 0x02:
+			// Data Checksum
+			temp = sectorconfig->data_crc&0xFF;
+		break;
+
+		default:
+			// Data Checksum
+			temp = checksum;
+		break;
+	}
+
+	bit_offset = bintomfm(track->databuffer,track->tracklen,&temp,1,bit_offset);
+
+	temp = 0;
+
+	// zeros ...
+	for(i=0;i<8;i++)
+	{
+		bit_offset = bintomfm(track->databuffer,track->tracklen,&temp,1,bit_offset);
+	}
+
+	return 0;
+}

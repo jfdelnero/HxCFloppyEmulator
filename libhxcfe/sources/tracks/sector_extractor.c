@@ -835,6 +835,9 @@ int32_t hxcfe_writeSectorData( HXCFE_SECTORACCESS* ss_ctx, int32_t track, int32_
 						case HEATHKIT_HS_FM_ENCODING:
 							write_FM_Heathkit_sectordata(ss_ctx->hxcfe,ss_ctx->fp->tracks[track]->sides[side],sc,&buffer[sectorsize*nbsectorwrite],sectorsize);
 						break;
+						case NORTHSTAR_HS_MFM_ENCODING:
+							write_MFM_Northstar_sectordata(ss_ctx->hxcfe,ss_ctx->fp->tracks[track]->sides[side],sc,&buffer[sectorsize*nbsectorwrite],sectorsize);
+						break;
 						default:
 						break;
 					}
