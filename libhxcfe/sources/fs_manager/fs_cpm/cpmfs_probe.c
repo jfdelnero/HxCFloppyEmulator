@@ -175,7 +175,7 @@ static void free_disk(probe_disk * d)
 
 static int load_disk(probe_disk * d, HXCFE * hxcfe, HXCFE_FLOPPY * fp)
 {
-	const int32_t encodings[] = { ISOIBM_MFM_ENCODING, ISOIBM_FM_ENCODING };
+	const int32_t encodings[] = { ISOIBM_MFM_ENCODING, ISOIBM_FM_ENCODING, NORTHSTAR_HS_MFM_ENCODING };
 	int32_t c,h,i,j,e,n,tmp;
 	int32_t count_hist[CPMFS_MAX_SECTORS+1];
 	int32_t size_hist[8];
@@ -208,7 +208,7 @@ static int load_disk(probe_disk * d, HXCFE * hxcfe, HXCFE_FLOPPY * fp)
 		{
 			tr = &d->tracks[c*2 + h];
 
-			for(e=0;e<2;e++)
+			for(e=0;e<3;e++)
 			{
 				n = 0;
 				sca = hxcfe_getAllTrackSectors(d->ss, c, h, encodings[e], &n);

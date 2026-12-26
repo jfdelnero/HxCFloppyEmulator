@@ -272,7 +272,7 @@ static void sort_track_by_id(cpmfs_ctx * ctx)
 // Sectors of a track, in their physical order (or ID order).
 static int load_track(cpmfs_ctx * ctx, int32_t cylinder, int32_t head)
 {
-	const int32_t encodings[] = { ISOIBM_MFM_ENCODING, ISOIBM_FM_ENCODING };
+	const int32_t encodings[] = { ISOIBM_MFM_ENCODING, ISOIBM_FM_ENCODING, NORTHSTAR_HS_MFM_ENCODING };
 	int32_t i,count;
 	HXCFE_SECTCFG ** sca;
 
@@ -284,7 +284,7 @@ static int load_track(cpmfs_ctx * ctx, int32_t cylinder, int32_t head)
 	if( cylinder >= ctx->floppy->floppyNumberOfTrack || head >= ctx->floppy->floppyNumberOfSide )
 		return 0;
 
-	for(i=0;i<2;i++)
+	for(i=0;i<3;i++)
 	{
 		count = 0;
 		sca = hxcfe_getAllTrackSectors(ctx->ss, cylinder, head, encodings[i], &count);
