@@ -207,12 +207,12 @@ int get_next_FM_Heathkit_sector(HXCFE* floppycontext,HXCFE_SIDE * track,HXCFE_SE
 
 					bit_offset++;
 
-					bit_offset = searchBitStream(track->databuffer,track->tracklen,(88+16)*8,fm_buffer,4*8*4,bit_offset);
+					bit_offset = searchBitStream(track->databuffer,track->tracklen,(88+16)*8,fm_buffer,4*8*4,bit_offset); // Search 0x00,0x00,0x00,0xFD
 					if((bit_offset!=-1))
 					{
 						memset(tmp_sector, 0, sizeof(tmp_sector));
 
-						sector->startdataindex = (bit_offset + (3*8*4)) % track->tracklen;
+						sector->startdataindex = chgbitptr(track->tracklen, bit_offset, 3*8*4 ); // startdataindex = Right before the 0xFD sync
 						sector->endsectorindex = fmtobin(track->databuffer,NULL,track->tracklen,tmp_sector,3+1+sector->sectorsize+1,bit_offset,0);
 
 						if(tmp_sector[3+0] == LUT_ByteBitsInverter[0xFD])
@@ -440,4 +440,70 @@ void tg_addHeathkitSectorToTrack(track_generator *tg,HXCFE_SECTCFG * sectorconfi
 	}
 
 	currentside->number_of_sector++;
+}
+
+int write_FM_Heathkit_sectordata(HXCFE* floppycontext,HXCFE_SIDE * track,HXCFE_SECTCFG * sectorconfig,unsigned char * buffer,int buffersize)
+{
+	uint8_t  checksum;
+	int bit_offset,i;
+	unsigned char temp;
+
+	checksum = 0x00;
+
+	// Data index point right before to the sync word.
+	bit_offset = sectorconfig->startdataindex;
+
+	// Move the pointer to write some preamble before the sync word.
+	chgbitptr(track->tracklen, bit_offset, -8*8*4 ); // 8 bytes of preamble
+
+	// preamble
+	temp = 0;
+	for(i=0;i<8;i++)
+	{
+		bit_offset = bintofm(track->databuffer,track->tracklen,&temp,1,bit_offset);
+	}
+
+	// data sync
+	if(sectorconfig->use_alternate_datamark)
+		temp = LUT_ByteBitsInverter[(sectorconfig->alternate_datamark)&0xFF];
+	else
+		temp = LUT_ByteBitsInverter[0xFD];
+
+	bit_offset = bintofm(track->databuffer,track->tracklen,&temp,1,bit_offset);
+
+	// data
+	for(i=0;i<buffersize;i++)
+	{
+		temp = LUT_ByteBitsInverter[buffer[ i ]];
+		bit_offset = bintofm(track->databuffer,track->tracklen,&temp,1,bit_offset);
+		checksum ^= buffer[ i ];
+		checksum = (checksum >> 7) | (checksum << 1);
+	}
+
+	// Data Checksum
+	switch(sectorconfig->use_alternate_data_crc)
+	{
+		case 0x01:
+			// Data Checksum
+			temp = LUT_ByteBitsInverter[checksum] ^ 0x42;
+		break;
+
+		case 0x02:
+			// Data Checksum
+			temp = LUT_ByteBitsInverter[sectorconfig->data_crc&0xFF];
+		break;
+
+		default:
+			// Data Checksum
+			temp = LUT_ByteBitsInverter[checksum];
+		break;
+	}
+
+	bit_offset = bintofm(track->databuffer,track->tracklen,&temp,1,bit_offset);
+
+	temp = 0;
+
+	bit_offset = bintofm(track->databuffer,track->tracklen,&temp,1,bit_offset);
+
+	return 0;
 }
